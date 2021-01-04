@@ -1,0 +1,94 @@
+\begin{thebibliography}{10}
+
+\bibitem{duffin1949}
+R.~J. Duffin.
+\newblock On a question of {H}adamard concerning super-biharmonic functions.
+\newblock {\em J. Math. Phys.}, 27:253--258, 1949.
+
+\bibitem{farkasthesis}
+P.~Farkas.
+\newblock {\em Mathematical foundations for fast algorithms for the biharmonic
+  equation}.
+\newblock PhD thesis, University of Chicago, Chicago, 1989.
+
+\bibitem{garabedian1951}
+P.~R. Garabedian.
+\newblock A partial differential equation arising in conformal mapping.
+\newblock {\em Pacific J. Math.}, 1:485--524, 1951.
+
+\bibitem{hadamard1908}
+J.~Hadamard.
+\newblock Sur certains cas int\'{e}ressants du probl\`{e}me biharmonique.
+\newblock {\em Atti IV Congr. Intern. Mat. Rome}, pages 12--14, 1908.
+
+\bibitem{helsing2009jcp}
+J.~Helsing.
+\newblock Integral equation methods for elliptic problems with boundary
+  conditions of mixed type.
+\newblock {\em J. Comput. Phys.}, 228(23):8892--8907, 2009.
+
+\bibitem{helsing2011sisc}
+J.~Helsing.
+\newblock A fast and stable solver for singular integral equations on piecewise
+  smooth curves.
+\newblock {\em SIAM J. Sci. Comput.}, 33(1):153--174, 2011.
+
+\bibitem{helsing2013RCIP}
+J.~Helsing.
+\newblock Solving integral equations on piecewise smooth boundaries using the
+  {RCIP} method: a tutorial.
+\newblock {\em Abstr. Appl. Anal.}, pages Art. ID 938167, 20, 2013.
+
+\bibitem{helsing2015acom}
+J.~Helsing and A.~Holst.
+\newblock Variants of an explicit kernel-split panel-based {N}ystr\"{o}m
+  discretization scheme for {H}elmholtz boundary value problems.
+\newblock {\em Adv. Comput. Math.}, 41(3):691--708, 2015.
+
+\bibitem{helsing2008jcp}
+J.~Helsing and R.~Ojala.
+\newblock Corner singularities for elliptic problems: integral equations,
+  graded meshes, quadrature, and compressed inverse preconditioning.
+\newblock {\em J. Comput. Phys.}, 227(20):8820--8840, 2008.
+
+\bibitem{helsing2009ijss}
+J.~Helsing and R.~Ojala.
+\newblock Elastostatic computations on aggregates of grains with sharp
+  interfaces, corners, and triple-junctions.
+\newblock {\em Int. J. Solids. Struct.}, 46(25):4437--4450, 2009.
+
+\bibitem{jiang2013jcp}
+S.~Jiang, M.~C.~A. Kropinski, and B.~Quaife.
+\newblock Second kind integral equation formulation for the modified biharmonic
+  equation and its applications.
+\newblock {\em J. Comput. Phys.}, 249:113--126, 2013.
+
+\bibitem{kress1978}
+R.~Kress and G.~F. Roach.
+\newblock Transmission problems for the {H}elmholtz equation.
+\newblock {\em J. Math. Phys.}, 19(6):1433--1437, 1978.
+
+\bibitem{muller1969}
+C.~M\"{u}ller.
+\newblock {\em Foundations of the Mathematical Theory of Electromagnetic
+  Waves}.
+\newblock Springer Verlag, 1969.
+
+\bibitem{nisthandbook}
+F.~W.~J. Olver, D.~W. Lozier, R.~F. Boisvert, and C.~W. Clark, editors.
+\newblock {\em NIST Handbook of Mathematical Functions}.
+\newblock Cambridge University Press, May 2010.
+
+\bibitem{rokhlin1983}
+V.~Rokhlin.
+\newblock Solution of acoustic scattering problems by means of second kind
+  integral equations.
+\newblock {\em Wave Motion}, 5:257--272, 1983.
+
+\bibitem{verchota1984}
+G.~Verchota.
+\newblock Layer potentials and boundary value problems for {L}aplace's equation
+  in {L}ipschitz domains.
+\newblock {\em J. Funct. Anal.}, 59:572--611, 1984.
+
+\end{thebibliography}

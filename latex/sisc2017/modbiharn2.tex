@@ -1,0 +1,898 @@
+\documentclass [fleqn,preprint,12pt]{elsarticle}
+\journal{Journal of Computational Physics}
+\usepackage{latexsym,amsmath,amssymb,amsthm}
+\usepackage{comment}
+\usepackage{color}
+
+\newtheorem{algorithm1}{Algorithm}[section]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{observe}{Observation}[section]
+\newtheorem{remark}[observe]{Remark}
+\newtheorem{example}{Example}[section]
+
+%
+% Shidong's commands
+\newcommand{\be}{\begin{equation}}
+\newcommand{\ee}{\end{equation}}
+\newcommand{\ba}{\begin{aligned}}
+\newcommand{\ea}{\end{aligned}}
+\newcommand{\bea}{\begin{eqnarray}}
+\newcommand{\eea}{\end{eqnarray}}
+
+\newcommand\bn{\boldsymbol{\nu}}
+\newcommand\btau{\boldsymbol{\tau}}
+\newcommand\ts{\tau_s}
+\newcommand\nut{\nu\nu}
+\newcommand\nuth{\nu\nu\nu}
+\newcommand\br{\boldsymbol{r}}
+\newcommand\bR{\boldsymbol{R}}
+\newcommand\rtwo{\mathbb{R}^2}
+
+\newcommand\rn{\boldsymbol{r}\cdot \boldsymbol{\nu}}
+\newcommand\rnx{\boldsymbol{r}\cdot \boldsymbol{\nu}_x}
+\newcommand\rt{\boldsymbol{r}\cdot \boldsymbol{\tau}}
+\newcommand\rtx{\boldsymbol{r}\cdot \boldsymbol{\tau}_x}
+\newcommand\nnx{\boldsymbol{\nu}\cdot \boldsymbol{\nu}_x}
+\newcommand\tnx{\boldsymbol{\tau}\cdot \boldsymbol{\nu}_x}
+\newcommand\ntx{\boldsymbol{\nu}\cdot \boldsymbol{\tau}_x}
+
+\newcommand\ig{\int_\Gamma}
+\newcommand\koz{K_{1z}}
+\newcommand\ktz{K_{2z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\eps}{\varepsilon}
+
+\newcommand{\pt}{\partial}
+\newcommand{\pnu}{\partial \nu}
+\newcommand{\pnux}{\partial \nu_x}
+\newcommand{\ptau}{\partial \tau}
+\newcommand{\ptaux}{\partial \tau_x}
+
+\newcommand{\lamr}{\lambda r}
+\newcommand{\lam}{\lambda}
+
+\newcommand{\gij}{G_{ij}}
+%
+% MC's commands
+\def\u{{\bf u}}
+\def\i{{\bf i}}
+\def\j{{\bf j}}
+\def\k{{\bf k}}
+\def\Re{\mbox{Re}}
+\newcommand{\x}{{\bf x}}
+\newcommand{\n}{{\bf n}}
+\newcommand{\nz}{n_s}
+\newcommand{\nbz}{\bar{n}_s}
+\newcommand{\zb}{\bar{z}}
+
+\newcommand{\y}{{\bf y}}
+\newcommand{\w}{{\bf w}}
+\newcommand{\C}{{\mathcal{C}}}
+\newcommand{\itpsi}{{\mathit{\Psi}}}
+
+\newcommand{\pderiv}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\pderivtwo}[2]{\frac{\partial^{2} #1}{\partial #2 ^{2}}}
+\newcommand{\bd}{{\partial}}
+\newcommand{\eqr}[1]{~(\ref{#1})}
+\newcommand{\figr}[1]{figure~\ref{#1}}
+\newcommand{\figrs}[1]{figures~\ref{#1}}
+\newcommand{\Figr}[1]{Figure~\ref{#1}}
+\newcommand{\Figrs}[1]{Figures~\ref{#1}}
+\newcommand{\tabr}[1]{table~\ref{#1}}
+\newcommand{\Tabr}[1]{Table~\ref{#1}}
+\newcommand{\sref}[1]{\S~\hspace{-3pt}\ref{#1}}
+ \usepackage{graphicx}
+ \usepackage{subfigure}
+
+\begin{document}
+
+\begin{frontmatter}
+  
+  \title{A Short Note on the Integral Equation Methods for the First Dirichlet
+    Problem of the Biharmonic and Modified Biharmonic Equations on Nonsmooth
+    Domains using the RCIP method}
+  
+  \author{Johan Helsing\fnref{jh}}
+  \address[jh]{Centre for Mathematical Sciences, Lund University,
+    Box 118, 221 00 Lund, Sweden}
+  \ead{helsing@maths.lth.se}
+  
+  \author{Shidong Jiang\corref{cor2}\fnref{jiang}}
+  \address[jiang]{Department of Mathematical Sciences, New Jersey
+    Institute of Technology, Newark, New Jersey, USA 07102}
+  \ead{shidong.jiang@njit.edu}
+  \cortext[cor2]{Supported in part by NSF under grant DMS-1720405.}
+  
+\begin{abstract}
+  The SKIE formulations for the first Dirichlet problem of the biharmonic
+  and modified biharmonic equations on smooth domains have been constructed
+  in \cite{farkasthesis} and \cite{jiang2013jcp}, respectively. However, both
+  formulations become very ill-conditioned when the boundary is not smooth,
+  say, having corners. In this short note, we demonstrate numerically that
+  the RCIP method developed in a sequence of papers
+\cite{helsing2009jcp,helsing2011sisc,helsing2013RCIP,helsing2008jcp,helsing2009ijss}
+  is very effective in treating such geometrically induced
+  ill-conditioning. The RCIP method not only reduces the number of iterations
+  needed in GMRES to a very small number, but also improves the accuracy of
+  the solution to almost machine precision. Finally, the adaptive mesh refinement
+  is only used when constructing the compressed inverse preconditioner $\bR$,
+  leading to an optimal number of unknowns in the linear system in the solve phase.
+
+\end{abstract}
+
+\begin{keyword}
+% keywords here, in the form: keyword \sep keyword
+% PACS codes here, in the form: \PACS code \sep code
+%\PACS
+  second kind integral equation \sep biharmonic equation
+  \sep modified biharmonic equation \sep the RCIP method
+\end{keyword}
+\end{frontmatter}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction} \label{introduction}
+In this short note, we consider solving the first Dirichlet problem of
+the biharmonic and modified biharmonic equations via integral equation
+methods. Since both biharmonic and modified biharmonic equations are
+fourth order partial differential equations, two boundary conditions
+need to be specified on the boundary. And by the first Dirichlet problem
+we mean both the solution $u$ itself and its first normal derivative
+$\pt u/\pnu$
+are specified on the boundary. Of course, one could specify other kinds of
+boundary conditions, say, the solution $u$ and its second normal derivative
+$\pt^2 u/\pnu^2$ - the
+so-called second Dirichlet problem,  or $u$ and $\Delta u$ - the so-called
+Navier boundary conditions. The first Dirichlet problem
+of the biharmonic equation models the so-called clamped plate problem
+in linear elasticity. The famous Hadamard conjecture states that
+the domain Green's function for the clamped plate problem is positive
+on convex domains \cite{hadamard1908}, though it was shown to be false
+with numerous counterexamples since 1949 (see, for example,
+\cite{duffin1949,garabedian1951}). On the other hand, the associated
+modified biharmonic problem has its applications on solving the unsteady
+Stokes flow via semidiscretization scheme and we refer the reader to
+\cite{jiang2013jcp} for a detailed discussion.
+
+In \cite{farkasthesis}, a second kind integral equation (SKIE) formulation
+has been constructed for the first Dirichlet problem of the biharmonic
+equation. It has then been extended in \cite{jiang2013jcp} to develop
+a second kind integral equation formulation for the first Dirichlet problem
+of the modified biharmonic equation.
+Both formulations represent the solution via a sum of multiple
+layer potentials and the kernels are judiciously selected such that
+all involved integral operators are compact and the diagonal terms from the jump
+relations have a nonzero determinant, thus making the formulation second
+kind. The difficulty lies on the requirement that one integral operator
+and its normal derivative must both be compact and the corresponding
+potential should have a nonzero jump across the boundary. Our extensive
+search seems to indicate that there is only one such operator (modulo the
+lower order terms) for both the biharmonic and modified biharmonic equations,
+even though we still do not fully understand its theoretical consequence or
+the associated algebraic structure of the differential operators. Anyhow, this
+leads to terms such as $\frac{(\rnx)(\rn)}{r^4}$ and $\frac{(\rnx)(\rn)^3}{r^6}$
+in the kernels. When the boundary is smooth, a well-known geometric
+lemma states that both $\rn$ and $\rnx$ are of the order $O(r^2)$,
+which makes these terms integrable and
+leads to the compactness of the associated integral operators.
+However, when the boundary is nonsmooth, say, having corners, these
+terms behave like $\frac{1}{r^2}$ as $\x$, $\y$ approaching the corner
+from different sides. This is in dark contrast with the kernel of
+the double layer potential operator for the Laplace equation, which
+contains only the term $\frac{\rn}{r^2}$ that behaves like $\frac{1}{r}$
+as $\x$, $\y$ approaching the corner from different sides.
+Indeed, it have been shown in \cite{verchota1984} that 
+the double layer potential operator for the Laplace equation 
+is a singular bounded operator on Lipschitz domains. We would
+like to remark here that many other compact operators on smooth curves
+in classical potential theory undergo similar changes on nonsmooth
+curves. This includes the double layer potential operator for the
+Helmholtz equation, the adjoint of the double layer potential operator,
+and the difference operator occurred in the SKIE formulation for the
+Helmholtz transmission problem
+(see, for example, \cite{kress1978,muller1969,rokhlin1983}).
+However, some terms in the kernels in the integral equation formulations
+\cite{farkasthesis,jiang2013jcp} 
+become nearly hypersingular and the associated operators are unbounded around
+the corners.
+
+The numerical consequence is that while adaptive refinement towards the corners
+usually suffices for treating and resolving the density singularity
+in the double layer potential operator for the Laplace equation
+on nonsmooth domains with corners, it leads to very low accuracy and the condition
+number of the resulting linear system becomes very large regardless of
+the level of the adaptive refinement for the integral equation formulations
+in \cite{farkasthesis,jiang2013jcp}. In fact, the conditioning of the linear
+system may become worse and the accuracy may be lower if one tries to increase
+the level of the adaptive refinement around the corners beyond certain threshold.
+
+In this short note, we demonstrate that the RCIP method (see, for example,
+\cite{helsing2009jcp,helsing2011sisc,helsing2013RCIP,helsing2008jcp,helsing2009ijss})
+can be used to effectively and efficiently deal with the corner singularities
+for the integral equation formulations in \cite{farkasthesis,jiang2013jcp}.
+The RCIP method is a powerful method for dealing with corner singularities
+for second kind integral equation formulations. The basic idea of the RCIP method
+is to recursively construct a compressed inverse preconditioner around each corner
+and then apply it on the original integral equations to solve the
+preconditioned integral equations instead. The transformed unknown densities
+are always piecewise smooth and thus can be well approximated by a low-degree
+polynomial on each side of the corner. The advantages of the RCIP method
+are three fold. First, the resulting linear system is much better conditioned.
+This is evident when GMRES is used to solve to linear system, the number of
+iterations is usually below 20. Second, the size of the linear system is much
+smaller than that of the linear system resulting from direct adaptive refinement.
+For a single curve, the unknowns is usually reduced from thousands to low hundreds,
+leading to a super fast solve phase. Third, the accuracy of the solution is greatly
+improved. Very often, one can achieve machine precision for the quantity of
+interest. We have observed that sometimes the RCIP method achieves higher
+precision for nonsmooth boundaries as compared with the unpreconditioned
+linear system for smooth boundaries.
+
+The rest of the paper is organized as follows. In Section 2, we present
+a short review on the integral equation formulations in
+\cite{farkasthesis,jiang2013jcp}. In Section 3, the properties of the kernels
+to be used in the kernel splitting scheme are presented. In Section 4,
+the performance of the whole numerical scheme is illustrated via
+several numerical examples. Finally, we conclude this paper with a short
+discussion.
+
+\section{SKIE formulations for the first Dirichlet problem of the biharmonic
+  and modified biharmonic equations}
+In this section, we summarize the SKIE formulations for the biharmonic
+and modified biharmonic equations so that the notation is unified
+and the paper is self-contained.
+\subsection{Notation}
+We denote a bounded or unbounded domain by $D$ and its boundary by
+$\Gamma$. We use $\x=(x_1,x_2)$ and $\y=(y_1,y_2)$ to denote target
+and source points in $\rtwo$, respectively. The unit normal
+vector at $\x$ on $\Gamma$ is denoted by $\bn_x$, but the
+unit normal vector at the source point $\y$ on $\Gamma$ is simply denoted
+by $\bn$. 
+
+\subsection{SKIE formulation for the first Dirichlet problem
+  of the biharmonic equation}
+Consider the following boundary value problem
+of the biharmonic equation:
+%
+\begin{align}
+\Delta^2 u &=0 \ \ \ \text{in}\ \ D,\label{bihareq}\\
+u&=f_1  \ \ \ \text{on}\ \ \Gamma,\label{biharbc1} \\
+\frac{\partial u}{\partial \nu} &=f_2 \ \ \ \text{on}\ \ \Gamma.
+\label{biharbc2}
+\end{align}
+The fundamental solution to the biharmonic equation
+is given by the formula
+\be\label{biharG}
+G(\x,\y)=\frac{1}{8\pi}r^2\log r
+\ee
+with $r=|\x-\y|$.
+In \cite{farkasthesis}, $u$ is represented via a sum of two multiple
+biharmonic layer potentials
+\be\label{biharrep}
+u(\x) = \ig \left[G_1(\x,\y)\sigma_1(\y)+G_2(\x,\y)\sigma_2(\y)\right]ds_\y,
+\ee
+and the boundary conditions together with jump relations lead
+to the following SKIE system for the unknown densities $\sigma_1$
+and $\sigma_2$:
+  \begin{equation} \label{biharie}
+    D(\x) \sigma(\x) + \int_{\Gamma} A(\x,\y) \sigma(\y) \, ds_y = 
+    f(\x), \quad \x \in \Gamma, 
+  \end{equation}
+  where
+  \begin{equation}\label{iediag}
+    D(\x)=\begin{pmatrix}
+      \frac{1}{2} & 0\\
+      -\kappa(\x)
+      & \frac{1}{2}
+    \end{pmatrix}, \quad \x \in \Gamma, 
+  \end{equation}
+  where $\kappa(\x)$ is the signed curvature at $\x$, and
+  \begin{equation}\label{iematrix}
+    \sigma(\x)=\begin{pmatrix}
+      \sigma_1(\x)\\
+      \sigma_2(\x)
+    \end{pmatrix}, \;
+    f(\x)=\begin{pmatrix}
+      f_1(\x)\\
+      f_2(\x)
+    \end{pmatrix}, \;
+    A(\x,\y)=\begin{pmatrix}
+      G_{11}(\x,\y) & G_{12}(\x,\y)\\
+      G_{21}(\x,\y) & G_{22}(\x,\y)
+    \end{pmatrix}.
+  \end{equation}
+  Here the kernels $G_i$ and $G_{ij}$ ($i,j=1,2$)  are defined by the formulas
+  \be\label{biharkernels}
+  \ba
+  G_{11}(\x,\y)&=G_{1}(\x,\y)=-\frac{1}{\pi}\frac{(\rn)^3}{r^4},\\
+  G_{12}(\x,\y)&=G_{2}(\x,\y)=\frac{1}{2\pi}\left(\frac{1}{2}-
+  \frac{(\rn)^2}{ r^2}\right),\\
+  G_{21}(\x,\y) &=\frac{\pt G_1}{\pt \nu_x}= \frac{1}{\pi}\left(-3\frac{(\rn)^2(\nnx)}{r^4}
+  +4\frac{(\rn)^3(\rnx)}{r^6}\right),\\
+  G_{22}(\x,\y) &= \frac{\pt G_2}{\pt \nu_x}= -\frac{1}{\pi}\left(
+  \frac{(\rn)(\nnx)}{r^2}-\frac{(\rn)^2(\rnx)}{r^4}\right),
+  \ea
+  \ee
+  where $\br=\x-\y$, $r=|\x-\y|$, $\bn_x$ and $\bn$ are the unit normal
+  vectors at $\x$ and $\y$, respectively.
+\subsection{SKIE formulation for the first Dirichlet problem
+  of the modified biharmonic equation}
+Consider the following boundary value problem
+of the biharmonic equation:
+%
+\begin{align}
+\Delta(\Delta-\lambda^2) u &=0 \ \ \ \text{in}\ \ D,\label{modbihareq}\\
+u&=f_1  \ \ \ \text{on}\ \ \Gamma,\label{modbiharbc1} \\
+\frac{\partial u}{\partial \nu} &=f_2 \ \ \ \text{on}\ \ \Gamma.
+\label{modbiharbc2}
+\end{align}
+The fundamental solution to the modified biharmonic equation
+is given by the formula
+\begin{equation}\label{modbiharG}
+  G(\x,\y)=-\frac{1}{2\pi \lambda^2}\left(\ln r + K_0(\lambda r)\right).
+\end{equation}
+Here $\lambda$ is assumed to be real and positive, and $K_0$
+is the modified Bessel function of the second kind of order zero
+(see, for example,~\cite{nisthandbook}).
+In \cite{jiang2013jcp}, an SKIE formulation is derived for the BVP
+defined in \eqref{modbihareq}--\eqref{modbiharbc2}. The representation
+and the integral equation system are identical to
+\eqref{biharrep}--\eqref{iematrix}
+formally. But the kernels $G_i$ and $G_{ij}$ ($i,j=1,2$) are now
+defined by the formulas
+\be\label{modbiharkernels}
+\ba
+G_{11}(\x,\y)&=  G_1(\x,\y) =-\frac{\rn}{\pi r^2} \C_1(\lambda r)+ 
+\frac{(\rn)^3}{\pi r^4} \C_2(\lambda r),\\
+G_{12}(\x,\y)&= G_2(\x,\y)= -\frac{1}{\pi}\left(\frac{1}{2}-
+   \frac{(\rn)^2}{ r^2}\right) \C_0(\lambda r), \\
+  G_{21}(\x,\y) &=\frac{\partial G_1(\x,\y)}{\pnux} \\
+&=\; -\frac{(\nnx)}{\pi r^2} C_1(\lambda r)
+   + 3 \frac{(\nnx)(\rn)^2}{\pi r^4} \C_2(\lambda r) \\
+  & +  \frac{(\rnx)(\rn)}{\pi r^4} \C_3(\lambda r)  
+   - \frac{(\rnx)(\rn)^3}{\pi r^6} \C_4(\lambda r),\\
+   G_{22}(\x,\y)
+   &= \frac{\partial G_2(\x,\y)}{\pnux} \\
+&= \; 2 \frac{(\rn)(\nnx)}{\pi r^2} \C_0(\lambda r) 
++\frac{(\rnx)}{2\pi r^2}  \C_5(\lambda r) \\
+&- \frac{(\rnx)(\rn)^2}{\pi r^4} \C_2(\lambda r), 
+\ea
+\ee
+where the functions $\C_j$ ($j=0,\ldots,5$) are defined by
+the formulae
+\begin{equation}\label{cjs}
+\begin{aligned}
+\C_0(z) &= K_0(z) +  \frac{2}{z} K_1(z) - \frac{2}{z^2} , \\
+\C_1(z) &=3C_0(z)+zK_1(z)+\frac{1}{2}, \\
+\C_2(z) &=4C_0(z)+zK_1(z),\\
+\C_3(z) &=12C_0(z)+5zK_1(z)+z^2K_0(z)+1,\\
+\C_4(z) &=24C_0(z)+8zK_1(z)+z^2K_0(z),\\
+\C_5(z) &=2C_0(z)+zK_1(z).
+\end{aligned}
+\end{equation}
+
+We note that both SKIE formulations have no nontrivial nullspace
+for interior Dirichlet problem on a single curve.
+
+\section{Properties of the kernels associated to the kernel splitting
+  quadrature scheme}
+\subsection{On boundary evaluation}
+We will use the kernel splitting quadrature scheme in \cite{helsing2009jcp}
+to discretize the SKIE systems in the previous section.
+For the biharmonic kernels defined in \eqref{biharkernels}, we note that
+all kernels are smooth when the curve is smooth. Applying the fact
+that $\lim_{\y\rightarrow \x}\frac{\rn}{r^2}=-\frac{\kappa(\x)}{2}$, we obtain
+\be
+\ba
+\lim_{\y\rightarrow \x}G_{11}(\x,\y)&=0,\\
+\lim_{\y\rightarrow \x}G_{12}(\x,\y)&=\frac{1}{4\pi},\\
+\lim_{\y\rightarrow \x}G_{21}(\x,\y)&=-\frac{3}{4\pi}\kappa^2(\x),\\
+\lim_{\y\rightarrow \x}G_{22}(\x,\y)&=\frac{1}{2\pi}\kappa(\x).
+\ea
+\ee
+For the modified biharmonic kernels defined in \eqref{modbiharkernels},
+we will need to split each kernel into two parts - a smooth part
+and a logarithmically singular part:
+\be\label{obsplit}
+G_{ij}(\x,\y)= G_{ij}^S(\x,\y)+G_{ij}^L(\x,\y)\log(r).
+\ee
+We will need to calculate $G_{ij}^L(\x,\y)$ for $\y$ in the List 1 of $\x$,
+the diagonal entries $\lim_{\y\rightarrow \x}G_{ij}^S(\x,\y)$
+and $\lim_{\y\rightarrow \x}G_{ij}^L(\x,\y)$.
+We note that all logarithmically singular terms come from $K_0$ and $K_1$
+and from NIST handbook \cite{nisthandbook}, we have
+\be
+\ba
+K_n(z)&=\frac{i\pi}{2}i^n H_n^{(1)}(iz)=
+\frac{i\pi}{2}i^n (J_n(iz)+iY_n(iz)),\\
+Y_n(z)&=\frac{2}{\pi}\log(z) J_n(z)+\text{smooth part}.
+\ea
+\ee
+Thus,
+\be
+K_0^L(z)=-J_0(iz), \quad K_1^L(z) = -iJ_1(iz).
+\ee
+Furthermore, for modified biharmonic kernels
+it is also straightforward to compute
+\be
+\ba
+\lim_{\y\rightarrow \x}G_{11}^S(\x,\y)&=0,\\
+\lim_{\y\rightarrow \x}G_{12}^S(\x,\y)&=\frac{1}{4\pi},\\
+\lim_{\y\rightarrow \x}G_{21}^S(\x,\y)&=-\frac{3}{4\pi}\kappa^2(\x)
+-\frac{\lambda^2}{8\pi}
+\left(\log\left(\frac{\lambda}{2}\right)
++\frac{1}{4}+\gamma\right),\\
+\lim_{\y\rightarrow \x}G_{22}^S(\x,\y)&=\frac{1}{2\pi}\kappa(\x),\\
+\lim_{\y\rightarrow \x}G_{11}^L(\x,\y)&=0,\quad
+\lim_{\y\rightarrow \x}G_{12}^L(\x,\y)=0,\\
+\lim_{\y\rightarrow \x}G_{21}^L(\x,\y)&=-\frac{\lambda^2}{8\pi},\quad
+\lim_{\y\rightarrow \x}G_{22}^L(\x,\y)=0,\\
+\ea
+\ee
+where $\gamma\approx 0.5772156649015328606$ is Euler's constant.
+Finally, we will need the series expansion for $C_j^L$ ($j=0,\ldots,5$)
+defined in \eqref{cjs} for small $z=\lambda r$ (say, $z<10^{-2}$)
+in order to avoid the cancellation error. For this, we have
+\be\label{cjlog}
+\ba
+C_0^L(z) &= -\frac{z^2}{8}\left(1+\frac{z^2}{12}+\frac{z^4}{384}
++\frac{z^6}{23040}\right),\\
+C_1^L(z) &= \frac{z^2}{8}\left(1+\frac{z^2}{4}+\frac{5z^4}{384}
++\frac{7z^6}{23040}\right),\\
+C_2^L(z) &= \frac{z^4}{48}\left(1+\frac{z^2}{16}+\frac{z^4}{640}
++\frac{z^6}{46080}\right),\\
+C_3^L(z) &= -\frac{z^4}{16}\left(1+\frac{5z^2}{48}+\frac{7z^4}{1920}
++\frac{z^6}{15360}\right),\\
+C_4^L(z) &= -\frac{z^6}{384}\left(1+\frac{z^2}{20}+\frac{z^4}{960}\right),\\
+C_5^L(z) &= \frac{z^2}{4}\left(1+\frac{z^2}{6}+\frac{z^4}{128}
++\frac{z^6}{5760}\right).
+\ea
+\ee
+
+\subsection{Close evaluation of the potential}
+We use the scheme described in \cite{helsing2015acom} to evaluate
+the potential (i.e., the solution) near the boundary accurately.
+For this, we need to split the kernels into several parts - a smooth part,
+a near-logarithmically-singular part, a near-singular part,
+a near-hypersingular part,
+and so on. The near-logarithmically singular part is the same as
+in \eqref{obsplit}. However, it is a little subtle to define
+the other parts and we now provide a more detailed explanation
+on this. The smooth part not only is smooth in the analytical sense,
+but also can be integrated accurately using a low order Gaussian
+quadrature. For the near-singular and near-hypersingular parts,
+since it is much easier to carry out the product integration
+in the complex variable form, we will identify a point $(x_1,x_2)$
+in $\mathbb{R}^2$ with the point $x_1+ix_2$ in $\mathbb{C}$.
+In particular, we identify the target point $\x$ with $z_t$,
+the source point $\y$ with $z_s$, the unit normal vector $\bn$ at $\y$
+with $\nz$, the unit tangent vector $\btau$ at $\y$
+with $\ts$ (note that $\nz=-i\ts=-iz_s'(t)/|z_s'(t)|$),
+and $\y-\x$ with $z$. We now write down the kernel splitting
+explitly for the close evaluation:
+\be\label{nfsplit}
+G_i(\x,\y)=G_i(z_t,z_s)=G_{i}^0(z_t,z_s)+G_{i}^L(z_t,z_s)\log|z|
++\sum_{n=1}^p\operatorname{Re}\left(G_i^{n}\frac{\nz}{z^n}\right).
+\ee
+Here $G_i^1$ is the near-singular part, $G_i^2$ is the near-hypersingular
+part, etc. For the problems that invovle complex numbers, we may
+drop $\operatorname{Re}$ or replace it by $\operatorname{Conj}$.
+Using product integration, it is straightforward
+to accurately calculate the integrals of the form
+$\int_a^b p_k(t)\frac{\nz}{z^n}|z_s'(t)|dt$ with $p_k(t)$  ($k=0,1,\ldots$)
+a polynomial of low degree in the parameter $t$ even for $z_t$ close
+to the boundary. We now show that the kernels encountered in this paper
+can all be written in the form \eqref{nfsplit}. 
+First, it is clear that
+\be
+\ba
+\rn &= \operatorname{Re}(-\nz\bar{z}),
+\quad \rt = \operatorname{Re}(-\ts\bar{z})=\operatorname{Im}(-\nz\bar{z}),
+\quad r^{2n}=z^n\bar{z}^n, \\
+(\rn)^2 &= \frac{1}{2}(r^2 + [(\rn)^2-(\rt)^2])
+=\frac{1}{2}(z\bar{z}+\operatorname{Re}(\nz^2\bar{z}^2)),
+\ea
+\ee
+and
+\be
+\ba
+\frac{\rn}{r^2}&=\frac{\operatorname{Re}(-\nz\bar{z})}{z\bar{z}}
+=-\operatorname{Re}\left(\frac{\nz}{z}\right),\\
+\frac{(\rn)^3}{r^4}&=\frac{(\rn)(z\bar{z}
+  +\operatorname{Re}(\nz^2\bar{z}^2))}{2z^2\bar{z}^2}
+=\frac{1}{2}\left(-\operatorname{Re}\left(\frac{\nz}{z}\right)
++\operatorname{Re}\left((\rn)\nz\frac{\nz}{z^2}\right)
+\right).
+\ea
+\ee
+Thus, for biharmonic kernels we have
+\be
+\ba
+G_{1}^1&=\frac{1}{2\pi}, \quad G_{1}^2=-\frac{1}{2\pi}(\rn)\nz,\\
+G_{2}^1&=\frac{1}{2\pi}(\rn).
+\ea
+\ee
+Here we would like to emphasize that terms like $\frac{(\rn)^2}{r^2}$
+are smooth and bounded in the analytical sense, but they become
+sharply peaked when the target point is very close to the boundary
+and thus cannot be integrated accurately via low order Gaussian
+quadratures. Therefore, they are actually near-singular in the numerical
+sense.
+
+As to the modified biharmonic kernels, we will need the asymptotic
+expansion of $C_j$ (see Remark 3.3 in \cite{jiang2013jcp}
+and $C_j^L$ in \eqref{cjlog}). We have
+\be\label{mbhsplit}
+\ba
+G_{1}^1&=\frac{1}{2\pi}\left(1-\frac{\lambda^2}{4}(\rn)^2\right),
+\quad G_{1}^2=-\frac{1}{2\pi}(\rn)\nz,\\
+G_{2}^1&=\frac{1}{2\pi}(\rn).
+\ea
+\ee
+The extra term in $G_{1}^1$ in \eqref{mbhsplit} is due to the fact
+that the first two terms in the asymptotic expansion of $C_2(\lambda r)$
+is $-1+\frac{1}{8}\lambda^2r^2$. We note here that there are no cross
+terms that are near-logarithmically-singular and near-singular, etc.
+
+\subsection{Close evaluation of the field for biharmonic equation}
+Many applications require the evaluation of the field, i.e., the gradient
+of the solution. For biharmonic equation, we may write $u_z=u_x+iu_y$
+and use the last two equations in \eqref{biharkernels} to obtain
+\be\label{uz}
+u_z(\x) = \ig \left[\koz(\x,\y)\sigma_1(\y)+\ktz(\x,\y)\sigma_2(\y)\right]ds_\y,
+\ee
+where
+\be\label{bhkzs}
+\ba
+\koz(\x,\y) &= -\frac{1}{\pi}\left(3\frac{(\rn)^2\nz}{r^4}
++4\frac{(\rn)^3z}{r^6}\right),\\
+\ktz(\x,\y) &= -\frac{1}{\pi}\left(\frac{(\rn)\nz}{r^2}
++\frac{(\rn)^2z}{r^4}\right).
+\ea
+\ee
+We now split these two kernels in the form of \eqref{nfsplit}.
+Using $\rn =-\frac{1}{2}(\nz\bar{z}+\nbz z)$ and $\nz\nbz=1$, we have
+\be
+\ba
+4\frac{(\rn)^2z}{r^6}&=\frac{(\nz \zb+\nbz z)^2z}{z^3\zb^3}
+=\operatorname{Conj}\left(\frac{\nz^2}{z^3}\right)
++\frac{\nz^2}{z^2\zb}+\frac{2}{z\zb^2}\\
+3\frac{(\rn)\nz}{r^4}&=-\frac{3}{2}\frac{(\nz\zb+\nbz z)\nz}{z^2\zb^2}
+=-\frac{3}{2}\frac{\nz^2}{z^2\zb}-\frac{3}{2}\frac{1}{z\zb^2},\\
+\frac{(\rn)z}{r^4}&=-\frac{1}{2}\frac{z(\bar{n}_sz+\nz \bar{z})}
+     {z^2\bar{z}^2}
+=-\frac{1}{2}\left(\operatorname{Conj}\left(\frac{\nz}{z^2}\right)
++\frac{\nz}{r^2}\right),
+\ea
+\ee
+Thus,
+\be\label{bhkzsplit}
+\ba
+\koz(\x,\y)&=-\frac{1}{\pi}\left((\rn)
+\operatorname{Conj}\left(\frac{\nz^2}{z^3}\right)
++\frac{1}{2}\frac{\rn}{z\zb}\left(\frac{1}{\zb}-\frac{\nz^2}{z}\right)\right)
+\\
+&=-\frac{1}{2\pi}\left(2(\rn)
+\operatorname{Conj}\left(\frac{\nz^2}{z^3}\right)
+-\frac{1}{2}\left(\frac{\nz}{z}+\frac{\nbz}{\zb}\right)
+\left(\frac{1}{\zb}-\frac{\nz^2}{z}\right)\right)\\
+&=-\frac{1}{2\pi}\left(
+\operatorname{Conj}\left(2(\rn)\frac{\nz^2}{z^3}
+-\frac{1}{2}\frac{\nz}{z^2}\right)+\frac{1}{2}\frac{\nz^3}{z^2}\right)\\
+\ktz(\x,\y) &= \frac{1}{2\pi}\left((\rn)\operatorname{Conj}
+\left(\frac{\nz}{z^2}\right)
+-\frac{(\rn)\nz}{r^2}\right)\\
+&=\frac{1}{2\pi}\left((\rn)\operatorname{Conj}
+\left(\frac{\nz}{z^2}\right)
++\nz\operatorname{Re}\left(\frac{\nz}{z}\right)\right).
+\ea
+\ee
+The above expressions split $\koz$ and $\ktz$ into a sum of near-singular,
+near-hypersingular, and near-supersingular terms.
+\subsection{Close evaluation of the field for the modified biharmonic equation}
+The gradient of the solution to the modified biharmonic
+equation can be calculated using an expression similar to \eqref{uz}
+but with the kernels $\koz$, $\ktz$ defined by the formulas
+\be\label{mbhkzs}
+\ba
+\koz(\x,\y) 
+&=\; -\frac{\nz}{\pi r^2} C_1(\lambda r)
+   + 3 \frac{\nz(\rn)^2}{\pi r^4} \C_2(\lambda r) \\
+  & -  \frac{z(\rn)}{\pi r^4} \C_3(\lambda r)  
+   + \frac{z(\rn)^3}{\pi r^6} \C_4(\lambda r),\\
+   \ktz(\x,\y)
+&= \; 2 \frac{(\rn)\nz}{\pi r^2} \C_0(\lambda r) 
+-\frac{z}{2\pi r^2}  \C_5(\lambda r) \\
+&+ \frac{z(\rn)^2}{\pi r^4} \C_2(\lambda r).
+\ea
+\ee
+The near-logarithmically-singular terms are the same as the on-boundary
+evaluation. For the near singular terms, we note that the leading
+terms in the asymptotic expansion of $C_j$s are as follows:
+\be\label{cjsasym}
+\ba
+C_0(\lambda r)&=-\frac{1}{2}+O(r^2\log r),\quad
+C_1(\lambda r)=O(r^2\log r), \\
+C_2(\lambda r)&=-1+\frac{1}{8}\lambda^2 r^2+O(r^4\log r),\quad
+C_3(\lambda r)=-\frac{1}{8}\lambda^2 r^2+O(r^4\log r),\\
+C_4(\lambda r)&=-4+\frac{1}{4}\lambda^2 r^2-\frac{1}{48}\lambda^4 r^4+O(r^6\log r),
+\quad C_5(\lambda r)=O(r^2\log r).
+\ea
+\ee
+Combining \eqref{mbhkzs} and \eqref{cjsasym}, we obtain the near singular
+part of $\koz$ and $\ktz$ in \eqref{mbhkzs}:
+\be\label{mbhnspart}
+\ba
+\koz^N(\x,\y) 
+&=3 \frac{\nz(\rn)^2}{\pi r^4} \left(-1+\frac{1}{8}\lambda^2 r^2\right)
+  -  \frac{z(\rn)}{\pi r^4} \left(-\frac{1}{8}\lambda^2 r^2\right)\\
+&   + \frac{z(\rn)^3}{\pi r^6} \left(-4+\frac{1}{4}\lambda^2 r^2-\frac{1}{48}\lambda^4 r^4\right),\\
+\ktz^N(\x,\y)
+&= -\frac{(\rn)\nz}{\pi r^2} 
++ \frac{z(\rn)^2}{\pi r^4} \left(-1+\frac{1}{8}\lambda^2 r^2\right).
+\ea
+\ee
+We observe that the leading terms in \eqref{mbhnspart} is identical to those
+in \eqref{bhkzs}. And the kernels are split as follows:
+\be\label{mbhnfsplit}
+\ba
+\koz^N(\x,\y)
+&=-\frac{1}{2\pi}\left(
+\operatorname{Conj}\left(2(\rn)\frac{\nz^2}{z^3}
+-\frac{1}{2}\frac{\nz}{z^2}\right)+\frac{1}{2}\frac{\nz^3}{z^2}\right)\\
+&+\frac{\lambda^2}{8\pi}z(\rn)\operatorname{Re}\left(\frac{\nz^2}{z^2}\right)\\
+&-\frac{\lambda^2}{8\pi}\left(2z+3\nz(\rn)-\frac{1}{6}\lambda^2 z(\rn)^2\right)
+\operatorname{Re}\left(\frac{\nz}{z}\right),\\
+\ktz^N(\x,\y)
+&=
+\frac{1}{2\pi}\left((\rn)\operatorname{Conj}
+\left(\frac{\nz}{z^2}\right)
++\left(\nz-\frac{\lambda^2}{4}z(\rn)\right)
+\operatorname{Re}\left(\frac{\nz}{z}\right)\right).
+\ea
+\ee
+
+\section{A short discussion on the close evaluation scheme}
+We will use the close evaluation scheme to calculate near-singular
+integrals when the target point is close to the integration panel, say,
+when $\min_{z_s\in\tilde{\gamma}}|z_t-z_s|<|\tilde{\gamma}|$ with $\tilde{\gamma}$
+the integration panel. We consider the calculation of the integrals of the form
+$\int_{\tilde{\gamma}} \frac{f(z)}{(z-z_t)^n}dz$ for $n=1,2,3$. By a simple affine map
+we can always transform $\tilde{\gamma}$ to $\gamma$ so that the end points
+of $\gamma$ are at $-1$ and $+1$. Note that $\gamma$ is still a general curve
+in the complex plane, not the interval $[-1,1]$, even though a sufficiently
+accurate discretization makes $\gamma$ not far away from the interval $[-1,1]$.
+We then approximate $f(z)$ by a polynomial of degree less than $p$. That is,
+$f(z)=\sum_{k=0}^{p-1}c_kP_k(z)$ with $P_k(z)$ the Legendre polynomial of degree $k$,
+and the coefficients vector $c=[c_0\ \ c_1\ \ \cdots\ c_{p-1}]^T$ can be computed
+via the formula $c=A^{-1}f$, where $f=[f(z_1)\ \ f(z_2)\ \ \cdots\ f(z_p)]^T$
+with $z_i$ the interpolation nodes on $\gamma$ and $A_{ik}=P_k(z_i)$. Since
+$\gamma$ is not far away from the standard interval $[-1,1]$, the matrix
+$A$ is generally well conditioned.
+
+we then need to evaluate the following integrals:
+\be
+p_k=\int_{-1}^1 \frac{P_k(z)}{z-z_t}dz, \quad
+q_k=\int_{-1}^1 \frac{P_k(z)}{(z-z_t)^2}dz, \quad
+r_k=\int_{-1}^1 \frac{P_k(z)}{(z-z_t)^3}dz, 
+\ee
+for $k=0,\ldots,p-1$, $z\in \gamma$, and $z_t\notin \gamma$. With $P_0(z)=1$,
+$P_1(z)=z$, it is easy to calculate that
+$p_0 = \log(1-z_t)-\log(-1-z_t)$, $p_1=2+z_tp_0$ (please see Appendix B in
+\cite{helsing2015acom} for the correct branch of complex logarithmic function
+in $p_0$). Using the recurrence formula of the Legendre ploynomials
+$(k+1)P_{k+1}(z)=(2k+1)zP_k(z)-kP_{k-1}(z)$, we have
+\be
+p_{k+1}=\frac{2k+1}{k+1}z_tp_k-\frac{k}{k+1}p_{k-1}, \quad k\ge 1,
+\ee
+where we have used the fact that $\int_{-1}^1P_k(z)dz=0$ for $k\ge 1$.
+
+In order to evaluate $q_k$ and $r_k$, we first apply integration by parts
+to obtain
+\be
+\ba
+q_k =& -\frac{1}{1-z_t}-\frac{(-1)^k}{1+z_t}+s_k, \quad
+s_k=\int_{-1}^1\frac{P'_k(z)}{z-z_t}dz,\\
+r_k =& -\frac{1}{2}\left(\frac{1}{(1-z_t)^2}+\frac{(-1)^{k+1}}{(1+z_t)^2}\right)
+-\frac{k(k+1)}{4}\left(\frac{1}{1-z_t}+\frac{(-1)^{k+1}}{1+z_t}\right)\\
+& +\frac{1}{2}t_k,\quad t_k=\int_{-1}^1\frac{P''_k(z)}{z-z_t}dz,
+\ea
+\ee
+where we have used the properties $P_k(-z)=(-1)^kP_k(z)$, $P_k(1)=1$, and
+$P'_k(1)=\frac{k(k+1)}{2}$. It is clear that $s_0=0$ and $s_1=p_0$.
+Using another property of the Legendre
+polynomials
+\be\label{legprop}
+(2k+1)P_k(z)=\frac{d}{dz}\left[P_{k+1}(z)-P_{k-1}(z)\right],
+\ee
+we obtain
+a recurrence relation for $s_k$
+\be
+s_{k+1}=s_{k-1}+(2k+1)p_k, \quad k\ge 1.
+\ee
+Similarly, we have $t_0=0$, $t_1=0$ and
+\be
+t_{k+1}=t_{k-1}+(2k+1)s_k, \quad k\ge 1.
+\ee
+For completeness, we also discuss the evaluation of near-logarithmic-singular
+integrals. For this, we need to evaluate
+\be
+w_k=\int_{-1}^1 P_k(z)\log(z-z_t)dz, \quad k=1,\ldots, p-1.
+\ee
+We have $w_0=2\log(1-z_t)-(1+z_t)p_0-2$ and
+\be
+w_k=-\int_{-1}^1\frac{Q_k(z)}{z-z_t}dz, \quad Q_k(z)=\int_{-1}^z P_k(t)dt,
+\quad k\ge 1.
+\ee
+By \eqref{legprop}, we obtain the recurrence relation
+for $w_k$
+\be
+w_k=\frac{1}{2k+1}(p_{k-1}-p_{k+1}), \quad k\ge 1.
+\ee
+Finally, we would like to remark that even though we have assumed that
+$f(z)$ can be approximated by a polynomial in $z$ (i.e., the analyticity
+of $f$), the above close evaluation scheme works well for real smooth
+functions by our numerical experiments.
+
+\section{An interpolation scheme for very close evaluation}
+The aforementioned scheme will lose accuracy when the target point
+is very close to the boundary due to cancellation in calculating
+terms like $1/(z-z_t)^n$. This is especially severe in the calculation
+of the gradient field. For this, we propose a simple interpolation
+scheme for the evaluation of the gradient field when the target point
+is very close to the boundary. In our implementation, we invoke this
+interpolation procedure whenever $d(z_t,\Gamma)/l_k<0.04$, where
+$d(z_t,\Gamma)$ is the distance from the target to the boundary curve
+and $l_k$ is the length of panel on which the nearest boundary point
+to the target lies. This criterion results in very few target points
+that need this special treatment for most practical cases and thus
+it will not increase the compuatational cost or change the computational
+complexity.
+
+The scheme is as follows. First we find the boundary point $z_s$
+whose normal vector passes through the target point. This is done via a
+root finding procedure such as Muller's method, which converges
+to machine precision in about four iterations. We then allocate $n$
+interpolation points along the line passing through $z_s$ and $z_t$.
+The interpolation points are chosen to be the transformed Chebyshev nodes
+of the second kind given by the formulas
+\be
+\ba
+x&=\cos(\pi*(0:n)/n),\\
+z&=z_s+(x+1)*l_k/2*(z_t-z_s)/|z_t-z_s|.
+\ea
+\ee
+In our implementation, we set $n=8$. We then evaluate the gradient
+field at these $n+1$ interpolation nodes using close-evaluation scheme.
+Finally, we apply barycentric
+interpolation formula to evaluate the gradient field at $z_t$. In
+our numerical experiments, we observe that the scheme is fairly robust
+and enables to achieve above 11-digit accuracy in the entire region
+of the computational domain.
+
+\section{Stabilizing the recursion in the RCIP method}
+\subsection{The difficulties associated with the recursion in the classical
+  RCIP method}
+
+\subsection{Stabilization techniques}
+
+\subsection{Splitting of the interaction matrix for the modified
+  biharmonic equation}
+As discussed in the previous subsection, we will need to remove
+the terms with large cancellation error from the interaction matrix
+to stabilize the recursion in the RCIP method. For the biharmonic
+case, this is done by removing all smooth blocks in the interaction
+matrix. For the modified biharmonic equation, the kernels are also
+logarithmically singular. It is important that we keep those
+logarithmically singular terms in the recursion. The key observation
+here is that while it is okay to move the smooth parts in $K_{\text{coa}}^{\ast}$
+into $K_{\text{coa}}^{\circ}$, the accuracy of the compression will
+be destroyed if the logarithmic parts in $K_{\text{coa}}^{\ast}$ are also
+moved into $K_{\text{coa}}^{\circ}$.
+
+Fortunately, it is straightforward to split the kernels into
+two parts -- $K^S$ and $K^L$ with $K^S$ containing the terms leading to
+large cancellation error when $r$ is very small and $K^L$ containing
+the rest. Indeed, these terms are exactly those in $K^N$ and we record them
+as follows:
+\be
+K^S=\begin{bmatrix}G_{11}^S & G_{12}^S\\G_{21}^S & G_{22}^S\end{bmatrix},
+\ee
+and
+\be\label{mbhkernelsp}
+\ba
+G_{11}^S(\x,\y)&=  
+\frac{(\rn)^3}{\pi r^4}\left(-1+\frac{\lambda^2 r^2}{8}\right),\\
+G_{12}^S(\x,\y)&= \frac{1}{2\pi}\left(\frac{1}{2}-
+   \frac{(\rn)^2}{ r^2}\right), \\
+G_{21}^S(\x,\y)&=\; 
+3 \frac{(\nnx)(\rn)^2}{\pi r^4} \left(-1+\frac{\lambda^2 r^2}{8}\right)
+  -  \frac{(\rnx)(\rn)}{\pi r^4} \frac{\lambda^2 r^2}{8}\\
+&- \frac{(\rnx)(\rn)^3}{\pi r^6} \left(-4+\frac{\lambda^2 r^2}{4}
+-\frac{\lambda^4 r^4}{48}\right),\\
+G_{22}^S(\x,\y)
+&= \; - \frac{(\rn)(\nnx)}{\pi r^2} 
+- \frac{(\rnx)(\rn)^2}{\pi r^4} \left(-1+\frac{\lambda^2 r^2}{8}\right).
+\ea
+\ee
+
+\section{Reduction of singularity order for the velocity evaluation}
+{\color{red}This section is intended for the paper on the Stokes
+  eigenvalue problem where we will discuss both the smooth and nonsmooth
+  case. The reduction is perhaps most usefull for the smooth case.
+  I include it here so that I will not forget about it (scratch papers
+  are easily lost).}
+In the RCIP method, we solve the SKIE system in the standard $(I+K)\rho=g$
+form. This can be done via the transform
+\be
+\sigma=F\rho:=\begin{bmatrix}I & 0\\2\kappa & I\end{bmatrix}\rho,
+\ee
+and the SKIE system \eqref{biharie} becomes
+$(I+K)\rho=2f$ with $K=2AF$. In the postprocessing stage, we will use $\rho$
+directly to evaluate the velocity field. We observe that $K_{21}$
+or its complexified version $K_{1z}$
+has the highest order of near-singularity which requires near-supersingular
+corrections. However, one may reduce the order of near-singularity
+by one via integration by parts. The details are as follows. First,
+we note that the following geometric
+identity holds for any smooth function $f$:
+\be
+f_{\nu\tau\tau}+\kappa(-f_{\nu\nu}+f_{\tau\tau})=\frac{d}{ds}f_{\nu\tau}.
+\ee
+Thus for the biharmonic case with $G=\frac{1}{8\pi}r^2\log r$, we have
+\be
+\ba
+K_1&=G_1+2\kappa G_2=[(\Delta G)_{\nu}+2G_{\nu\tau\tau}]+2\kappa(-G_{\nu\nu}+G_{\tau\tau})\\
+&=(\Delta G)_{\nu}+2\frac{d}{ds}G_{\nu\tau}\\
+&=-\frac{\rn}{2\pi r^2}+\frac{d}{ds}\frac{(\rn)(\rt)}{2\pi r^2},
+\ea
+\ee
+and
+\be
+\int_\Gamma K_1(\x,\y)\rho_1(\y)ds_y=-\int_\Gamma\frac{\rn}{2\pi r^2}\rho_1(\y)ds_y
+-\int_\Gamma \frac{(\rn)(\rt)}{2\pi r^2} \rho'_1(\y)ds_y.
+\ee
+We observe that the kernels in the above equation requires only near-singular
+corrections instead of near-hypersingular corrections. Similarly, 
+we have
+\be
+K_{21}=(\Delta G)_{\nu \nu_x}+2\frac{d}{ds}G_{\nu\tau \nu_x}
+\ee
+with
+\be
+\ba
+(\Delta G)_{\nu \nu_x}&=-\frac{1}{2\pi}\left(\frac{\nnx}{r^2}
+-2\frac{(\rn)(\rnx)}{r^4}\right),\\
+2G_{\nu\tau \nu_x}&=\frac{1}{2\pi}\left(\frac{(\nnx)(\rt)}{r^2}
++\frac{(\tnx)(\rt)}{r^2}-2\frac{(\rn)(\rt)(\rnx)}{r^4}\right).
+\ea
+\ee
+In the complexified version, we obtain
+\be
+K_{1z}=(\Delta G)_{\nu z}+2\frac{d}{ds}G_{\nu\tau z}
+\ee
+with
+\be
+\ba
+(\Delta G)_{\nu z}&=-\frac{1}{2\pi}
+\left(\frac{\nz}{r^2}+2\frac{(\rn)z}{r^4}\right)=
+\frac{1}{2\pi}\operatorname{Conj}\left(\frac{\nz}{z^2}\right),\\
+2G_{\nu\tau z}&=\frac{1}{2\pi}\left(\frac{\nz(\rt)}{r^2}
++\frac{i\nz(\rt)}{r^2}+2\frac{(\rn)(\rt)z}{r^4}\right)\\
+&=\frac{1}{2\pi}\left(-i\nz\operatorname{Re}\left(\frac{\nz}{z}\right)
++(\rt)\operatorname{Conj}\left(\frac{\nz}{z^2}\right)\right).
+\ea
+\ee
+Comparing the above expressions with \eqref{bhkzsplit}, we observe
+that now we only need near-hypersingular corrections instead of
+near-supersingular corrections.
+
+\bibliographystyle{plain}
+
+\section*{\refname}
+\bibliography{fmm}
+
+\end{document}

@@ -1,0 +1,25 @@
+\BOOKMARK [1][-]{section.1}{Introduction}{}% 1
+\BOOKMARK [2][-]{subsection.2}{Biharmonic and modified biharmonic Dirichlet problems}{section.1}% 2
+\BOOKMARK [2][-]{subsection.4}{Second kind integral equations and their kernels}{section.1}% 3
+\BOOKMARK [2][-]{subsection.6}{Numerical challenges}{section.1}% 4
+\BOOKMARK [2][-]{subsection.7}{Our approach and outline of the paper}{section.1}% 5
+\BOOKMARK [1][-]{section.8}{SKIE formulations}{}% 6
+\BOOKMARK [2][-]{subsection.9}{Notation}{section.8}% 7
+\BOOKMARK [2][-]{subsection.11}{The first Dirichlet problem of the biharmonic equation}{section.8}% 8
+\BOOKMARK [2][-]{subsection.23}{The first Dirichlet problem of the modified biharmonic equation}{section.8}% 9
+\BOOKMARK [1][-]{section.31}{Discretization of the SKIE system}{}% 10
+\BOOKMARK [1][-]{section.39}{An overview of the RCIP method}{}% 11
+\BOOKMARK [1][-]{section.51}{Difficulties associated with the SKIE system biharie and modifications of the RCIP method}{}% 12
+\BOOKMARK [2][-]{subsection.53}{Avoiding inversion of ill-conditioned matrices}{section.51}% 13
+\BOOKMARK [2][-]{subsection.56}{Inversion of poorly balanced matrices}{section.51}% 14
+\BOOKMARK [2][-]{subsection.61}{Initiating the recursion}{section.51}% 15
+\BOOKMARK [2][-]{figure.69}{Reducing the effect of round-off errors}{section.51}% 16
+\BOOKMARK [3][-]{figure.76}{Stable splitting for the biharmonic problem}{figure.69}% 17
+\BOOKMARK [3][-]{subsubsection.78}{Stable splitting for the modified biharmonic problem}{figure.69}% 18
+\BOOKMARK [1][-]{section.81}{Accurate evaluation of the solution and its gradient}{}% 19
+\BOOKMARK [2][-]{subsection.84}{Kernel splitting for the evaluation of u}{section.81}% 20
+\BOOKMARK [2][-]{subsection.88}{Kernel splitting for the evaluation of u}{section.81}% 21
+\BOOKMARK [2][-]{subsection.93}{An interpolation scheme for very close evaluation}{section.81}% 22
+\BOOKMARK [1][-]{section.94}{Numerical results}{}% 23
+\BOOKMARK [1][-]{section.111}{Conclusions and further discussions}{}% 24
+\BOOKMARK [1][-]{section*.112}{References}{}% 25

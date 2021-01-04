@@ -1,0 +1,125 @@
+\begin{thebibliography}{10}
+
+\bibitem{afKl2017}
+{\sc L.~af~Klinteberg and A.-K. Tornberg}, {\em Adaptive quadrature by
+  expansion for layer potential evaluation in two dimensions}, SIAM J. Sci.
+  Comput., 40 (2018), pp.~A1225--A1249.
+
+\bibitem{askham2018jsc}
+{\sc T.~Askham}, {\em A stabilized separation of variables method for the
+  modified biharmonic equation}, arXiv:1710.05408 [math.NA],  (2018).
+
+\bibitem{fds1}
+{\sc J.~Bremer}, {\em A fast direct solver for the integral equations of
+  scattering theory on planar curves with corners}, J. Comput. Phys., 231
+  (2012), pp.~1879--1899.
+
+\bibitem{bremer1}
+{\sc J.~Bremer}, {\em On the {N}ystr\"om discretization of integral equations
+  on planar curves with corners}, Appl. Comput. Harmon. Anal., 32 (2012),
+  pp.~45--64.
+
+\bibitem{bremer2}
+{\sc J.~Bremer and V.~Rokhlin}, {\em Efficient discretization of {L}aplace
+  boundary integral equations on polygonal domains}, J. Comput. Phys., 229
+  (2010), pp.~2507--2525.
+
+\bibitem{bremer3}
+{\sc J.~Bremer, V.~Rokhlin, and I.~Sammis}, {\em Universal quadratures for
+  boundary integral equations on two-dimensional domains with corners}, J.
+  Comput. Phys., 229 (2010), pp.~8259--8280.
+
+\bibitem{Bruno2009}
+{\sc O.~P. Bruno, J.~S. Ovall, and C.~Turc}, {\em A high-order integral
+  algorithm for highly singular {PDE} solutions in {L}ipschitz domains},
+  Computing, 84 (2009), pp.~149--181.
+
+\bibitem{fmm2}
+{\sc H.~Cheng, L.~Greengard, and V.~Rokhlin}, {\em A fast adaptive multipole
+  algorithm in three dimensions}, J. Comput. Phys., 155 (1999), pp.~468--498.
+
+\bibitem{colton2013siam}
+{\sc D.~Colton and R.~Kress}, {\em Integral equation methods in scattering
+  theory}, SIAM, 2013.
+
+\bibitem{farkasthesis}
+{\sc P.~Farkas}, {\em Mathematical foundations for fast algorithms for the
+  biharmonic equation}, PhD thesis, University of Chicago, Chicago, 1989.
+
+\bibitem{golub2012}
+{\sc G.~H. Golub and C.~F. Van~Loan}, {\em Matrix Computations}, Johns Hopkins
+  Studies in the Mathematical Sciences, 4th~ed., 2012.
+
+\bibitem{helsing2009jcp}
+{\sc J.~Helsing}, {\em Integral equation methods for elliptic problems with
+  boundary conditions of mixed type}, J. Comput. Phys., 228 (2009),
+  pp.~8892--8907.
+
+\bibitem{Hels2017}
+\leavevmode\vrule height 2pt depth -1.6pt width 23pt, {\em Solving integral
+  equations on piecewise smooth boundaries using the {RCIP} method: a
+  tutorial}, arXiv:1207.6737 [physics.comp-ph],  (2017).
+
+\bibitem{helsing2015acom}
+{\sc J.~Helsing and A.~Holst}, {\em Variants of an explicit kernel-split
+  panel-based {N}ystr\"{o}m discretization scheme for {H}elmholtz boundary
+  value problems}, Adv. Comput. Math., 41 (2015), pp.~691--708.
+
+\bibitem{helsing2008jcp}
+{\sc J.~Helsing and R.~Ojala}, {\em Corner singularities for elliptic problems:
+  integral equations, graded meshes, quadrature, and compressed inverse
+  preconditioning}, J. Comput. Phys., 227 (2008), pp.~8820--8840.
+
+\bibitem{helsing2009ijss}
+\leavevmode\vrule height 2pt depth -1.6pt width 23pt, {\em Elastostatic
+  computations on aggregates of grains with sharp interfaces, corners, and
+  triple-junctions}, Int. J. Solids. Struct., 46 (2009), pp.~4437--4450.
+
+\bibitem{HendSear1981}
+{\sc H.~V. Henderson and S.~R. Searle}, {\em On deriving the inverse of a sum
+  of matrices}, SIAM Review, 23 (1981), pp.~53--60.
+
+\bibitem{jiang2013jcp}
+{\sc S.~Jiang, M.~C.~A. Kropinski, and B.~Quaife}, {\em Second kind integral
+  equation formulation for the modified biharmonic equation and its
+  applications}, J. Comput. Phys., 249 (2013), pp.~113--126.
+
+\bibitem{jiang2011jcp}
+{\sc S.~Jiang, B.~Ren, P.~Tsuji, and L.~Ying}, {\em Second kind integral
+  equations for the first kind {D}irichlet problem of the biharmonic equation
+  in three dimensions}, J. Comput. Phys., 230 (2011), pp.~7488--7501.
+
+\bibitem{Klock2017}
+{\sc A.~Kl\"ockner, A.~Barnett, L.~Greengard, and M.~O'Neil}, {\em Quadrature
+  by expansion: a new method for the evaluation of layer potentials}, J.
+  Comput. Phys., 252 (2013), pp.~332--349.
+
+\bibitem{minden2017simms}
+{\sc V.~Minden, K.~L. Ho, A.~Damle, and L.~Ying}, {\em A recursive
+  skeletonization factorization based on strong admissibility}, SIAM Multiscale
+  Model. Simul., 15 (2017), pp.~768--796.
+
+\bibitem{dmuller}
+{\sc D.~E. M\"{u}ller}, {\em A method for solving algebraic equations using an
+  automatic computer}, Math. Tables Aids Comput., 10 (1956), pp.~208--215.
+
+\bibitem{nisthandbook}
+{\sc F.~W.~J. Olver, D.~W. Lozier, R.~F. Boisvert, and C.~W. Clark}, eds., {\em
+  NIST Handbook of Mathematical Functions}, Cambridge University Press, May
+  2010.
+
+\bibitem{rachh2018jsc}
+{\sc M.~Rachh and T.~Askham}, {\em Integral equation formulation of the
+  biharmonic {D}irichlet problem}, J. Sci. Comput., 75 (2018), pp.~762--781.
+
+\bibitem{Serkh2016}
+{\sc K.~Serkh and V.~Rokhlin}, {\em On the solution of elliptic partial
+  differential equations on regions with corners}, J. Comput. Phys., 305
+  (2016), pp.~150 -- 171.
+
+\bibitem{verchota1984}
+{\sc G.~Verchota}, {\em Layer potentials and boundary value problems for
+  {L}aplace's equation in {L}ipschitz domains}, J. Funct. Anal., 59 (1984),
+  pp.~572--611.
+
+\end{thebibliography}

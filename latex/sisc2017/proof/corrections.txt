@@ -1,0 +1,32 @@
+1. We have found one error as follows:
+
+on page A8, line 263, where it now says
+  "${\bf R}$ is the RCIP"
+It should be
+  "${\bf R}$ is the recursively compressed inverse preconditioner"
+as we originally wrote. Alternatively one could write
+  "${\bf R}$ is the RCIP preconditioner"
+
+The typesetter has mixed up "preconditioning" with "preconditioner" and
+made an abbreviation that makes no sense.
+RCIP is a method while ${\bf R}$ is a matrix.
+
+2. We have two very minor comments.
+
+First, we notice that you have changed {\sc Matlab} to MATLAB in many places.
+However, we think {\sc Matlab} or \textsc{Matlab} is actually correct and
+seems better than MATLAB. {\sc Matlab} is used in the original book
+on MATLAB by its founder Cleve Moler.
+
+Second, on Page A16, line 515: should
+  "of near-singularity"
+be
+  "of near-singularities"
+?
+We think "of near-singularities" sounds better.
+
+
+Many thanks for careful reading and corrections.
+
+Best regards,
+Johan Helsing and Shidong Jiang

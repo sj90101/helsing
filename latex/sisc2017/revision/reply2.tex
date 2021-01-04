@@ -1,0 +1,648 @@
+\documentclass[fleqn]{article}
+\textheight 23.5cm \textwidth 15.8cm
+%\leftskip -1cm
+\topmargin -1.5cm \oddsidemargin 0.3cm \evensidemargin -0.3cm
+%\documentclass[final]{siamltex}
+
+\usepackage{amsmath,amssymb,graphicx}
+\usepackage{amsfonts}
+\usepackage{mathrsfs}
+\usepackage{epsfig}
+\usepackage{cite}
+\usepackage[active]{srcltx}
+\usepackage{cmap}
+\usepackage{amsthm}
+\usepackage[active]{srcltx}
+\usepackage{amsmath}
+\usepackage{curves}
+\usepackage{amssymb}
+\usepackage{mathrsfs}
+\usepackage{epsfig}
+\usepackage{epstopdf}
+\usepackage{color}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{subfigure}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage[dvipsnames]{xcolor}
+%\definecolor{dark}{gray}{0.4}
+\usepackage{graphicx}
+\usepackage{fancybox}
+\usepackage{array}
+\usepackage{url}
+\usepackage{subfigure}
+\newtheorem{remark}{Remark}[section]
+%\usepackage[fleqn]{amsmath}
+
+\newcommand{\x}{{\bf x}}
+\newcommand{\y}{{\bf y}}
+
+\begin{document}
+
+\noindent
+To Whom It May Concern:
+
+\vspace{.2in}
+
+\noindent
+This is a revised version of the manuscript "On integral equation methods for
+the first Dirichlet problem of the biharmonic and modified biharmonic
+equations in non-smooth domains'', submitted to SISC. We have received
+the referee comments and modified the manuscript accordingly.
+\vspace{.1in}
+
+\noindent 
+We thank the referees for their careful reading of the manuscript, valuable
+comments and suggestions. The following are our replies to the comments and
+questions raised by the referees. 
+
+\vspace{.1in}
+
+\noindent 
+We have made revision according to the referee's valuable comments. In
+the revised manuscript, we highlight the corresponding modifications
+in red color, except items regarding typos and grammatical errors.
+
+\section{Reply to the Referee Report 1}
+
+\subsection{General comments about content and structure}
+\begin{quote}
+  \emph{\sf My main criticism concerning the current paper is its organization. It
+    seems to me that the work could benefit greatly from a more concise upfront
+    description of what the paper is addressing and the novelties to its approach
+    to doing so. The novel contribution this work provides is sections 5--6.
+    Otherwise, sections 2--4 are mostly detailed review and background. This is
+    important, but the review is technically dense and pushes the novel content
+    far back into the paper. First and foremost, I think it is in the authors’
+    best interest to reorganize sections 1.2--1.4. As it is currently written, the
+    important details are strewn throughout these sections and emphasis is not
+    always given to them. (Compare to the conclusions section, which I find a much
+    more effective summary).}
+\end{quote}
+
+{\bf Reply:} We have added the following paragraphs in Section 1.4.
+
+Solving the SKIEs of [6,14] numerically on non-smooth domains is of
+interest for modeling unsteady Stokes flow. A particular property of
+these SKIEs is that the presense of a corner on $\Gamma$ drastically
+changes their nature: the kernel of the SKIEs become nearly
+hypersingular (near the corner) and the SKIEs themselves become
+non-invertible (the index of the Fredholm operator increases from zero
+to one). This leads to challenges, related to exponential
+ill-conditioning of discretized system matrices and the loss of
+floating point accuracy, irrespective of what numerical solution
+method is used.
+
+In this paper we use RCIP-accelerated Nystr{\"o}m discretization for
+[6,14]. The RCIP method combines mesh refinement at corner vertices
+with a recursive inversion formula based on kernel splitting.  To
+overcome the difficulties mentioned in the previous paragraph we
+modify the standard implementation of RCIP in two ways. First, we
+derive a more intricate kernel splitting procedure designed to improve
+the accuracy of the entries of intermediate matrices. Second, we apply
+scaling to a particular form of block matrix inversion for increased
+stability. Combined with an interpolation scheme for the accurate
+evaluation of gradient fields close to the boundary, our approach can
+be used to efficiently evaluate both $u$ and its gradient down to
+machine precision for the (modified) biharmonic problem.
+
+\begin{quote}
+  \emph{\sf My second criticism is about the numerical results of
+    section 7. In my understanding, the GMRES results in the right
+    side of Figure 7 always refer to a linear system with $n_{\rm coa}
+    = 448$ unknowns ($14$ panels with $2$ equations and $16$ GL
+    points), and as $n_{\rm sub}$ increases the matrix stays the same
+    size but might become more ill conditioned due to the deeper
+    hierarchy of the RCIP method used to generate the small system. In
+    that sense, then, the figure serves to show that the small system
+    does not get more ill conditioned if you increase $n_{\rm sub}$
+    and fix $n_{\rm coa}$. This really seems beside the point with
+    $n_{\rm coa}$ so small, since a direct inversion based on, e.g.,
+    QR, is feasible for such small problems. Instead, it seems that
+    the condition number of the coarse system would matter for larger
+    problems where $n_{\rm coa}$ is not trivially small. However, I do
+    not have a sense of the behavior of the condition number as a
+    function of ncoa and how much the condition number of the coarse
+    system is mitigated by kernel splitting (compared to a comparably
+    sized system from Figure 2 in [20] without mesh refinement). The
+    counterpoint is of course that if you are achieving close to
+    machine precision already compared to the analytical solution then
+    there is no reason to increase $n_{\rm coa}$.}
+\end{quote}
+
+{\bf Reply:} The referee is right in that the figure serves to show
+that the small system preserves its spectral properties if you
+increase $n_{\rm sub}$ and fix $n_{\rm coa}$, that is, if you resolve
+the problem better close to the corner. But we do not understand the
+comment about why this is ``beside the point with $n_{\rm coa}$ so
+small''. On the contrary, had we not used compression, then the
+spectral properites of the system matrix would have deteriorated very
+rapidly with increased resolution (increased $n_{\rm sub}$).
+Furthermore, direct inversion is risky since the system matrix is
+non-invertible.  As for the condition number, it is infinite
+irrespective of the value of $n_{\rm coa}$. (GMRES converges since the
+right hand side lies in the range of the system matrix.) So rather
+than keeping the condition number low, what our method achieves is to
+make sure that the spectrum of the system matrix does not broaden with
+mesh refinement (increased $n_{\rm sub}$). We have added a few
+sentences to make this clearer...
+  
+\begin{quote}
+  \emph{\sf Again concerning the numerical results, SISC guidelines
+    ask for “meaningful computational results and theoretical
+    results or strong heuristics supporting the performance of new
+    algorithms.” I find the left of Figure 7 and all of Figure 8 to
+    be particularly effective in this regard, as the error results
+    there are unequivocally impressive. However, given the amount of
+    time spent discussing the method, I would like to see more varied
+    numerical results showing its performance (the payoff). Perhaps
+    results on larger problems or more complicated non-smooth geometry
+    can be shown? Additionally, I am puzzled as to why there are no
+    results showing the conditioning of the matrices that are actually
+    inverted in the modified RCIP recurrence. For example, Figure 3
+    shows that inverting M is bad and so inverting R is bad and so we
+    should use eq. (37), but Figure 4 shows that inverting $D-V AU$ in
+    eq. (37) is bad so we should use eq. (40). It would be nice to see
+    plots showing that the matrices $C - Y B^{-1}X$ and such in eq.
+    (40) are well conditioned or at least better conditioned. }
+\end{quote}
+
+{\bf Reply:} The referee has several valid points here. To be frank,
+the ``payoff'' is that our method makes it at all possible to solve
+these ill-behaved SKIEs accurately on a geometry with corners. One of
+the authors, in an early stage of the project, tried various other
+state-of-the-art discretization schemes for the solution of these
+SKIEs, without much success. Again, the SKIEs are non-invertible and
+discretized system matrices get extremely high condition numbers on
+refined grids. The important point is that (34) gives the initial
+impression that the ill-conditioned matrices $R_i$ need to be inverted
+in the recursion, but thanks to (37), the $R_i$ are never inverted in
+the recursion. It is only the matrix $D-VAU$ that is inverted.
+
+As for $D-VAU$, this matrix, too, can be extremely ill-conditioned and
+difficult to invert and equations (40)-(44) show a way to cope with
+that. However, thanks to the referee's comments and questions, we have
+now found a much simpler method that has the same effect, namely
+diagonal scaling. Both the original (40)-(44) and the diagonal scaling
+makes the ill-conditioning of $D-VAU$ disappear completely. In an
+example, for the first of 100 levels, the scaling makes the condition
+number of $D-VAU$ decrease from $1.8*10^{47}$ to $2.5$. We have now
+replaced (40)-(44) with diagonal scaling and wish to thank the referee
+for encouraging us to work on this issue.
+
+If the referee wishes, we could discuss the effect of diagonal scaling
+on the condition number of $D-VAU$ further, but the paper is long as
+it is. As the referee points out, there is a relationship with the
+``amount of time spent discussing the method'' and the expected extent
+of ``numerical results showing its performance''. Since our ambition
+is merely to show that these ill-behaved SKIEs can at all be solved to
+full accuracy -- not to venture into large scale examples -- we should
+perhaps refrain from talking even more about the method?
+
+
+\begin{quote}
+  \emph{\sf Finally, do the authors intend to make their code available?
+    I believe it would be of interest to the community.}
+\end{quote}
+
+{\bf Reply:} Yes, we will make the code available after the manuscript
+is accepted. The code will be available on the first author's personal
+website at \url{http://www.maths.lth.se/na/staff/helsing/Tutor/index.html}.
+
+\subsection{Specific comments}
+\begin{quote}
+  \emph{\sf 1. In the abstract “This work demonstrates[...]” is ambiguous since it
+    follows a line describing previous work. I recommend changing to “The present
+    work demonstrates[...]”. }
+\end{quote}
+
+{\bf Reply:} We have changed ``This work'' to ``The present work''.
+
+\begin{quote}
+  \emph{\sf 2. Page 2: the comments from the sentence ”The difficulty in
+    constructing these SKIEs lies[...]” to the end of the paragraph seem unfocused.
+    I think the point you are trying to make is that you are addressing
+    difficulties that are fundamental to the IE treatment of the modified
+    biharmonic, since there is no clear alternative to the SKIEs from [6,14].
+    Can this be said more concretely?}
+\end{quote}
+
+{\bf Reply:} We have reorganized this paragraph and added the following sentence
+in the end of the paragraph.
+
+It seems that there is no clear alternative to the SKIEs from [14] for the modified
+biharmonic problem.
+
+\begin{quote}
+  \emph{\sf 3. Page 2: The description “[...] let $p$ be a point on $\Gamma$, $x$
+    and $y$ two points on opposite sides of $p$ on $\Gamma$, [...]”
+    is more clearly written as “[...] let $p$ be a point on $\Gamma$, $x$ and $y$
+    two points on $\Gamma$ on opposite sides of $p$, [...]”.
+    Additionally, up until this point the only reference to this being a 2D
+    problem is “planar domains”. Admittedly this should be sufficient, but because
+    all of your notation is general it is easy to miss.
+    Perhaps you could make it more clear with something like “a planar domain
+    $\Omega \subset \mathbb{R}^2$ with boundary $\Gamma$” (i.e., move up a bit of
+    the notation from section 2.1).}
+\end{quote}
+
+{\bf Reply:} We have revised this part as suggested. The description is now
+as follows.
+
+To illustrate this, let $D$ be a planar domain in $\mathbb{R}^2$ with
+boundary $\Gamma$. Let ${\bf p}$ be a point on $\Gamma$, ${\bf x}$ and
+${\bf y}$ two points on $\Gamma$ on opposite sides of ${\bf p}$, [...]. 
+
+
+
+
+\begin{quote}
+  \emph{\sf 4. Page 2: The situation described in “When $\Gamma$ has a corner
+    vertex at p[...]” could benefit from a small diagram, which could also help
+    with the preceding point.}
+\end{quote}
+
+{\bf Reply:} 
+
+\begin{quote}
+  \emph{\sf 5. Page 2: The beginning of section 1.3 is stilted (e.g., “Mesh
+    refinement is needed.”, “Iterative solvers converge more slowly.”) and could
+    benefit from some reworking. This should be contrasted with the sentence at
+    the end of the page, “These problems,[...], are exacerbated in the presence of
+    operators that become nearly hypersingular in corners.”, which is a tough read
+    due to the long subordinate clause.}
+\end{quote}
+
+{\bf Reply:} We have revised the beginning of Section 1.3 as follows.
+
+Solving SKIEs numerically on non-smooth boundaries involves a number
+of challenges. Layer densities representing the solution are often
+non-smooth close to boundary singularities. Such behaviors are
+difficult to resolve by polynomials, which underlie most approximation
+schemes. Adaptive mesh refinement towards the corner is often needed.
+This is costly and may lead to artificial ill-conditioning and
+the loss of accuracy. Iterative solvers also converge slowly.
+All these are caused by the loss of compactness and only recently
+there have emerged efficient numerical treatment in the context of operators
+that become nearly singular in corners. The problems 
+are exacerbated in the presence of operators that become nearly
+hypersingular in corners.
+
+
+\begin{quote}
+  \emph{\sf 6. Page 3: In “The leading integral operators in the SKIEs are not
+    scale invariant on wedges.” is there anything more to say on this anywhere
+    else in the paper? Or perhaps a citation directing the reader to some other
+    reference?}
+\end{quote}
+
+{\bf Reply:} We have removed the discussion about scale invariance.
+
+\begin{quote}
+  \emph{\sf 7. Page 3: In “[...]the resulting system matrices are poorly balanced.”
+    , can you make clear the sense in which you are using the term “balanced”?}
+\end{quote}
+
+{\bf Reply:} We have added the following sentence to explain what we mean
+by ``poorly balanced''.
+
+See Section 5.2 for a detailed explanation about this phenomenon.
+
+\begin{quote}
+  \emph{\sf 8. Page 3: The last bullet in section 1.3 is difficult to fully
+    understand at this point in the paper given its terseness.}
+\end{quote}
+
+{\bf Reply:} We have revised the last bullet as follows.
+
+The close evaluation scheme in [7,10] works well for nearly singular
+integrals. However, due to the presence of nearly hypersingular operators
+in its representation, the scheme will lead to severe loss of accuracy when
+it is applied to the evaluation of the gradient field $\nabla u$ very close to
+  $\Gamma$.
+
+\begin{quote}
+  \emph{\sf 9. Page 3: In section 1.4 it is not clearly indicated what the original
+    contributions of this paper are. I understand that some of sections 5 and 6
+    (where I believe the original contributions arise) are quite technical, but it
+    would be of use to the reader if you could summarize them here in section 1.4
+    to make it clear that there has been substantial added value, i.e., that this
+    is more than a case study in RCIP. This is not meant to be pejorative – I
+    believe in the utility of the work – it is just a matter of presentation.}
+\end{quote}
+
+{\bf Reply:} As suggested by the referee, we have added a paragraph in section 1.4
+to summarize the contribution of this paper. See our reply to the first
+question.
+
+\begin{quote}
+  \emph{\sf 10. Page 4: In eq. (8), $G_1$ and $G_2$ have not yet been defined
+    (which made me believe I missed their definition) and are then not mentioned
+    until after a few more equations-worth of material. Perhaps you can mention
+    that they “will be defined shortly” or something like this.}
+\end{quote}
+
+{\bf Reply:} We have added ``where $G_1$ and $G_2$ are defined in (12)''.
+
+\begin{quote}
+  \emph{\sf 11. Page 4--7: The SKIE formulation of these problems is complicated,
+    and so the discussion is understandably dense. However, some of the material
+    is introduced earlier than seems necessary. For example, in section 3 great
+    detail is given on the limits as $x \rightarrow y$ of each piece of each
+    kernel. Of course these are necessary for implementation, but it seems like
+    these could be deferred to an appendix?}
+\end{quote}
+
+{\bf Reply:} Section 3 is fairly short in the present form. We organize
+the paper in the following natural order: state the original problem, state its
+SKIE formulation, discuss the discretization and associated quadrature,
+discuss the RCIP method and its modifications, discuss the evaluation of
+the solution and its gradient. We prefer to leave the overall organization
+as is. We hope the referee is okay with this flow of presentation.
+
+\begin{quote}
+  \emph{\sf 12. Page 9: In eq. (34), what is $M^{\circ}_i$? I do not believe it
+    has been defined. And what is $I^{\star}_b$?}
+\end{quote}
+
+{\bf Reply:} The RCIP method has been discuss in great detail in the tutorial
+by the first author. Here we only present a concise overview about the RCIP method
+as we think that we cannot skip it completely.
+On page 9, we state that ``The reader is referred to
+Figures 1 and 2 for a few examples of subsets $\Gamma_i^\ast$ and of
+the so-called type $b$ and type $c$ meshes at different refinement
+levels and to [9, Appendix D] for a detailed explanation of (34)''.
+We hope the referee is okay with this.
+
+\begin{quote}
+  \emph{\sf 13. Page 9: Near the end of section 4 appears the line “The overall
+    accuracy is essentially independent of the choice of nsub as long as
+    $n_{\rm sub}$ is sufficiently large.” This is true of any numerical scheme that
+    converges in floating--point arithmetic, isn't it? I am not sure what point
+    you are trying to make here.}
+\end{quote}
+
+{\bf Reply:} There will be loss of accuracy due to cancellation errors if the
+system becomes more and more ill-conditioned when $n_{\rm sub}$ is increased
+in the simple adaptive scheme. This is one reason that the RCIP method is preferred
+as compared with adaptive scheme. We hope this is clear to the referee.
+
+\begin{quote}
+  \emph{\sf 14. Page 9: I found the following line opaque: “For instance, we set
+    $n_{\rm sub} = 100$ for the biharmonic problems in our numerical experiments,
+    almost twice the span from $1 = 2^0$ to $\epsilon_{mach} = 2^{-52}$ in double
+    precision.” I think you are saying that with $n_{\rm sub} = 100$ it is the case
+    that the ratio between the spacing between points on the finest mesh and those
+    on the coarsest mesh is like $2^{-100}$, which is well past the limits of
+    double-precision floating-point representation if you are naively, e.g.,
+    computing pairwise distances. But as written, this line doesn’t make sense
+    (and I could be misinterpreting).}
+\end{quote}
+
+{\bf Reply:} We have deleted ``almost twice the span from
+$1 = 2^0$ to $\epsilon_{mach} = 2^{-52}$ in double
+    precision'' from the sentence to avoid any possible confusion.
+
+\begin{quote}
+  \emph{\sf 15. Page 10: It’s a little odd that you cite something for eq. (37)
+    -- this is blockwise matrix inversion, and has been known and used since
+    well before [13] and [12]. Furthermore, it is not clear how you use this
+    formula, probably because it is not clear how the zero-padding operator F
+    works. Are you saying that $\mathbb{F}\{{\bf R}^{-1}\}$ is a two--by--two
+    block matrix that has $R^{-1}$ as its top--left block and zeros in the other
+    blocks? And that $M^{\circ}$ is zero in the top--left block and so we match
+    the structure of the left--hand side of eq. (37)? I understand that you
+    direct the reader to [9, Appendix D], but given that the technical m
+    odifications in section 5 depend critically on this structure it would be
+    preferable to have more description of the structure in a place that is
+    accessible.}
+\end{quote}
+
+{\bf Reply:} 
+
+\begin{quote}
+  \emph{\sf 16. Page 11: In eq. (39), I think you have not yet explicitly said
+    anywhere that the ordering of $M_i$ corresponds to the partitioning in terms
+    of $G_{11}$, $G_{12}$, etc..
+}\end{quote}
+
+{\bf Reply:} We have added the following sentence right after eq. (39).
+
+The partitioning follows naturally from the discretization of $G_{11}$,
+$G_{12}$, etc. and the associated diagonal blocks.
+
+\begin{quote}
+  \emph{\sf 17. Page 11: In the line ``Once again, this situation is new to the
+    RCIP method'', I think what you are saying is that the balance problem is not
+    one that appears in the RCIP method when you consider nicer kernels (and in
+    that sense it is new to RCIP). However, this could also be interpreted as
+    saying that the balance problem does not appear in other non--RCIP methods of
+    solving the system (and in that sense it is new to RCIP).}
+\end{quote} 
+
+{\bf Reply:} We have deleted ``Once again, this situation is new to the
+    RCIP method'' from the paragraph.
+
+\begin{quote}
+  \emph{\sf 18. Page 11: Couldn’t the reappearance in eq. (40) of blockwise
+    inversion just be written in terms of eq. (37)?}
+\end{quote}
+
+{\bf Reply:} Formulas (37) and (40) are different. The expression (37)
+has the property that if you start with the four blocks $A$, $U$, $V$, $D$,
+you can compute the inverse of $[A^{-1} U; V D]$ without ever computing
+$A^{-1}$. But If you use the formula (40) you do need to compute $A^{-1}$.
+
+\begin{quote}
+  \emph{\sf 19. Page 13: The distinction between $K^\circ$ and $K^{(0)}$ is confusing.
+    I understand that the former is part of the large spatially discrete matrix and
+    the latter is part of the 2--by--2 matrix inside the SKIE, but I just wanted to
+    mention that the similarity of notation makes things difficult in this section
+    in particular.}
+\end{quote}
+
+{\bf Reply:} We changed $K^{(0)}$ to $K^{(S)}$.
+
+\begin{quote}
+  \emph{\sf 20. Page 17: After eq. (60) you say that $r_k = |z_t - z_k|$ when for
+    consistency i think you mean it to be $|x - z_k|$. Also, is there a reason
+    that $x$ is boldface in eq. (60) but $z_k$ is not?}
+\end{quote}
+
+{\bf Reply:} On page 4, the end of Section 2.1 Notation, we wrote
+``Furthermore, we identify $\x$ with $z_{\rm t}$, $\y$
+with $z_{\rm s}$''. Also, $z_{\rm t}$ is a complex number and clearly should
+not be boldfaced.
+
+
+\begin{quote}
+  \emph{\sf 21. Page 17: “The achieved precision is more or less independent of
+    $n_{\rm sub}$ [...], and nearly optimal.” Same comment as before.
+}\end{quote}
+
+{\bf Reply:} See our reply to your previous comment.
+
+
+\begin{quote}
+  \emph{\sf 22. Page 17: You spend a bit of time describing the computer
+    specifications and parallelization information, etc., but timing results do
+    not seem to be a focus of the present work. To be precise, you give only six
+    runtime numbers, all in text, one for each piece of a single problem. Since
+    this is a paper in SISC, I believe that you should say more about runtime.
+    Either do a more detailed runtime study of various parts of the algorithm or,
+    if the runtime results are not impressive since your focus has been on accuracy
+    then it seems like you can be upfront about the fact that you are not doing
+    runtime analysis because that is not the focus of the current work and then
+    you don’t need to give so much information about the CPU specifications, etc.,}
+\end{quote}
+
+{\bf Reply:} We did report the timing results for constructing $R$, solving
+the linear system, and evaluating the field and its gradient separately
+on page 17. We believe that the runtime results are nearly optimal for the
+problem size we considered and the accuracy we presented. One could certainly
+present runtime results for larger problems using fast algorithms. But as the
+referee pointed out, this is not the focus of the current work and we hope that
+the referee is okay with this.
+
+\subsection{Side comments}
+\begin{quote}
+  \emph{\sf 1. Page 2, top of page: ``The difficulty in constructing these SKIEs
+    lies in the requirement[...]and the modified biharmonic equations'' This seems
+    to be restating the sentence preceding it and otherwise just saying that the
+    authors have not found better SKIE formulations than the one they use.}
+\end{quote}
+
+{\bf Reply:} See our reply to the referee's previous similar comment on this.
+
+
+\begin{quote}
+  \emph{\sf 2. Page 2, end of section 1.2: ``We remark here that many compact
+    integral operators[...]'' Why are we spending a whole paragraph listing kernels
+    with behavior dissimilar to the kernels in this approach?}
+\end{quote}
+
+{\bf Reply:} We did not spend the whole paragraph listing kernels. Rather,
+we used only one sentence. The purpose of the remark and that sentence is
+to try to convince the readers that most SKIEs do not have integral operators
+behaving like the ones we studied in this paper.
+
+
+\begin{quote}
+  \emph{\sf 3. Page 9, end of section 4: “Finally, we remark that the RCIP method
+    captures the singularities of $\rho$ in a purely numerical and algorithmic
+    fashion. That is, it is kernel-independent or even problem--independent and
+    there is no need to find the singular behavior of $\rho$ analytically in
+    advance. The fundamental requirement for the applicability of the RCIP method
+    is that the recursion (34) be stable, as is the case for numerous problems that
+    have been studied so far.” This information seems like it was necessary the
+    first time RICP was introduced in the literature, but these remarks seem
+    tangential to the point of getting through the (old) technical details of RCIP
+    as quickly as possible and getting on to the novel contribution.}
+\end{quote}
+
+{\bf Reply:} This remark is trying to address the difference between the RCIP
+method and recently more analytical approach by Serkh and Rokhlin for handling
+corner singularities. The paper by Serkh and Rokhlin is quite recent and the first
+author cannot forsee the future when he wrote the first RCIP paper.
+
+\section{Reply to the Referee Report 2}
+
+\begin{quote}
+  \emph{\sf
+    page 2. \\\\
+- The following sentence needs to be improved: "the construction is based on a Goursat function representation of the solution to a related Stokes problem which is difficult to extend to the modified biharmonic equation." \\\\
+- Remove the word 'more' in the sentence "Iterative solvers converge more slowly" because of no comparison. 
+}\end{quote}
+
+{\bf Reply:} done.
+
+\begin{quote}
+\emph{\sf 
+page 3. \\\\
+- The second difficulty "scale invariant" is no longer mentioned in the rest of paper. \\\\
+- "Section 7 illustrates the performance of the entire numerical scheme via several examples." only one example is given in this paper. \\\\
+- Other literature on integral equation methods in non-smooth boundary problem? 
+}\end{quote}
+
+{\bf Reply:} We removed the second difficulty about scale invariant.\\
+
+We have added more references at the bottom of page 2.
+  
+\begin{quote}
+\emph{\sf 
+ page 8. \\\\
+- In fig. 1, 4 panels are picked in RCIP. The two containing the corner vertex are intuitive. Why are the other two needed? In general, how to determine this? \\\\
+- The splitting using notation o and * are also used for M in the following text. Can you define it firstly rigorously? (it was not clear to me at first look) 
+}\end{quote}
+
+{\bf Reply:} 
+
+\begin{quote}
+\emph{\sf 
+page 9. \\\\
+- type c, type-b meshes are not clearly shown in fig. 2. \\\\
+- Any difference between $P_{bc}$ and $P_{Wbc}$? 
+}\end{quote}
+
+{\bf Reply:} 
+
+\begin{quote}
+\emph{\sf 
+ page 10. \\\\
+ - It is not clear why using (37) leads to speedup and stabilization. ((37) avoids
+ inverting $R_{i-1}$ of course)\\\\ 
+- Can you compute a LU factorization instead of explicitly computing the inverse? 
+}\end{quote}
+
+{\bf Reply:} 
+
+\begin{quote}
+\emph{\sf 
+page 13. \\\\
+- Remove the redundant "the" in "it captures the the non-smooth part of ..." \\\\
+- Add two commas in the sentence "with $K^{(0)}$ containing smooth terms, which
+would lead to large cancellation error unless they are included in $K^\circ$, and
+$K^{(L)}$ containing the rest" 
+}\end{quote}
+
+{\bf Reply:} done.
+
+\begin{quote}
+\emph{\sf 
+page 17. \\\\
+- how does lambda affect the results 
+}\end{quote}
+
+{\bf Reply:} 
+
+\begin{quote}
+\emph{\sf 
+page 18. \\\\
+- why does the number of iterations drop at around $n_{\rm sub}=100$ in both cases. 
+}\end{quote}
+
+{\bf Reply:} 
+
+\begin{quote}
+\emph{\sf 
+page 19. \\\\
+- how to determine $n_{\rm sub}$ a priori for RCIP? $n_{\rm sub} = 30$ is sufficient
+for results in fig. 7, but $n_{\rm sub} = 100$ is needed in fig. 8.
+}\end{quote}
+
+{\bf Reply:} 
+
+\bigskip
+\vspace{.2in}
+\noindent
+Many thanks again for the careful review, the suggestions and the corrections.
+All have improved the manuscript.
+
+\vspace{.2in}
+
+\noindent
+Sincerely, \\
+J. Helsing and S. Jiang
+
+\end{document} 

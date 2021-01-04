@@ -1,0 +1,1014 @@
+\documentclass [fleqn,preprint,12pt]{elsarticle}
+\journal{Journal of Computational Physics}
+\usepackage{latexsym,amsmath,amssymb,amsthm}
+\usepackage{comment}
+
+
+\newtheorem{algorithm1}{Algorithm}[section]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{observe}{Observation}[section]
+\newtheorem{remark}[observe]{Remark}
+\newtheorem{example}{Example}[section]
+
+%
+% Shidong's commands
+\newcommand\bn{\boldsymbol{\nu}}
+\newcommand\btau{\boldsymbol{\tau}}
+\newcommand\nut{\nu\nu}
+\newcommand\nuth{\nu\nu\nu}
+\newcommand\br{\boldsymbol{r}}
+\newcommand\rtwo{\mathbb{R}^2}
+
+\newcommand\rn{\boldsymbol{r}\cdot \boldsymbol{\nu}}
+\newcommand\rnx{\boldsymbol{r}\cdot \boldsymbol{\nu}_x}
+\newcommand\rtx{\boldsymbol{r}\cdot \boldsymbol{\tau}_x}
+\newcommand\nnx{\boldsymbol{\nu}\cdot \boldsymbol{\nu}_x}
+\newcommand\ntx{\boldsymbol{\nu}\cdot \boldsymbol{\tau}_x}
+
+\newcommand\ig{\int_\Gamma}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\eps}{\varepsilon}
+
+\newcommand{\pt}{\partial}
+\newcommand{\pnu}{\partial \nu}
+\newcommand{\pnux}{\partial \nu_x}
+\newcommand{\ptau}{\partial \tau}
+\newcommand{\ptaux}{\partial \tau_x}
+
+\newcommand{\lamr}{\lambda r}
+\newcommand{\lam}{\lambda}
+%
+% MC's commands
+\def\u{{\bf u}}
+\def\i{{\bf i}}
+\def\j{{\bf j}}
+\def\k{{\bf k}}
+\def\Re{\mbox{Re}}
+\newcommand{\x}{{\bf x}}
+\newcommand{\n}{{\bf n}}
+\newcommand{\y}{{\bf y}}
+\newcommand{\w}{{\bf w}}
+\newcommand{\C}{{\mathcal{C}}}
+\newcommand{\itpsi}{{\mathit{\Psi}}}
+
+\newcommand{\pderiv}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\pderivtwo}[2]{\frac{\partial^{2} #1}{\partial #2 ^{2}}}
+\newcommand{\bd}{{\partial}}
+\newcommand{\eqr}[1]{~(\ref{#1})}
+\newcommand{\figr}[1]{figure~\ref{#1}}
+\newcommand{\figrs}[1]{figures~\ref{#1}}
+\newcommand{\Figr}[1]{Figure~\ref{#1}}
+\newcommand{\Figrs}[1]{Figures~\ref{#1}}
+\newcommand{\tabr}[1]{table~\ref{#1}}
+\newcommand{\Tabr}[1]{Table~\ref{#1}}
+\newcommand{\sref}[1]{\S~\hspace{-3pt}\ref{#1}}
+ \usepackage{graphicx}
+ \usepackage{subfigure}
+
+\begin{document}
+
+\begin{frontmatter}
+  
+  \title{A Short Note on the Integral Equation Methods for the First Dirichlet
+    Problem of the Biharmonic and Modified Biharmonic Equations on Nonsmooth
+    Domains using RCIP}
+  
+  \author{Shidong Jiang\corref{cor2}\fnref{jiang}}
+  
+  \address[jiang]{Department of Mathematical Sciences, New Jersey
+    Institute of Technology, Newark, New Jersey, USA 07102}
+  \ead{shidong.jiang@njit.edu}
+  \cortext[cor2]{Supported in part by NSF under grant DMS-1720405.}
+  
+\begin{abstract}
+A system of Fredholm second kind integral equations (SKIEs) is constructed for 
+the modified biharmonic equation in two dimensions with gradient boundary 
+conditions. Such boundary value problem arises naturally when the 
+incompressible Navier-Stokes equations are solved via a
+semi-implicit discretization scheme and the resulting boundary value problem 
+at each time step is then solved using the pure stream-function formulation.
+The advantages of such an approach~\cite{int:equation:nse} are two fold: 
+first, the velocity is automatically divergence free, and second, complicated (nonlocal) boundary conditions for the vorticity are avoided.
+Our construction, though 
+similar to that of~\cite{farkas} for the biharmonic
+equation, is modified such that the SKIE formulation has 
+low condition numbers for large values of the parameter. We illustrate 
+the performance of our numerical scheme with 
+several numerical examples. Finally, the scheme can be easily coupled with 
+standard fast algorithms such as FFT, fast multipole methods~\cite{fmm},
+or fast direct solvers~\cite{ho,martinsson.rokhlin} to achieve optimal
+complexity, bringing accurate 
+large-scale long-time fluid simulations within practical
+reach. 
+\end{abstract}
+
+\begin{keyword}
+% keywords here, in the form: keyword \sep keyword
+% PACS codes here, in the form: \PACS code \sep code
+%\PACS
+  second kind integral equation \sep modified biharmonic equation \sep
+  unsteady Stokes flow \sep Navier-Stokes equations
+\end{keyword}
+\end{frontmatter}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction} \label{introduction}
+In~\cite{int:equation:nse}, it was demonstrated that integral equation
+methods have the potential to be developed into fast and accurate tools for solving the incompressible Navier-Stokes equations in two dimensions. 
+The solution procedure suggested in~\cite{int:equation:nse} is to first apply a semi-implicit temporal discretization to the pure stream function formulation of the Navier-Stokes equations. 
+This gives rise to a sequence of elliptic boundary value problems that are solved at each time step (this standard semidiscretization method is also called
+{\it Rothe's method}~\cite{rothe} in some literature~\cite{chapko,chapko2}).
+These elliptic boundary value problems are reformulated as Fredholm second kind integral equations (SKIEs), and fast algorithms are used to accelerate the solution. 
+The most significant advantages of this approach are twofold: first, the velocity is automatically divergence free, and second, complicated, nonlocal boundary conditions for the vorticity in a vorticity-streamfunction formulation are avoided. 
+In addition, this approach shares some common advantages of SKIE formulations in general:  complex physical boundaries are easily dealt with; the ill-conditioning associated with direct discretization of the governing partial differential equations is avoided; there is no need to impose artificial 
+boundary conditions for exterior problems; and it is relatively easier to design high-order discretization schemes since the order of accuracy of the scheme
+is simply the order of accuracy of the underlying quadrature rule.
+The results  presented in~\cite{int:equation:nse} for flows interior to a unit disk  were very promising: accurate solutions were efficiently computed for Reynolds numbers up to $\mathcal{O}(1000)$.  
+
+To date, however, the methodology presented in~\cite{int:equation:nse} has yet to be fully realized in more general geometric settings.
+While stable SKIE formulations are readily available for the biharmonic~\cite{GKM},  the Lapace~\cite{greengard:ethridge,greengard:laplace}, and the modified Helmholtz~\cite{modified:helmholtz,KROP_QUAIFE_1} equations, 
+no such formulation 
+yet exists for the modified biharmonic equation
+\begin{equation}\label{intro:1}
+\begin{aligned}
+(\Delta - \lambda^2 ) \Delta \psi(\x) &= 0, & \x \in D, \\
+   \nabla \psi(\x) & = {\bf g} , & \x \in \Gamma, 
+\end{aligned}
+\end{equation}
+where $D$ is a domain in $\mathbb{R}^2$ and $\Gamma$ is its boundary. 
+In this paper, we construct a system of Fredholm second kind integral 
+equations (SKIEs) to solve~\eqref{intro:1}. Our construction is based on
+ that of~\cite{farkas,jiang} for the biharmonic equation.
+But we have modified the construction so that the SKIE formulation
+has low condition numbers for large values of $\lambda$, which is suitable 
+for fluid dynamic applications since $\lambda^2$, being 
+the ratio of the Reynolds number to the time step size, tends to be large
+even with moderate Reynolds numbers. 
+A stable SKIE formulation is also particularly advantageous in the case of 
+solving fourth-order PDEs. Indeed, standard finite difference approximations result in a linear system with condition number proportional to $\mathcal{O}(N^4)$, where $N$ is the number of the discretization points in each dimension. Thus, even a relatively small $N$ causes a catastrophic loss of precision, rendering the numerical computation meaningless. 
+Furthermore,
+we have shown that our formulation produces correct physical solutions
+when it is used to solve the unsteady Stokes flow (or linearized Navier-Stokes
+equations), even in the case of multiply-connected regions.
+Finally, SKIEs are highly amenable to exploitation by fast algorithms such as tree 
+codes, the fast multipole methods~\cite{CGR,kifmm1,kifmm2,fmm,kifmm3,kifmm5,kifmm4,kifmm6},
+ or fast direct solvers~\cite{ho,martinsson.rokhlin}. 
+Typically, the overall computational complexity for solving SKIEs with a suitable fast algorithm is optimal or near-optimal:  either $\mathcal{O}(N)$ or $\mathcal{O}(N\log N)$, where $N$ is the total number of discretization points. 
+However, because the analytic machinery to derive the SKIEs for the modified biharmonic is significant, we present only our formulation and discretization here, and save acceleration considerations for a future paper. 
+
+We would like to remark here that there have been increasing interests in integral equation methods for incompressible fluid dynamics, although primarily in the linear case of Stokes flow. 
+In~\cite{GB_LY_DZ}, Biros et al.~developed an embedded boundary integral method for the incompressible Navier-Stokes equations, using a double-layer potential operator of the velocity field to construct the boundary integral equations. 
+Chapko presented a boundary-only integral equation formulation for Rothe's 
+method applied to the Dirichlet boundary value problems of the 
+unsteady Stokes equations with zero initial data in~\cite{chapko}, with the drawback being the computational complexity proportional to $\mathcal{O}(N_T^2)$ for $N_T$ number of time steps. 
+Jiang et al.~presented integral equation formulations for the unsteady Stokes equation in~\cite{jiang:unsteady_stokes} using 
+the unsteady Stokeslet directly as the kernel. 
+It appears that the combination of the semidiscretization scheme and the stream function formulation, which results in the boundary value problem \eqref{intro:1} of the modified biharmonic equation at each time step, 
+has received 
+little attention in the literature. 
+
+This paper is organized as follows. In Section 2, we present the unsteady Stokes equations in both the primitive variable and pure stream function formulations. We discuss how implicit semidiscretization schemes yield boundary value problems of the modified biharmonic equation at each time step. 
+In Section 3, we present the SKIE formulation for the
+ modified biharmonic equation. 
+In Section 4, we construct a simple $16$th-order discretization scheme for the SKIE formulation. 
+In Section 5, we demonstrate the performance of our method 
+via several numerical examples. And finally, we state our conclusions in Section 6. 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure}[t]
+     \centering
+$\begin{array}{c}
+\includegraphics[height=2in]{fig1}
+\end{array}$
+  \caption{\em A  bounded multiply-connected domain $D$.  The outer 
+    boundary is denoted by $\Gamma_0$ (which is absent in unbounded
+    domains) and the interior component curves by
+    $\Gamma_1,\ldots,\Gamma_M$. The unit normal $\bn$ points out of
+    $D$ on each component curve.}
+  \label{fig1}
+\end{figure}
+
+\section{Motivation and Application Background}
+To fix notation, let us consider a bounded or unbounded domain $D$
+with boundary $\Gamma$ which is $M$- or $(M+1)$-ply connected
+(\Figr{fig1}).  We assume each component of the boundary boundary,
+$\Gamma_k$, is a sufficiently smooth regular curve. We use $\x=(x_1,x_2)$
+and $\y=(y_1,y_2)$ to denote points in $\rtwo$. The unit normal
+vector and the unit tangent vector at a point $\x$ on
+$\Gamma$ are denoted by $\bn_x$ and $\btau_x$, respectively (see \Figr{fig1} for orientation). We will
+drop the subscript $\x$ when the context is clear.  We consider the
+unsteady Stokes equations:
+\begin{align}
+  &\frac{\partial {\bf u}(\x,t)}{\partial t} = - \nabla p(\x,t)
+  + \frac{1}{\Re} \Delta {\bf u}(\x,t) + {\bf F}(\x,t),  
+  \hspace{6pt}(\x,t)\in D\times (0,T],  \label{1.1} \\
+  &\nabla \cdot {\bf u}(\x,t) = 0,  
+  \hspace{164pt}(\x,t)\in D\times (0,T],
+  \nonumber
+  %\label{1.2}
+\end{align}
+where $\u = (u_1,u_2)$ is the fluid velocity, $p$ the pressure, ${\bf
+  F}$ is an applied force, and $\Re$ is the Reynolds number.  In addition
+to satisfying some initial condition $\u(\x,0) = \u_0(\x)$, 
+the velocity satisfies the usual no-slip boundary conditions on $\Gamma$ 
+specified by
+\begin{equation}\label{1.3}
+  {\bf u}(\x,t)={\bf f}(\x,t), \quad (\x,t)\in \Gamma\times (0,T], 
+\end{equation}
+where ${\bf f} = (f_1,f_2)$ satisfies the compatibility condition
+\[
+\int_\Gamma {\bf f} \cdot \bn \, ds = 0 .
+\]
+In addition, if $D$ is unbounded, the velocity in the far field must
+be specified:
+\begin{equation*}
+  {\bf u} \rightarrow {\bf u}_\infty, \qquad 
+  \mbox{as } |\x | \rightarrow \infty .
+  %\label{eqn:ff}
+\end{equation*}
+
+We can reduce the number of unknowns from three to one by introducing
+the scalar stream function $\psi(\x)$, where ${\bf u}=\nabla \times
+({\k}\psi)$ and $\k$ is the unit vector perpendicular to the plane in
+$\mathbb{R}^2$. Hence,
+\begin{equation*}\label{1.4}
+  u_1=\frac{\partial \psi}{\partial x_2}, \quad
+  u_2=-\frac{\partial \psi}{\partial x_1}.
+\end{equation*}
+Pressure is eliminated from\eqr{1.1} by taking the curl, thereby
+obtaining
+\begin{equation}\label{1.5}
+  \left(\frac{\partial}{\partial t}-\frac{1}{\Re} \Delta\right)
+  \Delta \psi (\x,t) = -(\nabla \times {\bf F}) \cdot {\bf k}.
+\end{equation}
+The boundary conditions\eqr{1.3} become
+\begin{equation*}
+  \nabla \psi (\x,t) = {\bf f}^\perp (\x,t), \label{bcs}
+\end{equation*}
+where ${\bf f}^\perp = (-f_2, f_1)$.  Similarly, if $D$ is unbounded,
+\[
+\nabla \psi (\x,t) \rightarrow \nabla \psi_\infty (\x,t), \qquad
+\mbox{as } |\x| \rightarrow \infty,
+\]
+where ${\bf u}_\infty = \nabla \times ({\k}\psi_\infty)$.  Since we
+can always subtract off the far field velocity by appropriately
+modifying the velocity boundary conditions on $\Gamma$, we will assume
+without loss of generality that the far field boundary condition, if
+needed, is in the form
+\begin{equation*}
+   \nabla \psi (\x,t) \rightarrow 0, \qquad 
+   \mbox{as } |\x| \rightarrow \infty. \label{bcs:ff}
+\end{equation*}
+
+We take the approach of first discretizing\eqr{1.5} in time. In order
+to avoid a severe time-step restriction, the biharmonic term is
+treated implicitly.  One class of suitable time-integration schemes is
+the linearly implicit or IMEX schemes~\cite{Ruuth}.  Higher-order
+time-stepping can be achieved by using Krylov deferred correction methods~\cite{huang}.  Regardless of the selection of time-stepping scheme, the temporal
+discretization of\eqr{1.5} yields the modified biharmonic equation
+\begin{equation}\label{1.7}
+  \left(\Delta-\lambda^2\right)\Delta \psi^{N+1}(\x)=
+  b(\x, t^N, t^{N-1}, \ldots, \psi^{N}, \psi^{N-1}, \ldots), \qquad \x \in D, 
+\end{equation}
+where $t=(N+1) \Delta t$ is the current time, and $\lambda^2 =
+\mathcal{O}(\Re/\Delta t)$.  For instance, the simplest such scheme is the
+first-order backwards Euler method, which is in the form of\eqr{1.7}
+with
+\[
+\lambda^2 = \frac{\Re}{\Delta t}, \qquad b = -\lambda^2 \Delta \psi^N + 
+  \Re(\nabla \times {\bf F^N}) \cdot {\bf k}.
+\]
+At each time step, we represent the solution as $\psi^{N+1} = \psi^P +
+\psi^H$, where $\psi^P$ is any solution to\eqr{1.7} and $\psi^H$ satisfies
+\begin{equation} \label{1.6a}
+  \left(\Delta-\lambda^2\right) \Delta \psi^H(\x) = 0, \qquad \x \in D,
+\end{equation}
+with boundary conditions
+\begin{equation}\label{1.6b}
+\nabla \psi^H (\x) = {\bf f}^\perp(\x) - \nabla\psi^P(\x), 
+\qquad \x \in \Gamma. 
+\end{equation}
+Note that in the setting of integral equations $\psi^P$ is simply the volume integral of the nonhomogeneous term with the Green's function and thus can be evaluated directly, i.e., no solve is required. 
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Second Kind Integral Equation Formulation for the Modified Biharmonic Equation}
+The remainder of this paper is concerned with solving the homogeneous
+equation\eqr{1.6a} satisfying the boundary condition\eqr{1.6b}.
+To be more precise, we consider the following boundary value problem
+of the modified biharmonic equation:
+\begin{equation}\label{3.1}
+\begin{aligned}
+\Delta (\Delta-\lambda^2) \psi =0 \quad &\text{in}& D,\\
+\frac{\partial \psi}{\partial \nu} =g_1 \quad &\text{on}& \Gamma,\\
+\frac{\partial \psi}{\partial \tau}=g_2 \quad &\text{on}& \Gamma.
+\end{aligned}
+\end{equation}
+We observe first that the boundary data $g_2$ must satify the compatibility
+condition $\ig g_2ds=0$ since $\psi$ is a single-valued function on $\Gamma$
+(this also follows from the fact that the velocity field is divergence
+free in $D$).
+In this section, we discuss an integral representation for $\psi$ that
+gives rise to an integral equation of the second kind.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{The fundamental solution}
+The fundamental solution or free space Green's function, $G(\x,\y)$, for the modified biharmonic equation satisfies
+\begin{equation*}\label{3.2}
+  \Delta \left(\Delta-\lambda^2\right) G(\x,\y) = \delta(\x-\y)
+\end{equation*}
+%%%% Note well: 1. \delta(\x-\y) is not equal to \delta(r).
+and is given by the formula
+\begin{equation}\label{3.3}
+  G(\x,\y)=-\frac{1}{2\pi \lambda^2}\left(\ln r + K_0(\lambda r)\right).
+\end{equation}
+Here $\lambda$ is assumed to be real and positive, $r=|\x-\y|$, and $K_0$
+is the modified Bessel function of the second kind of order zero (see, for example,~\cite{ABRAM}).
+This formula has been derived by various researchers 
+(see, for example,~\cite{pozrikidis}). We also note that
+\begin{equation}\label{3.4}
+(\Delta-\lambda^2) G(\x,\y)=\frac{1}{2\pi}\ln r,
+\end{equation}
+in which the right-hand side of the above is the Green's function for the Laplace equation in two dimensions.
+
+\subsection{Integral representation}
+In this section, we consider the selection of a suitable integral
+representation for $\psi$ satisfying\eqr{3.1}. 
+Here, we base our arguments on those presented in~\cite{farkas} for
+various boundary-value problems for the biharmonic equation, and we
+refer the reader to this work for more detailed explanations.
+
+We begin by representing the solution via a sum of two multiple-layer
+potentials
+\begin{equation}\label{3.5}
+  \psi(\x)=\ig[G_1(\x,\y) \sigma_1(\y)+G_2(\x,\y)\sigma_2(\y)]ds_{\y}, 
+  \qquad \x \in D.
+\end{equation}
+Since $\psi$ has to satisfy the modified biharmonic equation in $D$,
+the kernels $G_1$ and $G_2$ are naturally chosen to be a linear
+combination of $G$ and its partial derivatives.
+Integration is with respect to arclength, and the unknown layer
+densities, $\sigma_i$ ($i=1,2$), will be determined through satisfying
+the boundary conditions. 
+
+Ideally, one would like to choose the kernels
+ $G_1$ and $G_2$ such that the resulting boundary integral equations 
+are second kind Fredholm equations. However, since one of the boundary 
+conditions is the specification of the tangential derivative instead
+of the function value itself, the direct
+ second kind integral equation (SKIE) 
+formulation
+seems impossible due to certain regularity constraint. Nevertherless, 
+we will construct an integral equation formulation for\eqr{3.1} which is 
+easily converted to SKIEs by a simple preconditioner.
+
+Obviously, the selection of a suitable representation and the derivation of the
+corresponding integral equations rely on knowledge of the behaviour of
+multiple-layer potentials.  Lemma~\ref{lem3.1} establishes that asymptotically, the Green's functions for the modified biharmonic and the biharmonic equations are similar.  This allows us to use the arguments presented in~\cite{farkas} instead of rederiving them here.
+\begin{lemma}\label{lem3.1}
+  The multiple-layer potentials of the modified biharmonic equation
+  satisfy exactly the same jump relations as those of the biharmonic
+  equation up to order $4$.
+\end{lemma}
+\begin{proof}
+  First, we obtain the asymptotic behaviour of $K_0$ from identities
+  9.6.11 and 9.6.10 in~\cite{ABRAM}:
+  \begin{align}
+    K_0(z) & = -\ln\frac{z}{2} \sum_{k=0}^\infty \frac{z^{2k}}{4^k
+      (k!)^2}
+    + \sum_{k=0}^\infty \frac{\itpsi(k+1) z^{2k}}{4^k (k!)^2} \nonumber \\
+    & =  -\left(\ln\frac{z}{2} + \gamma \right) \left(1 + \frac{z^2}{4} + 
+      \frac{z^4}{64} + \mathcal{O}(z^6) \right) \nonumber \\
+    & \qquad + \frac{z^2}{4} + \frac{3z^4}{128} + \mathcal{O}(z^6), \label{2.4b}
+  \end{align}
+  where $\itpsi(x)$ is the psi function (see p. 258 of~\cite{ABRAM}),
+  and $\gamma=0.5772156649\cdots$ is Euler's constant \cite{ABRAM}.  
+Combining\eqr{2.4b} and\eqr{3.3}
+  when $r$ is small, we obtain
+  \begin{equation}\label{3.7}
+    \begin{aligned}
+      G(\x,\y)&=\frac{1}{8\pi}\ln r \left(r^2+\frac{1}{16}\lambda^2 r^4+
+        \mathcal{O}(r^6)\right) \\
+      & \qquad +\frac{1}{8\pi \lambda^2}\left\{c_1+c_2 \lambda^2 r^2+
+        c_3 \lambda^4 r^4 +\mathcal{O}(r^6)\right\},
+    \end{aligned}
+  \end{equation}
+  where
+  \[
+  \begin{aligned}
+    c_1 &= 4(\ln \lambda + \gamma - \ln 2),\\
+    c_2 &= \ln \lambda + \gamma - \ln 2 -1,\\
+    c_3 &= \frac{1}{16}\left(\ln \lambda + \gamma - \ln 2-\frac{3}{2}\right).
+  \end{aligned}
+  \]
+  The proof of the lemma is now straightforward. First, the
+  leading singular term in\eqr{3.7} is exactly the Green's function
+  for the two dimensional biharmonic equation $G_b=\frac{1}{8\pi}r^2
+  \ln r$.  Second, the smooth part in~\eqref{3.7} has no contribution
+  to the jump for all multiple-layer potentials. Third, the remaining
+  singular terms starting with the $\mathcal{O}(r^4\ln r)$ term are at most
+  weakly singular (i.e., $\mathcal{O}(\ln r)$) even after four derivatives and
+  thus result in no jumps.
+\end{proof}
+
+With the above lemma, it is easy to see that in principle we can use
+exactly the same linear combinations used for solving boundary value
+problems for the biharmonic equation as in~\cite{farkas}. 
+However, we will add 
+a lower order term to $G_2$ and 
+choose the kernels $G_1$ and $G_2$ as follows:
+\begin{equation}\label{3.8}
+  \begin{aligned}
+    G_1(\x,\y) & =  -G_{\nu\nu} + G_{\tau\tau} 
+    = -2 G_{\nu\nu}  + \Delta G, \bigskip \\
+    G_2(\x,\y)& = G_{\nu\nu\nu} + 3 G_{\nu\tau\tau} - \lambda^2 G_\nu \\
+    & = -2G_{\nuth}+3(\Delta -\lambda^2)G_\nu+ 2\lambda^2 G_\nu,
+  \end{aligned}
+\end{equation}
+where the derivatives are all respect to the source point $\y$.
+
+\begin{remark}
+The choice of \cite{farkas} is as follows:
+\begin{equation}
+  \begin{aligned}
+    G_1(\x,\y) & =  -G_{\nu\nu} + G_{\tau\tau} 
+    = -2 G_{\nu\nu}  + \Delta G, \bigskip \\
+    G_2(\x,\y)& = G_{\nu\nu\nu} + 3 G_{\nu\tau\tau}, 
+  \end{aligned}
+\end{equation}
+with $G=\frac{1}{8\pi}r^2\ln r$ the Green's function for the biharmonic
+equation. It is easy to see that we have added $- \lambda^2 G_\nu$
+to $G_2$ in our construction for the modified biharmonic equation.
+\end{remark}
+
+\begin{remark}
+Though it is obvious that
+ adding lower order terms will not change the second-kind property of the integral equations (after preconditioning), there are 
+two reasons why we would like to select the kernels 
+as in~\eqref{3.8}. First, it is much easier to discuss the nullspace 
+of the resulting integral equations (see Lemmas~\ref{lem4.1} and~\ref{lem4.2}
+for details). Second and more importantly, our numerical experiments show
+that this particular choice of kernels lead to low condition numbers
+for large values of $\lambda$, while other choices may 
+increase condition numbers as $\lambda$ increases.
+\end{remark}
+
+\subsection{Explicit expressions of the kernels}
+We now write down the explicit expressions for the kernels.  We use
+$\br$ to denote the vector $\x-\y$ and $r$ to denote its length
+$|\x-\y|$. The vectors $\bn$ and $\btau$ are the unit outward normal and tangential vectors
+at $\y$, respectively. 
+We use $\br \cdot \bn$ to denote the dot product between
+$\br$ and $\bn$.  We note that normal derivatives are simply directional derivatives, i.e., $\frac{\partial f}{\pnu}=\nabla f \cdot \bn$ and
+$\frac{\partial f}{\pnux}=\nabla_x f \cdot \bn_x$ (and similarly for
+tangential derivatives).  Thus, we have
+\begin{equation}\label{3.9}
+  \begin{aligned}
+    &\frac{\partial r}{\pnu}=-\frac{\br \cdot \bn}{r}, \quad
+    \frac{\partial r}{\pnux}=\frac{\br \cdot \bn_x}{r}, \quad
+    \frac{\partial r}{\ptaux}=\frac{\br \cdot \btau_x}{r},
+  \end{aligned}
+\end{equation}
+and
+\begin{equation} \label{3.10}
+  \begin{aligned}
+    &\frac{\partial \br \cdot \bn}{\pnu}=-1, \quad
+    \frac{\partial \br \cdot \bn}{\pnux}=\bn \cdot \bn_x, \quad
+    \frac{\partial \br \cdot \bn}{\ptaux}=\bn \cdot \btau_x.
+  \end{aligned}
+\end{equation}
+
+Using\eqr{3.8}--\eqref{3.10}, the chain rule, and
+then simplifying the resulting expressions, we readily have
+\begin{equation}\label{3.11}
+  G_1(\x,\y)= -\frac{1}{\pi}\left(\frac{1}{2}-
+   \frac{(\rn)^2}{ r^2}\right) \C_0(\lambda r), 
+\end{equation}
+\begin{equation}\label{3.12}
+  G_2(\x,\y) =-\frac{\rn}{\pi r^2} \C_1(\lambda r)+ 
+              \frac{(\rn)^3}{\pi r^4} \C_2(\lambda r).
+\end{equation}
+And the kernels of the boundary integral equations are given
+by the formulae
+\begin{equation}\label{3.13}
+\begin{aligned}
+  G_{11}(\x,\y)= &\frac{\partial G_1(\x,\y)}{\pnux} \\
+=& \; 2 \frac{(\rn)(\nnx)}{\pi r^2} \C_0(\lambda r) 
++\frac{(\rnx)}{2\pi r^2}  \C_5(\lambda r) \\
+&- \frac{(\rnx)(\rn)^2}{\pi r^4} \C_2(\lambda r), 
+\end{aligned}
+\end{equation}
+%
+\begin{equation}\label{3.14}
+\begin{aligned}
+  G_{21}(\x,\y) =&\frac{\partial G_1(\x,\y)}{\ptaux} \\
+=& \; 2 \frac{(\rn)(\ntx)}{\pi r^2} \C_0(\lambda r) 
++\frac{(\rtx)}{2\pi r^2}  \C_5(\lambda r) \\
+&- \frac{(\rtx)(\rn)^2}{\pi r^4} \C_2(\lambda r),  
+\end{aligned}
+\end{equation}
+%
+\begin{equation}\label{3.15}
+\begin{aligned}
+  G_{12}(\x,\y) =&\frac{\partial G_2(\x,\y)}{\pnux} \\
+= &\; -\frac{(\nnx)}{\pi r^2} C_1(\lambda r)
+   + 3 \frac{(\nnx)(\rn)^2}{\pi r^4} \C_2(\lambda r) \\
+  & +  \frac{(\rnx)(\rn)}{\pi r^4} \C_3(\lambda r)  
+   - \frac{(\rnx)(\rn)^3}{\pi r^6} \C_4(\lambda r),
+\end{aligned}
+\end{equation}
+
+%
+\begin{equation}\label{3.16}
+\begin{aligned}
+  G_{22}(\x,\y) =&\frac{\partial G_2(\x,\y)}{\ptaux} \\
+= &\; -\frac{(\ntx)}{\pi r^2} C_1(\lambda r)
+   + 3 \frac{(\ntx)(\rn)^2}{\pi r^4} \C_2(\lambda r) \\
+  & +  \frac{(\rtx)(\rn)}{\pi r^4} \C_3(\lambda r)  
+   - \frac{(\rtx)(\rn)^3}{\pi r^6} \C_4(\lambda r).
+\end{aligned}
+\end{equation}
+Here the functions $\C_j$ ($j=0,\ldots,5$) are defined by
+the formulae
+\begin{equation*}
+\begin{aligned}
+  \C_0(z) &= K_0(z) +  \frac{2}{z} K_1(z) - \frac{2}{z^2} ,\nonumber \\
+\C_1(z) &=3C_0(z)+zK_1(z)+\frac{1}{2}, \nonumber \\
+\C_2(z) &=4C_0(z)+zK_1(z),\\
+\C_3(z) &=12C_0(z)+5zK_1(z)+z^2K_0(z)+1,\\
+\C_4(z) &=24C_0(z)+8zK_1(z)+z^2K_0(z),\\
+\C_5(z) &=2C_0(z)+zK_1(z).
+\label{3.17}
+\end{aligned}
+\end{equation*}
+\begin{remark}
+When $z$ is small, say less than $10^{-2}$, one should use the asymptotic expansions
+for $\C_j$'s to avoid cancellation errors. In order for the reader to be able 
+to implement our scheme easily, we record them below.
+\begin{equation*}\label{3.17a}
+\begin{aligned}
+\C_0(z)&=-\frac{1}{2}
++\frac{1}{8}\left(\ln\left(\frac{2}{z}\right)+ \frac{3}{4}-\gamma\right)z^2 \\
+&+\frac{1}{96}\left(\ln\left(\frac{2}{z}\right) +\frac{17}{12}-\gamma\right)z^4+ \mathcal{O}(z^6\ln z),\\
+\C_1(z)&=-\frac{1}{8}\left(\ln\left(\frac{2}{z}\right)- \frac{1}{4}-\gamma\right)z^2 \\
+&-\frac{1}{32}\left(\ln\left(\frac{2}{z}\right) +\frac{13}{12}-\gamma\right)z^4+ \mathcal{O}(z^6\ln z),\\
+\C_2(z)&=-1+\frac{1}{8}z^2
+-\frac{1}{48}\left(\ln\left(\frac{2}{z}\right) +\frac{11}{12}-\gamma\right)z^4+ \mathcal{O}(z^6\ln z),\\
+\C_3(z)&=-\frac{1}{8}z^2
++\frac{1}{16}\left(\ln\left(\frac{2}{z}\right) +\frac{7}{12}-\gamma\right)z^4+ \mathcal{O}(z^6\ln z),\\
+\C_4(z)&=-4+\frac{1}{4}z^2
+-\frac{1}{48}z^4+\mathcal{O}(z^6\ln z),\\
+\C_5(z)&=-\frac{1}{4}\left(\ln\left(\frac{2}{z}\right)+ \frac{1}{4}-\gamma\right)z^2 \\
+&-\frac{1}{24}\left(\ln\left(\frac{2}{z}\right) +\frac{7}{6}-\gamma\right)z^4+ \mathcal{O}(z^6\ln z).\\
+\end{aligned}
+\end{equation*}
+\end{remark}
+
+\subsection{Integral equations}
+Due to Lemma~\ref{lem3.1}, all four kernels $G_{ij}$ ($i,j=1,2$)
+satisfy exactly the same jump relations as the biharmonic case
+presented in~\cite{farkas}. The same reasoning also shows that 
+all six kernels $G_i$ and $G_{ij}$ ($i,j=1,2$) differ
+from their counterparts in the biharmonic case by at most weakly
+singular terms. Thus, we have the following theorem.
+\begin{theorem}
+  Let $D$ be a bounded domain in $\rtwo$ with boundary   
+$\Gamma$ and 
+  $\psi(\x)$ be defined by the formula\eqr{3.5}, where the integral
+  operators $G_1$ and $G_2$ are given in\eqr{3.8} (see also\eqr{3.11},\eqr{3.12} for explicit expressions).  Then $\psi$ is a
+  solution to boundary value problem\eqr{3.1} of the modified 
+biharmonic equation
+if the unknown density $\sigma_j$
+  satisfies
+  \begin{equation} \label{3.18}
+    D(\x) \sigma(\x) + \int_{\Gamma} A(\x,\y) \sigma(\y) \, ds_y = 
+    g(\x), \quad \x \in \Gamma, 
+  \end{equation}
+  where
+  \begin{equation}\label{3.19}
+    D(\x)=\begin{pmatrix}
+      \frac{1}{2}
+      & -\kappa(\x)\\
+      0 & \frac{1}{2}\frac{d}{ds}
+    \end{pmatrix}, \quad \x \in \Gamma, 
+  \end{equation}
+  where $\kappa(\x)$ is the curvature, $\frac{d}{ds}$ is the arclength
+  differential operator, and
+  \begin{equation*}\label{3.20}
+    \sigma(\x)=\begin{pmatrix}
+      \sigma_1(\x)\\
+      \sigma_2(\x)
+    \end{pmatrix}, \;
+    g(\x)=\begin{pmatrix}
+      g_1(\x)\\
+      g_2(\x)
+    \end{pmatrix}, \;
+    A(\x,\y)=\begin{pmatrix}
+      G_{11}(\x,\y) & G_{12}(\x,\y)\\
+      G_{21}(\x,\y) & G_{22}(\x,\y)
+    \end{pmatrix}.
+  \end{equation*}
+  The explicit expressions of $G_{ij}$ ($i,j=1,2$) are given by\eqr{3.13}--\eqref{3.16}. Moreover, the integral operators
+with kernels $G_i$, $G_{ij}$ ($i,j=1,2$)
+  are all compact.
+\end{theorem}
+
+\subsection{Preconditioning}
+We observe that~\eqref{3.18} is not exactly of the second kind due to
+the arclength derivative appearing in the diagonal part $D$.
+However, it can easily be preconditioned using the same technique as
+in~\cite{farkas} (page 60).  Let $P$ be an ``indefinite integral
+operator'' along the curve $\Gamma$ in the sense that $P$ is the
+right inverse of the arclength differential operator $\frac{d}{ds}$
+. We consider the following preconditioner
+\begin{equation*}\label{3.21}
+  E=\begin{pmatrix}2I & 4\kappa P\\ 0& 2P
+  \end{pmatrix},
+\end{equation*}
+where $I$ is the identity operator, $\kappa: L^2(\Gamma)\rightarrow
+L^2(\Gamma)$ is the diagonal operator defined by the formula $\kappa
+\circ f(\x)= \kappa(\x) f(\x)$ with $\kappa(\x)$ the curvature at
+point $\x$.  Obviously, $D\circ E=I$, where $D$ is the operator
+defined by~\eqref{3.19}. 
+
+Thus, if we precondition the integral equations~\eqref{3.18} by setting $\sigma=E \circ \alpha$, then we have
+\begin{equation}\label{3.22}
+  (I+A E)\alpha=g.
+\end{equation}
+Since $A$ is compact and $E$ is bounded,~\eqref{3.22} is a system of
+second-kind integral equations.
+
+\begin{remark}
+By writing $D\circ E=I$, we have used the fact that $P$ is the right
+inverse of the arclength differential operator $\frac{d}{ds}$. That
+is, $\frac{d}{ds} \circ P \circ f = f$ for any $f \in L^2(\Gamma)$
+with $\int_{\Gamma} f(\y)ds_y=0$. This essentially imposes an extra implicit 
+condition $\int_{\Gamma}\alpha(\y)ds_y=0$ on the new unknown $\alpha$. And 
+the rank one deficiency of the unpreconditioned system is also
+removed by this additional constraint on $\alpha$.
+\end{remark}
+
+
+\subsection{Nullspace of integral equations}\label{sec:nullspace}
+We first extend several key Propositions in~\cite{farkas} to the modified
+biharmonic case. Lemma~\ref{lem4.1} extends part of Proposition 4.1 
+in~\cite{farkas}. Note that~\cite{farkas} used particular knowledge of 
+the kernels and complex analysis, while our proof is based only on 
+geometric identities and thus is much more general.
+\begin{lemma}\label{lem4.1}
+Suppose that $f$ is a function defined in a neighbourhood of a closed curve 
+$\Gamma$ and its
+third derivatives are integrable on $\Gamma$ and $\kappa$ is the curvature function. Then
+\begin{equation}\label{4.1}
+\ig f_{\nu\tau\tau}+\kappa[-f_{\nu\nu}+f_{\tau\tau}]ds=0.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+From elementary Riemannian geometry, we have
+\begin{equation*}\label{4.2a}
+f_{\tau\tau}=f_{ss}+\kappa f_{\nu}.
+\end{equation*}
+Thus,
+\begin{equation}\label{4.3}
+\begin{aligned}
+f_{\nu\tau\tau}&=\nu \cdot (\nabla f)_{\tau\tau}\\
+&=\nu \cdot (\nabla f)_{ss}+\kappa \nu \cdot (\nabla f)_{\nu} \\
+&=\nu \cdot (\nabla f)_{ss}+\kappa f_{\nu\nu} \\
+&=\frac{d}{ds}(\nu \cdot (\nabla f)_s)-\frac{d\nu}{ds} \cdot (\nabla f)_{s}+\kappa f_{\nu\nu} \\
+&=\frac{d}{ds}(\nu \cdot (\nabla f)_s)-\kappa \tau \cdot (\nabla f)_{s}+\kappa f_{\nu\nu} \\
+&=\frac{d}{ds}(\nu \cdot (\nabla f)_s)-\kappa f_{\tau\tau}+\kappa f_{\nu\nu}.
+\end{aligned}
+\end{equation}
+Substituting\eqr{4.3} into the left side of\eqr{4.1} and simplifying the resulting expressions, we obtain
+\begin{equation*}\label{4.4}
+\begin{aligned}
+&\ig f_{\nu\tau\tau}+\kappa[-f_{\nu\nu}+f_{\tau\tau}]ds\\
+&=\ig \frac{d}{ds}(\nu \cdot (\nabla f)_s) ds \\
+&=0.
+\end{aligned}
+\end{equation*}
+
+\end{proof}
+
+\begin{proposition}\label{lem4.2}
+Suppose that $D$ is a bounded domain in $\rtwo$ with boundary $\Gamma$.
+Suppose further that $\sigma_1=2 \kappa$, $\sigma_2=1$ on $\Gamma$, 
+and that the function $u$ is defined by the formula
+\begin{equation}\label{4.5}
+\begin{aligned}
+u(\x)&=\ig G_1(\x,\y) \sigma_1(\y)+G_2(\x,\y) \sigma_2(\y) ds_y\\
+&=\ig 2\kappa(\y) G_1(\x,\y) 
++G_2(\x,\y)  ds_y,
+\end{aligned}
+\end{equation}
+with $G_1$, $G_2$ defined in\eqr{3.8}.
+Then
+\begin{equation}\label{4.6}
+u(\x)=
+\begin{cases}
+1 & \qquad \x \in D \\
+\frac{1}{2} & \qquad \x \in \Gamma \\
+0 & \qquad \x \in \bar{D}.
+\end{cases}
+\end{equation}
+\end{proposition}
+\begin{proof}
+Substituting the definitions of $G_1$, $G_2$\eqr{3.8} into\eqr{4.5}, we obtain
+\begin{equation*}\label{4.7}
+\begin{aligned}
+u(\x)&=\ig (\Delta - \lambda^2)G_\nu + 2G_{\nu\tau\tau}+2\kappa (-G_{\nut}+G_{\tau\tau})ds\\
+&=\ig (\Delta - \lambda^2)G_\nu ds\\
+&=\frac{1}{2\pi}\ig (\ln |\x-\y|)_\nu ds, 
+\end{aligned}
+\end{equation*}
+where the first equality follows from Lemma~\ref{lem4.1} and the second
+equality follows from\eqr{3.4}. Then,\eqr{4.6} follows from the classical
+Gauss theorem (see, for example, page 79 in~\cite{kress}).
+\end{proof}
+The following proposition simply follows from Proposition 4.4 in~\cite{farkas}
+and Green's identities.
+\begin{proposition}\label{lem4.3}
+Let $u$ and $v$ be two $C^4$ functions on $\bar{D}$. Then
+\begin{equation*}\label{4.8}
+\begin{aligned}
+\int_D \Delta u (\Delta-\lambda^2)v &= 
+\int_D u\Delta(\Delta-\lambda^2)v\\
+&-\ig u(\Delta-\lambda^2)v_\nu-u_\nu (\Delta-\lambda^2)v,
+\end{aligned}
+\end{equation*}
+and
+\begin{equation*}\label{4.9}
+\begin{aligned}
+\int_D &\text{bigrad}\ u \cdot \text{bigrad}\ v 
++ \lambda^2 \nabla u \cdot \nabla v = \\
+&\int_D u\Delta(\Delta-\lambda^2)v \\
+&-\ig u(v_{\nuth}+3v_{\nu\tau\tau}-\lambda^2 v_\nu)+
+u_\nu (-v_{\nut}+v_{\tau\tau}),
+\end{aligned}
+\end{equation*}
+where the bigradient operator is defined by the formula
+\begin{equation*}
+\text{bigrad}={\bf i}(\partial_{xx}-\partial_{yy})+{\bf j}2\partial_{xy},
+\end{equation*}
+with ${\bf i}$ and ${\bf j}$ the unit vectors along $x$ and $y$ axes, respectively.
+\end{proposition}
+With Propositions \ref{lem4.2} and \ref{lem4.3}, we have the following
+theorem regarding the nullspace of the boundary integral equation\eqr{3.18} and the preconditioned one\eqr{3.22}.
+\begin{theorem}
+The nullspace of 
+the original boundary integral equation\eqr{3.18}
+is spanned by $\sigma_1=2\kappa$ and $\sigma_2=1$ when $D$ is a simply-connected domain.  The preconditioned equation\eqr{3.22} has no nontrivial nullspace for both simply- and multiply-connected domains.
+\end{theorem}
+The proof of the above theorem is almost identical to that of Theorem 4.10
+and Proposition 5.1 in~\cite{farkas} and we omit it here.
+
+\subsection{The multiply-connected case}
+We now discuss the multiply-connected case. We assume that the boundary
+$\Gamma=\Gamma_0 \cup \Gamma_1 \cup \cdots \cup \Gamma_n$, where $\Gamma_i$
+($i=0,\ldots,n$) is a sufficiently smooth closed curve. We need to ensure
+that the pressure field is single valued. Since $\nabla p = (\Delta-\lambda^2)
+(\frac{\partial \psi}{\partial x_2},-\frac{\partial \psi}{\partial x_1})$,
+we need to show that the right hand side is a conservative vector field.
+We have the following lemma.
+
+\begin{lemma}
+Suppose that $C$ is any closed curve in $D$. Then
+\begin{equation*}
+\int_C \nabla p \cdot dr = \int_C (\Delta-\lambda^2)\frac{\partial \psi}{\partial
+\nu_x}ds_{\x} = 0.
+\end{equation*}
+\end{lemma}
+\begin{proof}
+Since $C$ lies inside the domain $D$, $G(\x,\y)$ and its partial derivatives
+are all smooth. Thus, we can interchange the order of integration and differentiation without any difficulty. We then have
+%\begin{equation}\label{4.20}
+\begin{align}
+\int_C& \nabla p \cdot dr = \int_C (\Delta-\lambda^2)\frac{\partial \psi}{\partial
+\nu_\x}ds_{\x} \nonumber \\
+&=\int_C (\Delta-\lambda^2) \left(\int_\Gamma (G_1(\x,\y)\sigma_1(\y)+G_2(\x,\y)\sigma_2(\y))ds_{\y} \right)_{\nu_\x}ds_{\x} \nonumber \\
+&=\int_\Gamma [-2I_{\nu\nu}(\y)\sigma_1(\y)+(-2I_{\nu\nu\nu}(\y)-\lambda^2 I_{\nu}(\y))\sigma_2(\y)]ds_{\y}, \label{4.20} 
+\end{align}
+%\end{equation}
+where
+\begin{equation*}
+I(\y)=\int_C (\Delta-\lambda^2)G_{\nu_\x}(\x,\y)ds_{\x}.
+\end{equation*}
+In deriving\eqr{4.20}, we have interchanged the order of integration, used the definitions
+of $G_1$, $G_2$\eqr{3.8}, and
+the fact that $\Delta(\Delta-\lambda^2)G(\x,\y)=0$ since 
+$\y$ is on the boundary and $\x$ is inside the domain.
+But $(\Delta-\lambda^2)G(\x,\y)=\frac{1}{2\pi}\ln|\x-\y|$. Thus, classical
+Gauss theorem shows that $I(\y)$ is either $0$ if $\y$ is outside $C$ 
+or $1$ is $\y$ is inside $C$. In any case, its normal derivatives is identically
+zero for $\y \in \Gamma$ and the lemma is proved.
+\end{proof}
+
+By the standard continuity argument, we can easily show that 
+$\int_{\Gamma_i} \nabla p \cdot dr$ is also zero. Therefore, the pressure 
+field $p$ is well defined in $\bar{D}$.
+
+In the case where $D$ is unbounded, we must ensure that the velocity
+decays to zero as $r \rightarrow \infty$, or equivalently, the
+streamfunction approaches a constant value.  Since, with the exception of $K_0(z)$, the modified bessel functions
+decay exponentially in this limit, we have 
+\[
+G_1(\x,\y) \sim \frac{1}{2\pi} \ln |\x|, \qquad G_2(\x,\y) \sim 0.
+\]
+We then note from\eqr{3.5} that
+\begin{equation*}\label{4.2}
+ \psi(\x) \sim \frac{\ln|\x|}{2\pi} \ig\sigma_1(\y) \, ds_{\y}, 
+ \qquad \mbox{as } |\x| \rightarrow \infty.
+\end{equation*}
+It is clear that for $\psi$ to approach a constant, $\ig\sigma_1(\y) \,
+ds_{\y} = 0$.  A conservation of mass argument and the natural
+compatibility condition $\ig g_2 \, ds = 0$ ensures this is the case.
+
+
+%\bibliographystyle{plain}
+\begin{thebibliography}{10}
+
+\bibitem{ABRAM}
+M.~Abramowitz and I.A.~Stegun.
+\newblock {\em Handbook of Mathematical Functions}.
+\newblock Dover, New York, NY, 1964.
+
+\bibitem{alpert:quad:rules}
+B.~Alpert.
+\newblock Hybrid {G}auss-trapezoidal quadrature rules.
+\newblock {\em SIAM J. Sci. Comp.}, 20:1551--1584, 1999.
+
+\bibitem{Ruuth}
+U.M.~Ascher, S.J.~Ruuth, and B.M.~Wetton.
+\newblock Implicit-explicit methods for time-dependent partial differential
+  equations.
+\newblock {\em SIAM J. Numer. Anal.}, 32:797--823, 1995.
+
+\bibitem{GB_LY_DZ}
+G.~Biros, L.~Ying, and D.~Zorin.
+\newblock An embedded boundary integral solver for the unsteady incompressible
+  {N}avier-{S}tokes equations.
+\newblock {\em International Association for Boundary Element Methods Symposium}, 2002.
+
+\bibitem{CGR}
+J.~Carrier, L.~Greengard, and V.~Rokhlin.
+\newblock A fast adaptive multipole algorithm for particle simulations.
+\newblock {\em SIAM J. Sci. Statist. Comput.}, 9:669--686, 1988.
+
+\bibitem{chapko}
+R.~Chapko.
+\newblock On the combination of {R}othe's method and boundary integral
+  equations for the nonstationary stokes equations.
+\newblock {\em J. Integral Equations and Appl.}, 13(2),99-116, 2001.
+
+\bibitem{chapko2}
+R.~Chapko and R.~Kreiss.
+\newblock {R}othe's method for the heat equation and boundary integral 
+equations.
+\newblock {\em J. Integral Equations and Appl.}, 9(1), 47-69, 1997.
+ 
+\bibitem{modified:helmholtz}
+H.~Cheng, J.~Huang, and T.~Leiterman.
+\newblock An adaptive fast solver for the modified {H}elmholtz equation in two
+  dimensions.
+\newblock {\em J. Comp. Phys.}, 211:616--637, 2006.
+
+\bibitem{greengard:ethridge}
+F.~Ethridge and L.~Greengard.
+\newblock A new fast-multipole accelerated {P}oisson solver in two dimensions.
+\newblock {\em SIAM J. Sci. Comp.}, 23(3):741--760, 2001.
+
+\bibitem{farkas}
+P.~Farkas.
+\newblock {\em Mathematical foundations for fast algorithms for the biharmonic
+  equation}.
+\newblock PhD thesis, University of Chicago, 1989.
+
+\bibitem{kifmm1}
+W.~Fong and E.~Darve.
+\newblock The black-box fast multipole method.
+\newblock {\em J. Comp. Phys.}, 228(23):8712--8725, 2009.
+
+\bibitem{kifmm2}
+Z.~Gimbutas and V.~Rokhlin.
+\newblock A generalized fast multipole method for nonoscillatory kernels.
+\newblock {\em SIAM J. Sci. Comp.}, 24(3):796--817, 2002.
+
+\bibitem{greengard:laplace}
+A.~Greenbaum, L.~Greengard, and G.B.~McFadden.
+\newblock {L}aplace's equation and the {D}irichlet-{N}eumann map in multiply
+  connected domains.
+\newblock {\em J. Comp. Phys.}, 105:267--278, 1993.
+
+\bibitem{int:equation:nse}
+L.~Greengard and M.C.~Kropinski.
+\newblock An integral equation approach to the incompressible {N}avier-{S}tokes
+  equations in two-dimensions.
+\newblock {\em SIAM J. Sci. Comp.}, 20:318--336, 1998.
+
+\bibitem{fmm}
+L. Greengard and V.~Rokhlin. 
+\newblock A Fast Algorithm for Particle Simulations.
+\newblock {\em J. Comp. Phys.}, 73, 325-348, 1987.
+
+\bibitem{GKM}
+L.~Greengard, M.C.~Kropinski, and A.~Mayo.
+\newblock Integral equation methods for stokes flow and isotropic elasticity in
+  the plane.
+\newblock {\em J. Comp. Phys.}, 125:403--414, 1996.
+
+\bibitem{ho}
+K.L.~Ho and L.~Greengard.  
+\newblock A fast direct solver for structured linear systems by 
+recursive skeletonization. 
+\newblock {\em SIAM J. Sci. Comput.}, to appear.
+ 
+\bibitem{huang}
+J.~Huang and M.~Minion.
+\newblock Accelerating the convergence of spectral deferred correction methods.
+\newblock {\em J. Comp. Phys.}, 214(2):633--656, 2006.
+
+\bibitem{jiang}
+S.~Jiang, B.~Ren, P.~Tsuji,and L.~Ying.
+\newblock Second kind integral equations for the first kind {D}irichlet problem of the biharmonic equation in three dimensions. 
+\newblock {\em J. Comput. Phys.}, 230(19):7488--7501, 2011.
+
+\bibitem{jiang:unsteady_stokes}
+S.~Jiang, S.~Verrapaneni, and L.~Greengard.
+\newblock Integral equation methods for unsteady {S}tokes flow in two dimensions.
+\newblock {\em SIAM J. Sci. Comp.}, to appear, 2012.
+
+\bibitem{quad1}
+S.~Kapur and V.~Rokhlin.
+\newblock High-order corrected trapezoidal quadrature rules for singular
+  functions.
+\newblock {\em SIAM J. Numer. Anal.}, 34(4):1331--1356, 1997.
+
+\bibitem{kress}
+R.~Kress.
+\newblock {\em Linear Integral Equations.}
+\newblock Second Edition, Springer, 1999.
+
+\bibitem{KROP_QUAIFE_1}
+M.C.~Kropinski and B.~Quaife.
+\newblock Integral equation methods for the modified {H}elmholtz equation.
+\newblock {\em J. Comp. Phys.}, 230:425--434, 2011.
+
+\bibitem{langston}
+H.~Langston, L.~Greengard, and D.~Zorin. 
+\newblock A free-space adaptive FMM-based PDE solver in three dimensions. 
+\newblock {\em Commun. Appl. Math. Comput. Sci.}, 6:79--122, 2011.
+
+\bibitem{martinsson.rokhlin}
+P.G.~Martinsson and V.~Rokhlin.
+\newblock A fast direct solver for boundary integral equations in two
+  dimensions.
+\newblock {\em J. Comput. Phys.}, 205:1--23, 2005.
+
+\bibitem{kifmm3}
+P.G.~Martinsson and V.~Rokhlin.
+\newblock An accelerated kernel-independent fast multipole method in one
+  dimension.
+\newblock {\em SIAM J. Sci. Comp.}, 29(3):1160--1178, 2007.
+
+\bibitem{pozrikidis}
+C.~Pozrikidis.
+\newblock {\em Boundary integral and singularity methods for linearized viscous
+  flow}.
+\newblock Cambridge University Press, 1992.
+
+\bibitem{rothe}
+E.~Rothe.
+\newblock Zweidimensionale parabolische Randwertaufgaben als Grensfall eindimensionaler Randwertaufgaben.
+\newblock {\em Math. Anal.}, 102, 650-670, 1930.
+
+\bibitem{trefethen}
+L.N.~Trefeten.
+\newblock Spectral Methods in Matlab.
+\newblock SIAM, 2000.
+
+\bibitem{kifmm5}
+L.~Ying, G.~Biros, and D.~Zorin.
+\newblock A kernel-independent adaptive fast multipole algorithm in two and
+  three dimensions.
+\newblock {\em J. Comp. Phys.}, 196(2):591--626, 2004.
+
+\bibitem{kifmm4}
+L.~Ying.
+\newblock A kernel independent fast multipole algorithm for radial basis
+  functions.
+\newblock {\em J. Comp. Phys.}, 213(2):451--457, 2006.
+
+\bibitem{kifmm6}
+B.~Zhang.
+\newblock {\em Integral-Equation-Based Fast Algorithms and Graph-Theoretic
+  Methods for Large-Scale Simulations}.
+\newblock PhD thesis, University of North Carolina, Chapel Hill, 2010.
+
+\end{thebibliography}
+%\bibliography{../mcak_bib}
+
+\end{document}

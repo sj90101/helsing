@@ -1,0 +1,336 @@
+\documentclass[fleqn]{article}
+\textheight 23.5cm \textwidth 15.8cm
+%\leftskip -1cm
+\topmargin -1.5cm \oddsidemargin 0.3cm \evensidemargin -0.3cm
+%\documentclass[final]{siamltex}
+
+\usepackage{amsmath,amssymb,graphicx}
+\usepackage{amsfonts}
+\usepackage{mathrsfs}
+\usepackage{epsfig}
+\usepackage{cite}
+\usepackage[active]{srcltx}
+\usepackage{cmap}
+\usepackage{amsthm}
+\usepackage[active]{srcltx}
+\usepackage{amsmath}
+\usepackage{curves}
+\usepackage{amssymb}
+\usepackage{mathrsfs}
+\usepackage{epsfig}
+\usepackage{epstopdf}
+\usepackage{color}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{subfigure}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage[dvipsnames]{xcolor}
+%\definecolor{dark}{gray}{0.4}
+\usepackage{graphicx}
+\usepackage{fancybox}
+\usepackage{array}
+\usepackage{url}
+\usepackage{subfigure}
+\usepackage{enumitem}
+
+\newtheorem{remark}{Remark}[section]
+%\usepackage[fleqn]{amsmath}
+
+\newcommand{\x}{{\bf x}}
+\newcommand{\y}{{\bf y}}
+
+\begin{document}
+
+\noindent
+To Whom It May Concern:
+
+\vspace{.2in}
+
+\noindent
+This is the second revised version of the manuscript "On integral equation
+methods for
+the first Dirichlet problem of the biharmonic and modified biharmonic
+equations in non-smooth domains'', submitted to SISC. We have received
+the referee comments and modified the manuscript accordingly.
+\vspace{.1in}
+
+\noindent 
+We thank the referees for their careful reading of the manuscript, valuable
+comments and suggestions. The following are our replies to the comments and
+questions raised by the referees. 
+
+\section{Reply to the Referee Report 1}
+
+\begin{quote}
+  \emph{\sf
+    I do appreciate the additional example with multiple corners, and find that
+    it provides further evidence of the effectiveness of this approach.}
+\end{quote}
+    {\color{red} {\bf Reply:}} We are glad that the referee is happy with
+    the addition of the second example. We have worked hard to implement
+    the code for general polygonal domains.\\
+\begin{quote}
+  \emph{\sf
+    The font of figure axis labels, tick labels, and colorbars is rather small and might benefit from being
+moderately increased (see in particular the legend of Fig. 4 (left)). Similarly the scatter plot markers
+in the same set of figures could be increased in size for visibility.}
+\end{quote}
+    {\color{red} {\bf Reply:}} Thanks for pointing this out.
+    We have replotted all figures with larger font size.
+    We have increased the marker size in Figures 3, 4 and 5.
+
+\section{Reply to the Referee Report 2}
+
+\begin{quote}
+  \emph{\sf
+    (1) is there a way to describe the RCIP method from a high-level point of view in the introduction? The recursion formula (34) is not easy to interpret what is happening exactly. It looks very similar to the recursion in multigrid methods. In multigrid, different levels accounts for different frequency modes. Here, it seems the refined level is trying to capture the singularity closer to the corner.}
+\end{quote}
+{\color{red} {\bf Reply:}} This is an excellent question. In some
+sense, Section 4 is trying to provide a ``high-level'' point of view
+of the RCIP method by focussing on main ideas. A bare minimum of
+technical details are mentioned, but the reader is referred to the
+references for full technical details and derivations. The first
+author has written a comprehensive tutorial on RCIP containing all
+technical details, numerous examples, and many {\sc matlab} codes. The
+tutorial is available at
+\url{http://www.maths.lth.se/na/staff/helsing/Tutor/index.html}.
+Anyone who is interested in RCIP, but do not have the time to read the
+original papers, may check the material on the website to learn and
+explore the method.\\
+
+It is worth mentioning that the RCIP method is still an ongoing
+research field, in particular when it comes to generalizations of the
+method. However, in our opinion, the RCIP method is not in any obvious
+way connected to multigrid methods. Rather, RCIP is about lossless
+compression of integral equations discretized via Nystr{\"o}m schemes.
+To emphasize this point, and provide an extremely short ``high-level''
+overview in the Introduction we have replaced the sentence in
+Section 1.4:\\
+
+"The RCIP method [12,13,14,16,17], which combines mesh refinement at
+corner vertices with a recursive inversion formula based on kernel
+splitting, has been effectively used for simpler SKIEs than these
+ones."\\
+
+with the sentence\\
+
+{\color{blue} The RCIP method [12,13,15,16], which is a lossless compression
+and acceleration scheme in the context of Nystr{\"o}m discretization,
+has been effectively used for simpler SKIEs than these ones.}\\
+
+\begin{quote}
+\emph{\sf 
+(2) For the newly added sec 5.3, I have several comments. First, I find sec 5.3 interesting but hard to understand. Second, it is mentioned "the choice of the initializer ... has a great influence on the number of refinement levels ...", but seems to be not justified. Third, since section 5.3 is added, and seems to be an important step for the method, it is probably worth mentioning in the introduction as one of the contributions.
+}\end{quote}
+
+{\color{red} {\bf Reply:}} The RCIP method is trying to capture the point
+singularity numerically via the recursion formula (34). Ideally or analytically,
+one should take the limit of $n_{\rm sub}$ going to infinity. However, this is hard
+to do numerically and we have to use a finite $n_{\rm sub}$ instead. As we wrote at the
+beginning of section 5.3: ``Let, for a given $i$, ${\bf R}_i^{\rm c}$ denote the
+matrix to which ${\bf R}_{n_{\rm sub}-i}$ converges as $n_{\rm  sub}\to\infty$
+in (34), that is, as the mesh is infinitely
+refined. The best initializer on a mesh that is $n_{\rm sub}$ times
+refined ($n_{\rm sub}$ now finite) is ${\bf R}_0={\bf R}_{n_{\rm sub}}^{\rm c}$.''
+We hope this explains the purpose of the initializer.\\
+
+The manuscript would be significantly lengthened if we presented all effects of not
+doing what we stated. The referee may simply compare the numerical results section
+in the original manuscript and the revised manuscript to see the effects
+of a ``good'' initializer. The referee commented in the original report about the
+choice of $n_{sub}$. This is one reason that we worked on the initializer.\\
+
+This is an excellent point. We have revised sections 1.3 and 1.4 to discuss
+the numerical
+difficulties and the modifications to overcome them in the design of a good
+initializer.\\
+
+  
+\begin{quote}
+\emph{\sf 
+(3) For sec 7, results shown for the biharmonic problem and the modified problem are very close to each other. First, is it because of the RCIP method being used, which preconditions the hard modified problem to be an easier problem? Or is it because lambda=2 does not make the two problems very different? Second, I suggest the authors justify the choice of lambda=2. As added in the paper, the RCIP method is robust to different lambda, why not use a large lambda like 20 or 80? Third, the authors may consider remove showing results for the biharmonic problem, if it is a special case of the more challenging modified problem. 
+}\end{quote}
+
+{\color{red} {\bf Reply:}}  The connection between the biharmonic problem and the
+modified biharmonic problem is similar to that between the Laplace equation and
+the Yukawa equation. The biharmonic problem captures all essential difficulties
+encountered in the modified biharmonic problem except the additional logarithmic
+singularity in the modified problem. However, the kernels of the biharmonic problem
+are much simpler, which makes it easier to investigate various issues associated
+with these two problems. This is why we studied these two problems together. \\
+
+There is no other preconditioner besides the {\bf R} in the RCIP method.\\
+
+This is a good point. We have set $\lambda=20$ in both examples in the revised
+manuscript.\\
+
+It would seem odd to most readers that we discuss two problems while showing
+numerical results for only one problem. However, we have saved much space
+by omitting some figures for the biharmonic problem for Example 2.\\
+
+\begin{quote}
+\emph{\sf 
+(4) For example 2 in sec 7, I don't really understand the purpose of having it. According to the paper, "The construction of the preconditioner R⋆ needs to be done only once for each different type of corner, which reduces the computational cost for certain geometries. For example, only one distinct R⋆ is needed for all corners of a regular polygon." I think having this sentence is convincing enough. Moreover, no timing results are shown to support the claim. (which is fine, because this seems obvious.) Overall, example 2 appears pretty similar to example 1. 
+}\end{quote}
+
+{\color{red} {\bf Reply:}} In the original report, the referee pointed out
+specifically that there is only one numerical example.
+This is why we worked so hard
+to provide the second numerical example. And the referee \#1 is happy with
+the addition of the second numerical example. Thus we prefer to keep the second
+example and we hope the referee is okay with this.\\
+
+We have revised the manuscript to point out that the triangle in Example 2 is nonequilateral.\\
+
+\begin{quote}
+\emph{\sf 
+  (5) For eqn. (32) \& (33), $K^o_{coa}$ has a zero block corresponding to
+  $n_c=4 n_{eq} n_{gl}$ unknowns, right? Since R is an identity plus a diagonal block corresponding to the $n_c$ unknowns, the product of $K^o_{coa}$ and $R$ seems to have a zero block on $n_c$ variables. Is this correct? In general, the zero pattern of different matrices are not very clear to me, which is probably worth mentioning.
+}\end{quote}
+
+{\color{red} {\bf Reply:}}
+It is correct that, prior to the introduction of the new splitting in
+Sections 5.4.1 and 5.4.2, the matrix ${\bf K}^\circ_{\rm coa}$ has a
+zero square block of effective size $n_c\times n_c$. In practice, this
+zero square block may be distributed in various places in ${\bf
+K}^\circ_{\rm coa}$ depending on the numbering of the discretization
+points.\\
+
+It is also correct that the matrix ${\bf R}$ is non-zero at the
+diagonal and, in addition, (generally) non-zero precisely at those
+entries corresponding zero-entries of ${\bf K}^\circ_{\rm coa}$.
+Furthermore, it is correct that the matrix product of
+${\bf K}^\circ_{\rm coa}$ with ${\bf R}$ inherits the sparsity pattern of
+${\bf K}^\circ_{\rm coa}$.\\
+
+We can add that, in the context of an iterative solver, the matrix
+product ${\bf K}^\circ_{\rm coa}{\bf R}$ is never formed: at each
+iteration step the matrix ${\bf R}$ first acts on a Krylov subspace
+vector; then ${\bf K}^\circ_{\rm coa}$ acts on the resulting vector.
+So the sparsity pattern of the matrix-matrix product may not be of
+immediate importance in the present work.\\
+
+To summarize, the referee has understood everything about the sparsity
+patterns of these matrices correctly. We have added the following
+sentences above Eq. (34) on page 8 in the revised manuscript.\\
+
+{\color{blue} In other words, the matrix ${\bf K}^\circ_{\rm coa}$ has a
+zero block of size $n_c\times n_c$, and ${\bf R}^\star$ is
+exactly located at the position of the zero block of 
+${\bf K}^\circ_{\rm coa}$. In practice, this zero block may be
+distributed in various places in ${\bf K}^\circ_{\rm coa}$ depending on
+the ordering of the discretization points.}
+
+
+\begin{quote}
+\emph{\sf 
+(6) A question on type b and type c mesh. Is it fair to define a type b mesh as one refinement of the two panels in a typy c mesh, which are adjacent to the corner? After me getting familiar with the manuscript, their definitions are kind of clear. But they were still hard to see when I first read the revised version (two figures are on different pages, also making it difficult to see). 
+}\end{quote}
+
+{\color{red} {\bf Reply:}}
+Yes, the referee is absolutely right in that the "type b mesh" can be
+seen as one refinement of the two panels closest to the corner vertex
+on a "type c mesh". There is a figure in [14, Appendix D], showing
+exactly what the "type b meshes" and the "type c meshes" look like for
+the geometry of Figure 1 of the present work. We refer to [14,
+Appendix D] in Section 4, in connection with discussing the recursion
+(34).\\
+
+In the present revision we have expanded the sentence:\\
+
+ The reader is referred to Figures 1 and 2 for a few examples of
+ subsets $\Gamma_i^\star$ and of the so-called type {\sf b} and type
+ {\sf c} meshes at different refinement levels and to [14,Appendix D]
+ for a detailed explanation of (34).\\
+
+into a longer sentence:\\
+
+{\color{blue}  The reader is referred to Figures 1 and 2 for a few examples of
+  subsets $\Gamma_i^\star$ and of the so-called type {\sf b} and type
+  {\sf c} meshes at different refinement levels and to [14,Appendix D]
+  for a detailed explanation of (34) and the construction of the
+  meshes involved.}\\
+  
+\begin{quote}
+\emph{\sf 
+(7) At the end of sect 5.1, a formula in [17,18] is referred to. Since it is a simple trick, the authors could consider having it in the appendix with corresponding notations in this paper, which should helps readers a lot. 
+}\end{quote}
+
+{\color{red} {\bf Reply:}} The referee \#1 is satisfied with the changes
+we made to sections 5.1 and 5.2. And readers need to learn the RCIP method
+in order to completely understand the present work. Thus, we prefer to leave
+section 5.1 as is. Moreover, the manuscript would exceed 22 pages if we put
+the formula in [17,18] in the appendix.\\
+
+\begin{quote}
+\emph{\sf 
+(8) In Fig 7, it seems the problem converged at around $n_{sub}=30$ ($n_{sub}=40$ used in evaluation), although errors in u converge at around $n_{sub}=20$. Any comment or explanation? 
+}\end{quote}
+
+{\color{red} {\bf Reply:}}
+We do not fully understand the exact
+meaning of ``In Fig 7, it seems the problem converged at around
+$n_{sub}=30$''. If ``the problem'' means ``computing $u$ at the single
+interior point $z_t=0.3+0.1i$ to highest possible accuracy for the
+biharmonic problem'', it has converged to machine precision already at
+$n_{\rm sub}=15$ according to Figure 7(a). However, this does not mean
+that all intermediary quantities in our program have converged to
+machine precision at $n_{\rm sub}=15$. For example, the compressed
+inverse preconditioner ${\bf R}$ and the layer density $\rho$ (modulo
+a null-vector), have not converged to machine precision until $n_{\rm
+  sub}=40$. (Seen in our numerical experiments, but not shown in
+Figure 7). So one conclusion is that computing $u$ at $z_t=0.3+0.1i$
+to full precision is an easier and more forgiving problem than
+computing ${\bf R}$ and $\rho$ to full precision.
+
+At $n_{\rm sub}=28$ there is a sudden drop in the number of GMRES
+iterations needed to meet our stopping criterion threshold for the
+linear system, see Figure 7(b). This can be explained by that the
+spectral properties of the RCIP-compressed discretized system matrix
+becomes more favourable as the resolution increases beyond a certain
+refinement level. Most likely, at this refinement level, some
+numerical ``noise'', which does not directly affect $u$, decreases
+below the stopping criterion threshold. Be as it may, the important
+thing is that $u$ and $\nabla u$ converge monotonically with increased
+resolution, reflected by the number of levels $n_{\rm sub}$ used for
+${\bf R}$. Which they do.
+
+It is important to remember that the number of GMRES iterations needed
+for convergence of the solution to a linear system, stemming from a
+discretized integral equation, in general says very little of how well
+resolved the integral equation itself is. For example, in Figure
+10(d), the number of GMRES iterations are essentially independent of
+$n_{\rm sub}$. But this does not mean that the problem of computing
+$u$ for the modified biharmonic problem has converged at $n_{\rm sub}=1$, see Figure 10(c).
+The situation in Figure 10(a) is the
+opposite: the regular biharmonic problem has indeed converged at
+$n_{\rm sub}=1$.
+
+We think this is another good reason that we should keep
+Example 2 and show results for both problems.
+
+\begin{quote}
+\emph{\sf 
+(9) what is lambda in example 2? I don't think it's in the paper.
+}\end{quote}
+
+{\color{red} {\bf Reply:}}
+Thanks for detecting this omission. In the present revision we state
+that we use $\lambda=20$ in Example 2.
+
+
+
+\bigskip
+\vspace{.2in}
+\noindent
+Many thanks again for the careful review, the suggestions and the corrections.
+All have improved the manuscript.
+
+\vspace{.2in}
+
+\noindent
+Sincerely, \\
+J. Helsing and S. Jiang
+
+\end{document} 
