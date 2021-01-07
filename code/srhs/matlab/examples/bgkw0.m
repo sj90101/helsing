@@ -124,9 +124,9 @@
     rhohat(starind1)=rhohat(starind1)+rfstarcoa1;
     rhohat(starind2)=rhohat(starind2)+rfstarcoa2;
     
-    figure
-    plot(z,rhohat)
-    pause
+%     figure
+%     plot(z,rhohat)
+%     pause
 % evaluate the half-channel mass flow rate
 % by rhohat. npan must be even for this to be accurate.    
     qval(k-kstart+1)=w(np/2+1:end)'*rhohat(np/2+1:end);

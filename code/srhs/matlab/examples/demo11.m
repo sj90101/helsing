@@ -18,6 +18,7 @@
   T=Tinit16;
   W=Winit16;
   [IP,IPW]=IPinit(T,W);
+  norm(IPW'*IP-eye(16))
   Pbc =blkdiag(IP,IP);
   PWbc=blkdiag(IPW,IPW);
   size(Pbc)
@@ -335,7 +336,11 @@
     A(:,k)=A(:,k-1).*T;
     AA(:,k)=AA(:,k-1).*T2;   
   end
+  
   IP=AA/A;
+  [~,~,U,~]=legeexps(16);
+  IP=legepols(T2,15)*U;
+
   IPW=IP.*(W2*(1./W)');
   
   function myplot(omega,myerr,iter,np)    

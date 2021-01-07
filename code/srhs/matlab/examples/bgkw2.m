@@ -1,4 +1,4 @@
-  function bgkw0
+  function bgkw2
 % **********************************************************************************
 % * Solve the BGKW equation using the RCIP method
 % *    
@@ -51,12 +51,15 @@
 % ****************************************************
   T16=Tinit16;
   W16=Winit16;
+
 %
 % *** Pbc and PWbc prolongation matrices ***
   [IP,IPW]=IPinit(T16,W16);
+  norm(IPW'*IP-eye(16))
   Pbc  = IP;
   PWbc = IPW;
   PbcL = blkdiag(Pbc,eye(16));
+  
   starS=1:16;
   starL=1:32;
   circL=33:48;
@@ -76,28 +79,72 @@
     if lambda >= 1
       npan=10;  % number of coarse panels
     else
-      npan=16+2*ceil(0.3/lambda); 
+      npan=20;
     end
 
+    hmax=lambda;
+    
+    if lambda >=1
+      ndiv=1;
+    else
+      ndiv=ceil(1/npan/hmax);
+    end
+    
     disp(['Knudsen number = ',num2str(lambda), ';  npan = ', num2str(npan)])    
+    disp(['# of division for each panel = ', num2str(ndiv)])    
 % *** Panels, discretization points, and weights ***
     sinter=linspace(0,1,npan+1)';
     sinterdiff=ones(npan,1)/npan;
     [z,w,np]=zinit(sinter,sinterdiff,T16,W16,npan);
-
-    LogC=LogCinit(sinterdiff,T16,W16,npan,np,0);
     AbsC=AbsCinit(T16,W16);
-  
+
+    if ndiv>1
+      npanfin=npan*ndiv;
+      sinterfin=linspace(0,1,npanfin+1)';
+      sinterdifffin=ones(npanfin,1)/npanfin;
+    
+      [zfin,wfin,npfin]=zinit(sinterfin,sinterdifffin,T16,W16,npanfin);
+      LogCfin=LogCinit(sinterdifffin,T16,W16,npanfin,npfin,0);
+
+      [Ploc,PWloc]=IPinitloc(T16,W16,ndiv);
+      
+      Pfc=kron(eye(npan),Ploc);
+      PWfc=kron(eye(npan),PWloc);
+      PWfc=PWfc';
+      
+      Mfin=MAinit(LogCfin,AbsC,lambda,zfin,wfin,sinterdifffin,npfin);
+      Kcirc1=PWfc*Mfin*Pfc;
+
+      LogC=LogCinit(sinterdiff,T16,W16,npan,np,0);
+      
+      Kcirc=MAinit(LogC,AbsC,lambda,z,w,sinterdiff,np);
+      myind=find(LogC);
+      Kcirc(myind)=Kcirc1(myind);
+%       for j=3:npan-2
+%         myind1a=(j-1)*16+(1:16);
+%         for kk=-1:1
+%           myind1b=(kk+j-1)*16+(1:16);
+%           Kcirc(myind1a,myind1b)=Kcirc1(myind1a,myind1b);
+%         end
+%       end   
+      %Kcirc=Mfin;
+    else
+      LogC=LogCinit(sinterdiff,T16,W16,npan,np,0);
+      
+      Kcirc=MAinit(LogC,AbsC,lambda,z,w,sinterdiff,np);
+    end
+    
     starind1=1:32; % left end point at 0
     starind2=np-31:np; % right end point at 1
+    %starind2=npfin-31:npfin; % right end point at 1    
 %
 % *** The K_coa^\circ matrix is set up ***
-    Kcirc=MAinit(LogC,AbsC,lambda,z,w,sinterdiff,np);
     Kcirc(starind1,starind1)=zeros(32);
     Kcirc(starind2,starind2)=zeros(32);
 %
     fcoa=f(z,lambda); % the singular right-hand side
-  
+%    fcoa=f(zfin,lambda); % the singular right-hand side  
+    
     fcirccoa=fcoa;
     fcirccoa(starind1)=0;
     fcirccoa(starind2)=0;
@@ -105,8 +152,13 @@
 %
 % *** Recursion for the R matrix ***
     R=speye(np);
+
     [R(starind1,starind1),rf,Rstor,rfstor,Kstor,fibstor]=Rcomp(LogCloc,AbsC, ...
-		lambda,T16,W16,Pbc,PWbc,starS,starL,circL,nsub,npan);
+		lambda,T16,W16,Pbc,PWbc,starS,starL,circL,nsub,npan,hmax);
+%     R=speye(npfin);    
+%     [R(starind1,starind1),rf,Rstor,rfstor,Kstor,fibstor]=Rcomp(LogCloc,AbsC, ...
+% 		lambda,T16,W16,Pbc,PWbc,starS,starL,circL,nsub,npanfin);
+    
 % R matrix at the right end point by symmetry
     R(starind2,starind2)=rot90(R(starind1,starind1),2);
 %
@@ -116,15 +168,23 @@
     
     rhs=fcirccoa-Kcirc(:,starind1)*rfstarcoa1-Kcirc(:,starind2)*rfstarcoa2;
     [vtilde,it]=myGMRESR(Kcirc,R,rhs,np,400,eps);
+    
+%    [vtilde,it]=myGMRESR(Kcirc,R,rhs,npfin,400,eps);
+    
     disp(['GMRES iter = ',num2str(it)])
 %
 % *** Post processing ***
     rhohat=R*vtilde;
     rhohat(starind1)=rhohat(starind1)+rfstarcoa1;
     rhohat(starind2)=rhohat(starind2)+rfstarcoa2;
+    
+%    figure
+%    plot(z,rhohat)
+%    pause
 % evaluate the half-channel mass flow rate
 % by rhohat. npan must be even for this to be accurate.    
     qval(k-kstart+1)=w(np/2+1:end)'*rhohat(np/2+1:end);
+%    qval(k-kstart+1)=wfin(npfin/2+1:end)'*rhohat(npfin/2+1:end);    
   end
 
   format long e
@@ -141,15 +201,43 @@
   fout=(abram0((1-z)/lambda)-abram0(z/lambda))/(2*sqrt(pi));
 
   function [R,rf,Rstor,rfstor,Kstor,fibstor]=Rcomp(LogC,AbsC,lambda, ...
-			T16,W16,Pbc,PWbc,starS,starL,circL,nsub,npan)
+			T16,W16,Pbc,PWbc,starS,starL,circL,nsub,npan,hmax)
   Rstor=zeros(32,32,nsub);
   rfstor=zeros(32,nsub);
   Kstor=zeros(48,48,nsub);
-  fibstor=zeros(48,nsub);  
+  fibstor=zeros(48,nsub);
   for level=1:nsub
     [z,w,sidi]=zlocinit(T16,W16,nsub,level,npan);
     floc=f(z,lambda);
-    K=MAinit(LogC,AbsC,lambda,z,w,sidi,48);
+
+    ndiv=ceil(sidi(3)/hmax);
+    if ndiv>1 && level==nsub
+      sidifin=repelem(sidi,ndiv)/ndiv;
+      sinterfin=[0; cumsum(sidifin)];
+      npanfin=3*ndiv;
+      [zfin,wfin,npfin]=zinit(sinterfin,sidifin,T16,W16,npanfin);
+      LogCfin=LogCinit(sidifin,T16,W16,npanfin,npfin,0);
+
+      [Ploc,PWloc]=IPinitloc(T16,W16,ndiv);
+      Pfc=kron(eye(3),Ploc);
+      PWfc=kron(eye(3),PWloc);
+      PWfc=PWfc';
+
+      Mfin=MAinit(LogCfin,AbsC,lambda,zfin,wfin,sidifin,npfin);
+
+      K1=PWfc*Mfin*Pfc;
+      clear PWfc
+      clear Mfin
+      clear Pfc
+      
+      K=MAinit(LogC,AbsC,lambda,z,w,sidi,48);
+      myind=find(LogC);
+      K(myind)=K1(myind);
+      
+    else
+      K=MAinit(LogC,AbsC,lambda,z,w,sidi,48);
+    end      
+
     MAT=eye(48)+K;
     K(starL,starL)=zeros(32);
     if level==1
@@ -323,7 +411,7 @@
   w=[W/4;W/4;W/2]/denom;
   sidi=[0.5;0.5;1]/denom;  
   z=zfunc(s);
-
+  
   function zout=zfunc(s)
   zout=s;
 
@@ -429,8 +517,84 @@
     AA(:,k)=AA(:,k-1).*T2;   
   end
   IP=AA/A;
+  %[~,~,U,~]=legeexps(16);
+  %IP=legepols(T2,15)*U;
+  
   IPW=IP.*(W2*(1./W)');
 
+  
+  function [Ploc,PWloc]=IPinitloc(T,W,ndiv)
+% P is 16 ndiv x 16 matrix that interpolates data at 16 Legendre nodes
+% on [-1,1] to 16 ndiv composite Legendre nodes (i.e., divide [-1,1]
+% into ndiv equal panels and assign 16 Legendre nodes on each panel)
+%
+% PW is its left inverse.
+%
+  A=ones(16);
+  AA=ones(16*ndiv,16);
+  T2=zeros(16*ndiv,1);
+  h=2/ndiv;
+  for i=1:ndiv
+    T2((i-1)*16+1:i*16)=-1+(i-1)*h+(T+1)/2*h;
+  end
+  
+  W2=repmat(W,ndiv,1)/ndiv;
+  for k=2:16
+    A(:,k)=A(:,k-1).*T;
+    AA(:,k)=AA(:,k-1).*T2;   
+  end
+  Ploc=AA/A;
+
+  % the following two lines use Legendre expansion coefficients 
+  % to compute Ploc   
+%  [~,~,U,~]=legeexps(16);
+%  Ploc=legepols(T2,15)*U;
+  
+%  PWloc=Ploc.*(W2*(1./W)'); % use PW as Q
+  PWloc=Qoper(16,T,ndiv); % use Q in Qoper as Q
+
+  PWloc=PWloc';
+
+  % both PW and Q are the left inverse of P, but they differ
+  % from each other significantly. However, the effect seems
+  % to be indistinguishable.
+%   norm(PWloc-PWloc1)/norm(PWloc1)
+%   norm(PWloc1'*Ploc-eye(16))
+%   norm(PWloc'*Ploc-eye(16))
+  
+  function IQQ=Qoper(N,T,ndiv)
+% Divide [-1,1] into ndiv panels and evaluate function at N x ndiv 
+% Legendre nodes. Q interpolates these function values back to N
+% Legendre nodes on [-1,1].
+% Q is N x N ndiv matrix.
+% Q P = I
+  if ndiv==1
+    IQQ=eye(N);
+  else
+    T1=(T+1)/2;
+    %[~,~,U,~]=legeexps(16);
+    IQQ=zeros(N,N*ndiv);
+    h=1/ndiv;
+    mysum=0;
+    for idiv=1:ndiv
+      Tnow=T1(T1>(idiv-1)*h & T1<=idiv*h);
+      n=length(Tnow);
+      if n>0
+        TShort=(Tnow-(idiv-1)*h)/h*2-1;
+        A=ones(N);
+        AS=ones(n,N);
+        for k=1:N-1
+            A(:,k+1)=A(:,k).*T;
+            AS(:,k+1)=AS(:,k).*TShort;
+        end
+        IQQ(mysum+1:mysum+n,(idiv-1)*N+1:idiv*N)=AS/A;
+        % use Legendre expansion coefficients instead to calculate Q
+        % IQQ(mysum+1:mysum+n,(idiv-1)*N+1:idiv*N)=legepols(TShort,15)*U;
+        mysum=mysum+n;
+      end
+    end
+  end
+  
   function myplot(myerrq,myerrqfin,nsub,k,nsubup,alpha)
   myerrq(myerrq<eps)=eps;
   myerrqfin(myerrqfin<eps)=eps;
@@ -710,16 +874,16 @@
            0.63306627365d-9, -0.989453793d-11, -0.1681980530d-10, ...
            0.673799551d-11, -0.200997939d-11, 0.54055903d-12, ...
           -0.13816679d-12, 0.3422205d-13, -0.826686d-14, 0.194566d-14, ...
-     -0.44268d-15, 0.9562d-16, -0.1883d-16, 0.301d-17, -0.19d-18, ...
-    -0.14d-18, 0.11d-18, -0.4d-19, 0.2d-19, -0.1d-19];
+          -0.44268d-15, 0.9562d-16, -0.1883d-16, 0.301d-17, -0.19d-18, ...
+          -0.14d-18, 0.11d-18, -0.4d-19, 0.2d-19, -0.1d-19];
      
   ab2as = [2.46492325304334856893d0, 0.23142797422248905432d0, ...
-    -0.94068173010085773d-3, 0.8290270038089733d-4, -0.883894704245866d-5, ...
-     0.106638543567985d-5, -0.13991128538529d-6, 0.1939793208445d-7, ...
-    -0.277049938375d-8, 0.39590687186d-9, -0.5408354342d-10, 0.635546076d-11, ...
-    -0.38461613d-12, -0.11696067d-12, 0.6896671d-13, -0.2503113d-13, ...
-     0.785586d-14, -0.230334d-14, 0.64914d-15, -0.17797d-15, 0.4766d-16, ...
-    -0.1246d-16, 0.316d-17, -0.77d-18, 0.18d-18, -0.4d-19, 0.1d-19];
+          -0.94068173010085773d-3, 0.8290270038089733d-4, -0.883894704245866d-5, ...
+           0.106638543567985d-5, -0.13991128538529d-6, 0.1939793208445d-7, ...
+          -0.277049938375d-8, 0.39590687186d-9, -0.5408354342d-10, 0.635546076d-11, ...
+          -0.38461613d-12, -0.11696067d-12, 0.6896671d-13, -0.2503113d-13, ...
+           0.785586d-14, -0.230334d-14, 0.64914d-15, -0.17797d-15, 0.4766d-16, ...
+          -0.1246d-16, 0.316d-17, -0.77d-18, 0.18d-18, -0.4d-19, 0.1d-19];
 
   gval0 = 0.86582349735229929091d0;
   gamma = 0.57721566490153286060651d0;
@@ -841,45 +1005,45 @@
 % by Shidong Jiang 
 %
   ceven0 = [0.9339121500154000E+01;  0.9467951631766124E+01; ...
-	    -.6909142551630843E+01;  -.4887443926742919E+01; ...
-	    0.1187511775377600E+01;  -.9348289247701976E-01; ...
-	    0.3627591153380088E-02;  -.8180961654295485E-04; ...
-	    0.1178872899827834E-05;  -.1156887976958917E-07; ...
-	    0.8100517403852717E-10;  -.4194838224358275E-12; ...
-	    0.1653254193882329E-14;  -.5076725423076273E-17; ...
-	    0.1238733627437446E-19];
+	        -.6909142551630843E+01;  -.4887443926742919E+01; ...
+	        0.1187511775377600E+01;  -.9348289247701976E-01; ...
+	        0.3627591153380088E-02;  -.8180961654295485E-04; ...
+	        0.1178872899827834E-05;  -.1156887976958917E-07; ...
+	        0.8100517403852717E-10;  -.4194838224358275E-12; ...
+	        0.1653254193882329E-14;  -.5076725423076273E-17; ...
+	        0.1238733627437446E-19];
 
   codd0 = [0.2762625360277227E+00;  0.3936070023845599E+00; ...
-	   0.1418765951993083E+01;  -.4271154385223360E+00; ...
-	   0.4189464696930939E-01;  -.1968910398647824E-02; ...
-	   0.5248267880174669E-04;  -.8767988412756958E-06; ...
-	   0.9823332711469947E-08;  -.7755067024809453E-10; ...
-	   0.4481315148667998E-12;  -.1953791457550506E-14; ...
-	   0.6588109029923584E-17;  -.1753990524488704E-19];
+           0.1418765951993083E+01;  -.4271154385223360E+00; ...
+	       0.4189464696930939E-01;  -.1968910398647824E-02; ...
+	       0.5248267880174669E-04;  -.8767988412756958E-06; ...
+	       0.9823332711469947E-08;  -.7755067024809453E-10; ...
+	       0.4481315148667998E-12;  -.1953791457550506E-14; ...
+	       0.6588109029923584E-17;  -.1753990524488704E-19];
 
   clog0 = [-.5001323317427930E+01;  -.7493821150778837E+01; ...
-	   -.5102067942811160E+00;  0.2508222355964408E+01; ...
-	   -.4427800206422171E+00;  0.3019820668279420E-01; ...
-	   -.1067673263388026E-02;  0.2247303511677814E-04; ...
-	   -.3065868576163888E-06;  0.2875538347259317E-08; ...
-	   -.1937394988871976E-10;  0.9702899915931817E-13; ...
-	   -.3712968268530488E-15;  0.1110500759672965E-17; ...
-	   -.2625105260334293E-20];
+	       -.5102067942811160E+00;  0.2508222355964408E+01; ...
+	       -.4427800206422171E+00;  0.3019820668279420E-01; ...
+	       -.1067673263388026E-02;  0.2247303511677814E-04; ...
+	       -.3065868576163888E-06;  0.2875538347259317E-08; ...
+	       -.1937394988871976E-10;  0.9702899915931817E-13; ...
+	       -.3712968268530488E-15;  0.1110500759672965E-17; ...
+	       -.2625105260334293E-20];
 
   ceven = [-.22397549739050680E+01,  -.10903547112529086E+01,  0.27496747505675926E+00, ...
-	   -.85177681970242364E-02,  0.91064996498192417E-04,  -.45579218424363249E-06, ...
-	   0.12552838386778310E-08,  -.21080358737416782E-11,  0.23192015271928631E-14, ...
-	   -.17629276801480755E-17];
+	       -.85177681970242364E-02,  0.91064996498192417E-04,  -.45579218424363249E-06, ...
+	       0.12552838386778310E-08,  -.21080358737416782E-11,  0.23192015271928631E-14, ...
+	       -.17629276801480755E-17];
 
   codd = [0.10750318699936001E+01,  -.66800040290638698E+00,  0.29011079027915632E-01, ...
-	  -.40793040280787984E-03,  0.25600145903766450E-05,  -.85432428359255501E-08, ...
-	  0.16950577917213586E-10,  -.21609709557978221E-13,  0.18745307288263214E-16, ...
-	  -.11562378883729142E-19];
+	      -.40793040280787984E-03,  0.25600145903766450E-05,  -.85432428359255501E-08, ...
+	      0.16950577917213586E-10,  -.21609709557978221E-13,  0.18745307288263214E-16, ...
+	      -.11562378883729142E-19];
 
   clog = [0.53589797767630130E+00,  0.13870676090325767E+01,  -.14535291623992734E+00, ...
-	  0.34456861250318113E-02,  -.31623343791185006E-04,  0.14257134284355958E-06, ...
-	  -.36305784340104775E-09,  0.57299753365072707E-12,  -.59902812611421826E-15, ...
-	  0.43613515678713152E-18];
+	      0.34456861250318113E-02,  -.31623343791185006E-04,  0.14257134284355958E-06, ...
+	      -.36305784340104775E-09,  0.57299753365072707E-12,  -.59902812611421826E-15, ...
+	      0.43613515678713152E-18];
 
 
   a=[-2.0000000000000000000000000000000000000000000000000D0; ...
@@ -1021,5 +1185,114 @@
     pk=pkp1;
     pkp1=2*x.*pk-pkm1;
     pols(:,k+2)=pkp1;
+  end
+
+  function [sinter,sinterdiff]=rightdivide(t1,t2,targ,hmax,rmax)
+  dt=t2-t1
+  dd=t1-targ
+  rmax
+  hmax
+  if dd<rmax && dt>hmax
+      nlevel=floor(log2(dt/hmax))
+      sinter=zeros(nlevel+2,1);
+      sinter(1:2)=[t1;t2];
+      for i=1:nlevel
+          sinter(3:end)=sinter(2:end-1);
+          sinter(2)=(sinter(1)+sinter(2))/2;
+      end
+      sinterdiff=diff(sinter);
+  else
+      sinter=[t1;t2];
+      sinterdiff=diff(sinter);
+  end
+
+  function [sinter,sinterdiff]=leftdivide(t1,t2,targ,hmax,rmax)
+  dt=t2-t1
+  dd=targ-t2
+  rmax
+  hmax
+  if dd<rmax && dt>hmax
+      nlevel=floor(log2(dt/hmax))
+      sinter=zeros(nlevel+2,1);
+      sinter(end-1:end)=[t1;t2];
+      for i=1:nlevel
+          sinter(1:end-2)=sinter(2:end-1);
+          sinter(end-1)=(sinter(end-2)+sinter(end))/2;
+      end
+      sinterdiff=diff(sinter);
+  else
+      sinter=[t1;t2];
+      sinterdiff=diff(sinter);
+  end
+    
+  function [sinter,sinterdiff,npan,tind]=selfdivide(t1,t2,targ,hmax)
+  dt=t2-t1;
+  dd=targ-t1;
+  if dt>hmax
+      nlevel=ceil(log2(dt/hmax));
+      h=dt/2^nlevel;
+      tind=ceil(dd/h);
+
+      npanmax=1000;
+      tt=zeros(npanmax,1);
+      tt(1:2)=[t1;t2];
+      tl=t1;tr=t2;
+      ind=2;
+      ilength=2;
+      % bisection for adaptive refinement
+      while dd>h
+          tc=(tl+tr)/2;
+          ilength=ilength+1;
+          tt(ind+1:ilength)=tt(ind:ilength-1);
+          tt(ind)=tc;
+
+          if targ>tl && targ<=tc
+              tr=tc;
+          else
+              tl=tc;
+              ind=ind+1;
+          end
+          dd=targ-tl;
+      end
+      % loop to make sure the refinement is level restricted
+      maxit=100;
+      npan=ilength-1;
+      for k=1:maxit
+          npanold=npan;
+          for j=1:npanold
+              lj=tt(j+1)-tt(j);
+              if j>1
+                  ll=tt(j)-tt(j-1);
+              else
+                  ll=dt;
+              end
+              if j<npanold
+                  lr=tt(j+2)-tt(j+1);
+              else
+                  lt=dt;
+              end
+              if lj>2.05*ll || lj>2.05*lr
+                  npan=npan+1;
+                  tc=(tt(j)+tt(j+1))/2;
+                  tt(j+2:npan+1)=tt(j+1:npan);
+                  tt(j+1)=tc;
+              end
+          end
+      end
+      sinter=zeros(npan+1,1);
+      sinter=tt(1:npan+1);
+      clear tt;
+      tind=0;
+      for i=1:npan
+          if targ>sinter(i)
+              tind=tind+1;
+          end
+      end
+
+      sinterdiff=diff(sinter);
+  else
+      npan=1;
+      sinter=[t1;t2];
+      sinterdiff=diff(sinter);
   end
 
