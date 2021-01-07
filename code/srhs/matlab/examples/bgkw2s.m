@@ -360,22 +360,14 @@
   function M1=MAinit(LogC,AbsC,lambda,z,w,sinterdiff,N)
 % *** the kernel K(x,y)=J_{-1}(|x-y|/lambda) ***   
   M1=zeros(N);
-%  MA=zeros(N); % absolute value part
-%  ML=zeros(N); % log part
   W=w(:,ones(1,N))';
   zdiff=abs(z-z.')/lambda;
   M1=abramm1(zdiff).*W;
-  
-%  for m=1:N
-%    M1(:,m)=w(m)*abramm1(abs(z-z(m))/lambda);
-%    [~,MA(:,m),ML(:,m)]=jm1parts(abs(z-z(m))/lambda);
-%  end
 
   [MS0, ~, ML0]=jm1parts(0);
   
 % fix the logarithimic singularity  
   myind=find(LogC);
-%  M1(myind)=M1(myind)+ML(myind).*LogC(myind).*W(myind);
   ML=jm1log(zdiff(myind));
   M1(myind)=M1(myind)+ML.*LogC(myind).*W(myind);
   for m=1:N
@@ -390,7 +382,6 @@
     ind=(k-1)*16+1:k*16;
     MA=jm1abs(abs(z(ind)-z(ind).')/lambda);
     scale=sinterdiff(k)/2/lambda;
-%    M1(ind,ind)= M1(ind,ind)+scale*MA(ind,ind).*AbsC.*W(ind,ind);
     M1(ind,ind)= M1(ind,ind)+scale*MA.*AbsC.*W(ind,ind);
   end    
 
@@ -398,40 +389,19 @@
   
   function M1=Mfinblocks(LogC,AbsC,lambda,zs,ws,sinterdiff,zt,npan)
 % *** the kernel K(x,y)=J_{-1}(|x-y|/lambda) ***
-  ns=length(zs);
   nt=length(zt);
-  M1=zeros(nt,ns);
-%  MS=zeros(nt,ns); % smooth part
-%  MA=zeros(nt,nt); % absolute value part
-%  ML=zeros(nt,ns); % log part
   W=ws(:,ones(1,nt))';
   zdiff=abs(zt-zs.')/lambda;
-  
   M1=abramm1(zdiff).*W;
-%  for m=1:ns
-%    M1(:,m)=ws(m)*abramm1(abs(zt-zs(m))/lambda);
-%    [~,MA(:,m),ML(:,m)]=jm1parts(abs(zt-zs(m))/lambda);
-%  end
 
   [MS0, ~, ML0]=jm1parts(0);
   
 % fix the logarithimic singularity
   
   myind=find(LogC);
-%  ML(myind)=jm1log(zdiff(myind));
   ML=jm1log(zdiff(myind));
   
   M1(myind)=M1(myind)+ML.*LogC(myind).*W(myind);
-%  ML=zeros(16,48);
-%  for m=1:npan(2)
-%    ind1=(m-1)*16+(1:16);
-%    ind2=npan(1)*16+(m-2)*16+(1:48);
-%    zt1=zt(ind1);
-%    zs1=zs(ind2);
-%    z=abs(zt1-zs1.')/lambda;
-%    ML=jm1log(z);
-%    M1(ind1,ind2)=M1(ind1,ind2)+ML.*LogC(ind1,ind2).*W(ind1,ind2);
-%  end
     
   for m=npan(1)*16+(1:npan(2)*16)
     dsd=sinterdiff(fix((m-1)/16)+1)/2;
@@ -452,7 +422,6 @@
   end    
 
   M1=-M1/(lambda*sqrt(pi));
-  clear W
   
   function [sinter,sinterdiff,npanfin]=panelinit(nsub,npan)
   npanfin=npan+2*nsub;
