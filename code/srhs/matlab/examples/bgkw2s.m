@@ -16,14 +16,14 @@
 % * The initializer is removed since there is no scaling invariance.    
 % *    
 % *    
-% *  
+% * In the same flavor as bgkw2j.m by Johan. But each panel can  
+% * be upsampled (or divided) by an arbitrary interger factor.
+% * Dyadic refinement toward end points.
 % * 
-% * 
-% * 
-% * 
+% * Abramowitz function evaluators are improved.
 % * 
 % *    
-% * Last changed 2021-01-06 by Shidong Jiang 
+% * Last changed 2021-01-07 by Shidong Jiang 
 % *********************************************************************************
   close all
   format long
@@ -74,10 +74,14 @@
   
   for k=kstart:nplot
     lambda=kval(k); % Knudsen number
-    
-    npan0=8;  % number of coarse panels
 
-    hmax=lambda;
+    if lambda>0.1
+      npan0=8;  % number of coarse panels
+    else
+      npan0=16;
+    end
+    
+    hmax=1.5*lambda;
     
     if lambda >=1/npan0
       nsub0=0;
@@ -100,7 +104,6 @@
     disp(['Coarse matrix construction time = ', num2str(dt), ' seconds'])
     
     if nsub0 >= 1
-      t1=cputime;
       
       hmin=sinterdiff(1);
       npanfin=round(1/hmin);
@@ -108,10 +111,12 @@
       sinterdifffin=ones(npanfin,1)/npanfin;
     
       [zfin,wfin,npfin]=zinit(sinterfin,sinterdifffin,T16,W16,npanfin);
-
+      disp(['npanfin = ', num2str(npanfin)])    
+    
+      t1=cputime;
       LogCfin=LogCinit(sinterdifffin,T16,W16,npanfin,npfin,0);
       
-      Mfin=MAinit(LogCfin,AbsC,lambda,zfin,wfin,sinterdifffin,npfin);
+%      Mfin=MAinit(LogCfin,AbsC,lambda,zfin,wfin,sinterdifffin,npfin);
       
       ndiv=ones(npan,1);
       
@@ -151,17 +156,16 @@
 	sinterdifffinloc=sinterdifffin(sum(ndiv(1:j-2))+1:sum(ndiv(1:j+1)));
 % construct fine matrix blocks corresponding to (j, j-1:j+1) blocks
 % on the coarse grid	 
-%	Mfin=Mfinblocks(LogCfinloc,AbsC,lambda,zs,ws,sinterdifffinloc,zt,npanloc);
+	Mfin=Mfinblocks(LogCfinloc,AbsC,lambda,zs,ws,sinterdifffinloc,zt,npanloc);
 
         for kk=-1:1
           myind1b=(kk+j-1)*16+(1:16);
-%	  myindfb=(jfstartind(j+kk)+1:jfstartind(j+kk+1))-jfstartind(j-1);
-	  myindfb=jfstartind(j+kk)+1:jfstartind(j+kk+1);
+	  myindfb=(jfstartind(j+kk)+1:jfstartind(j+kk+1))-jfstartind(j-1);
+%	  myindfb=jfstartind(j+kk)+1:jfstartind(j+kk+1);
 	  P=IPinitloc(T16,W16,ndiv(j+kk));
-%          Kcirc(myind1a,myind1b)=Q*Mfin(:,myindfb)*P;
-          Kcirc(myind1a,myind1b)=Q*Mfin(myindfa,myindfb)*P;
+          Kcirc(myind1a,myind1b)=Q*Mfin(:,myindfb)*P;
+%          Kcirc(myind1a,myind1b)=Q*Mfin(myindfa,myindfb)*P;
         end
-%	clear LogCfinloc Mfin 
       end
       dt=cputime-t1;
       disp(['Fine matrix construction time = ', num2str(dt), ' seconds'])
@@ -356,19 +360,24 @@
   function M1=MAinit(LogC,AbsC,lambda,z,w,sinterdiff,N)
 % *** the kernel K(x,y)=J_{-1}(|x-y|/lambda) ***   
   M1=zeros(N);
-  MA=zeros(N); % absolute value part
-  ML=zeros(N); % log part
-  for m=1:N
-    M1(:,m)=w(m)*abramm1(abs(z-z(m))/lambda);
-    [~,MA(:,m),ML(:,m)]=jm1parts(abs(z-z(m))/lambda);
-  end
+%  MA=zeros(N); % absolute value part
+%  ML=zeros(N); % log part
+  W=w(:,ones(1,N))';
+  zdiff=abs(z-z.')/lambda;
+  M1=abramm1(zdiff).*W;
+  
+%  for m=1:N
+%    M1(:,m)=w(m)*abramm1(abs(z-z(m))/lambda);
+%    [~,MA(:,m),ML(:,m)]=jm1parts(abs(z-z(m))/lambda);
+%  end
 
   [MS0, ~, ML0]=jm1parts(0);
   
 % fix the logarithimic singularity  
   myind=find(LogC);
-  W=w(:,ones(1,N))';
-  M1(myind)=M1(myind)+ML(myind).*LogC(myind).*W(myind);
+%  M1(myind)=M1(myind)+ML(myind).*LogC(myind).*W(myind);
+  ML=jm1log(zdiff(myind));
+  M1(myind)=M1(myind)+ML.*LogC(myind).*W(myind);
   for m=1:N
     dsd=sinterdiff(fix((m-1)/16)+1)/2;
     M1(m,m)=( MS0 + ML0*(LogC(m,m)+log(dsd)-log(lambda)) )*w(m);
@@ -376,10 +385,13 @@
 
 % fix the absolute value singularity, only diagonal blocks 
   npan = N/16;
+
   for k=1:npan
     ind=(k-1)*16+1:k*16;
+    MA=jm1abs(abs(z(ind)-z(ind).')/lambda);
     scale=sinterdiff(k)/2/lambda;
-    M1(ind,ind)= M1(ind,ind)+scale*MA(ind,ind).*AbsC.*W(ind,ind);
+%    M1(ind,ind)= M1(ind,ind)+scale*MA(ind,ind).*AbsC.*W(ind,ind);
+    M1(ind,ind)= M1(ind,ind)+scale*MA.*AbsC.*W(ind,ind);
   end    
 
   M1=-M1/(lambda*sqrt(pi));
@@ -392,31 +404,34 @@
 %  MS=zeros(nt,ns); % smooth part
 %  MA=zeros(nt,nt); % absolute value part
 %  ML=zeros(nt,ns); % log part
-  for m=1:ns
-    M1(:,m)=ws(m)*abramm1(abs(zt-zs(m))/lambda);
+  W=ws(:,ones(1,nt))';
+  zdiff=abs(zt-zs.')/lambda;
+  
+  M1=abramm1(zdiff).*W;
+%  for m=1:ns
+%    M1(:,m)=ws(m)*abramm1(abs(zt-zs(m))/lambda);
 %    [~,MA(:,m),ML(:,m)]=jm1parts(abs(zt-zs(m))/lambda);
-  end
+%  end
 
   [MS0, ~, ML0]=jm1parts(0);
   
 % fix the logarithimic singularity
-%  zdiff=abs(zt-zs.')/lambda;
   
-%  myind=find(LogC);
+  myind=find(LogC);
 %  ML(myind)=jm1log(zdiff(myind));
+  ML=jm1log(zdiff(myind));
   
-  W=ws(:,ones(1,nt))';
-%  M1(myind)=M1(myind)+ML(myind).*LogC(myind).*W(myind);
-  ML=zeros(16,48);
-  for m=1:npan(2)
-    ind1=(m-1)*16+(1:16);
-    ind2=npan(1)*16+(m-2)*16+(1:48);
-    zt1=zt(ind1);
-    zs1=zs(ind2);
-    z=abs(zt1-zs1.')/lambda;
-    ML=jm1log(z);
-    M1(ind1,ind2)=M1(ind1,ind2)+ML.*LogC(ind1,ind2).*W(ind1,ind2);
-  end
+  M1(myind)=M1(myind)+ML.*LogC(myind).*W(myind);
+%  ML=zeros(16,48);
+%  for m=1:npan(2)
+%    ind1=(m-1)*16+(1:16);
+%    ind2=npan(1)*16+(m-2)*16+(1:48);
+%    zt1=zt(ind1);
+%    zs1=zs(ind2);
+%    z=abs(zt1-zs1.')/lambda;
+%    ML=jm1log(z);
+%    M1(ind1,ind2)=M1(ind1,ind2)+ML.*LogC(ind1,ind2).*W(ind1,ind2);
+%  end
     
   for m=npan(1)*16+(1:npan(2)*16)
     dsd=sinterdiff(fix((m-1)/16)+1)/2;
@@ -772,17 +787,17 @@
 
   v(x==0)=rtpib2;
   
-  ind=intersect(find(x~=0),find(x<xlow1));
+  ind=find(x~=0 & x<xlow1);
   if ~isempty(ind)
     v(ind)=rtpib2+x(ind).*(log(x(ind))-gval0);
   end
   
-  ind=intersect(find(x>=xlow1),find(x<=2));
+  ind=find(x>=xlow1 & x<=2);
   if ~isempty(ind)
     t=x(ind).*x(ind)/2-1;
-    fval=cheval(ntermf,ab0f,t);
-    gval=cheval(ntermg,ab0g,t);
-    hval=cheval(ntermh,ab0h,t);
+    fval=mycheval(ntermf,ab0f,t);
+    gval=mycheval(ntermg,ab0g,t);
+    hval=mycheval(ntermh,ab0h,t);
     v(ind)=fval/onerpi+x(ind).*(log(x(ind)).*hval-gval);
   end
   
@@ -790,7 +805,7 @@
   if ~isempty(ind)
     nu=3*(x(ind)/2).^(2/3);
     t=6./nu-1;
-    asval=cheval(nterma,ab0as,t);
+    asval=mycheval(nterma,ab0as,t);
     asln=log(asval/rt3bpi)-nu;
     ind2=find(asln>=lnxmin);
     u=zeros(size(asln));
@@ -875,7 +890,7 @@
 %
 %  -0.6 < T < 0.6, Standard Clenshaw method.
 %
-  ind2=intersect(find(t<test),find(t>-test));
+  ind2=find(t<test & t>-test);
   if ~isempty(ind2)
     tt=2*t(ind2);
     u0=zeros(size(tt));
@@ -936,7 +951,7 @@
            0.673799551d-11, -0.200997939d-11, 0.54055903d-12, ...
           -0.13816679d-12, 0.3422205d-13, -0.826686d-14, 0.194566d-14, ...
           -0.44268d-15, 0.9562d-16, -0.1883d-16, 0.301d-17, -0.19d-18, ...
-          -0.14d-18, 0.11d-18, -0.4d-19, 0.2d-19, -0.1d-19];
+          -0.14d-18, 0.11d-18, -0.4d-19, 0.2d-19, -0.1d-19]';
      
   ab2as = [2.46492325304334856893d0, 0.23142797422248905432d0, ...
           -0.94068173010085773d-3, 0.8290270038089733d-4, -0.883894704245866d-5, ...
@@ -944,8 +959,11 @@
           -0.277049938375d-8, 0.39590687186d-9, -0.5408354342d-10, 0.635546076d-11, ...
           -0.38461613d-12, -0.11696067d-12, 0.6896671d-13, -0.2503113d-13, ...
            0.785586d-14, -0.230334d-14, 0.64914d-15, -0.17797d-15, 0.4766d-16, ...
-          -0.1246d-16, 0.316d-17, -0.77d-18, 0.18d-18, -0.4d-19, 0.1d-19];
+          -0.1246d-16, 0.316d-17, -0.77d-18, 0.18d-18, -0.4d-19, 0.1d-19]';
 
+  ab0as(1) = ab0as(1)/2;
+  ab2as(1) = ab2as(1)/2;
+  
   gval0 = 0.86582349735229929091d0;
   gamma = 0.57721566490153286060651d0;
   
@@ -1003,12 +1021,12 @@
 
   v(x==0)=0; % fake value, should blow up when x is equal to 0
   
-  ind=intersect(find(x~=0),find(x<xlow));
+  ind=find(x~=0 & x<xlow);
   if ~isempty(ind)
   v(ind)=-log(x(ind))-gval0;
   end
 
-  ind=intersect(find(x>=xlow),find(x<xlow1));
+  ind=find(x>=xlow & x<xlow1);
   if ~isempty(ind)
     x2=x(ind).^2;
     x4=x2.^2;
@@ -1022,7 +1040,7 @@
     v(ind)=log(x(ind)).*(-1+x2/2-x4/48+a(4)*x6+a(5)*x8)+feven+x(ind).*fodd;
   end
   
-  ind=intersect(find(x>=xlow1),find(x<=2));
+  ind=find(x>=xlow1 & x<=2);
   if ~isempty(ind)
     [feven,fodd,flog] =jm1parts(x(ind));
     v(ind) = flog.*log(x(ind))+feven+x(ind).*fodd;
@@ -1038,8 +1056,9 @@
   if ~isempty(ind)
     nu=3*(x(ind)/2).^(2/3);
     t=6./nu-1;
-    as0val=cheval(nterma0,ab0as,t);
-    as2val=cheval(nterma2,ab2as,t);
+    pols=chebpols(t,nterma0);
+    as0val=pols*ab0as; %mycheval(nterma0,ab0as,t);
+    as2val=pols(:,1:end-1)*ab2as; %mycheval(nterma2,ab2as,t);
     asln=log((as2val.*nu*2/3-as0val)/rt3bpi./x(ind))-nu;
     ind2=find(asln>=lnxmin);
     u=zeros(size(asln));
@@ -1135,9 +1154,10 @@
      -1.7118124690480244785507671262225642919352327033033D-16; ...
      +9.1839792232715994576195555638833867759620923522355D-18];
 
-  ceven0(1) = ceven0(1)*2;
-  codd0(1)  = codd0(1)*2;
-  clog0(1)  = clog0(1)*2;
+% uncomment these lines if cheval is used instead of chebpols  
+%  ceven0(1) = ceven0(1)*2;
+%  codd0(1)  = codd0(1)*2;
+%  clog0(1)  = clog0(1)*2;
 
   
   feven=zeros(size(x));
@@ -1203,7 +1223,7 @@
 % 
 % end
 
-  ind=intersect(find(x>=4/5),find(x<=10));
+  ind=find(x>=4/5 & x<=10);
 % neven = 11; 
 % nodd  = 11; 
 % nlog  = 11;
@@ -1217,9 +1237,16 @@
 % L = 2/sqrt(2);
     t = x(ind).^2/L^2-1;
 
-    feven(ind) = cheval(neven,ceven0,t);
-    fodd(ind)  = cheval(nodd,codd0,t);
-    flog(ind)  = cheval(nlog,clog0,t);
+%    feven(ind) = cheval(neven,ceven0,t);
+%    fodd(ind)  = cheval(nodd,codd0,t);
+%    flog(ind)  = cheval(nlog,clog0,t);
+    pols=chebpols(t,neven);
+%    size(t)
+%    size(pols)
+%    size(ceven0)
+    feven(ind)=pols*ceven0;
+    fodd(ind)=pols(:,1:nodd+1)*codd0;
+    flog(ind)=pols*clog0;
   end
 
   function flog =jm1log(x)
@@ -1241,8 +1268,8 @@
      -5.7990991632966941608916917558892867534842843484819D-12; ...
      +4.5518831737022717118459118963024228834256549046169D-15; ...
      -2.3707724863032665165864124459908452517841952628213D-18];
-
-  clog0(1)  = clog0(1)*2;
+% uncomment this line if cheval or mycheval is used
+%  clog0(1)  = clog0(1)*2;
   
   flog=zeros(size(x));
 
@@ -1260,13 +1287,14 @@
     flog(ind)=tmp;
   end
 
-  ind=intersect(find(x>=4/5),find(x<=10));
+  ind=find(x>=4/5 & x<=10);
   if ~isempty(ind)
     nlog  = 14;
     
     L = 10/sqrt(2);
     t = x(ind).^2/L^2-1;
-    flog(ind)  = cheval(nlog,clog0,t);
+    
+    flog(ind)  = chebpols(t,nlog)*clog0; %mycheval(nlog,clog0,t);
   end
 
   function fodd =jm1abs(x)
@@ -1296,7 +1324,8 @@
      -1.7118124690480244785507671262225642919352327033033D-16; ...
      +9.1839792232715994576195555638833867759620923522355D-18];
 
-  codd0(1)  = codd0(1)*2;
+% uncomment this line if cheval or mycheval is used
+%  codd0(1)  = codd0(1)*2;
 
   fodd=zeros(size(x));
 
@@ -1316,7 +1345,7 @@
     fodd(ind)=tmp;
   end
 
-  ind=intersect(find(x>=4/5),find(x<=10));
+  ind=find(x>=4/5 & x<=10);
   if ~isempty(ind)
     nodd  = 13; 
     
@@ -1324,16 +1353,11 @@
 
     t = x(ind).^2/L^2-1;
 
-    fodd(ind)  = cheval(nodd,codd0,t);
+    fodd(ind)  = chebpols(t,nodd)*codd0; %mycheval(nodd,codd0,t);
   end
 
   function pols=chebpols(x,n)
   pols=zeros(length(x),n+1);
-  pkm1=1;
-  pk=x;
-
-  pk=1;
-  pkp1=x;
 
   pols(:,1)=1;
   if n == 0
@@ -1341,17 +1365,32 @@
   end
 
   pols(:,2)=x;
-  if n==1
+
+  for k=1:n-1
+    pols(:,k+2)=2*x.*pols(:,k+1)-pols(:,k);
+  end
+
+  function f=mycheval(n,coefs,x)
+  Tkm1=ones(size(x));
+  f=coefs(1)*Tkm1/2;
+    
+  if n==0
     return;
   end
 
-  for k=1:n-1
-    pkm1=pk;
-    pk=pkp1;
-    pkp1=2*x.*pk-pkm1;
-    pols(:,k+2)=pkp1;
+  Tk=x;
+  f=f+coefs(2)*Tk;
+  if n==1
+    return
   end
 
+  for k=1:n-1
+    Tkp1=2*x.*Tk-Tkm1;
+    f=f+coefs(k+2)*Tkp1;
+    Tkm1=Tk;
+    Tk=Tkp1;
+  end
+    
   function [sinter,sinterdiff]=rightdivide(t1,t2,targ,hmax,rmax)
   dt=t2-t1
   dd=t1-targ
