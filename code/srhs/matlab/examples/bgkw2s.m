@@ -116,8 +116,6 @@
       t1=cputime;
       LogCfin=LogCinit(sinterdifffin,T16,W16,npanfin,npfin,0);
       
-%      Mfin=MAinit(LogCfin,AbsC,lambda,zfin,wfin,sinterdifffin,npfin);
-      
       ndiv=ones(npan,1);
       
       for j=[3:nsub0+1 npan-nsub0:npan-2]
