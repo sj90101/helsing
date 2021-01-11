@@ -21,13 +21,13 @@
 % * In other words, upsampling is used on sources in order to resolve
 % * the sharp peak of the kernel and avoid the kernel-spliting error.
 % * 
-% * Here, the upsampling factor is proportional to log(k) with k the  
+% * Here, the upsampling factor is proportional to log(1/k) with k the  
 % * Knudsen number.
 % *    
-% * While in bgkw2s and bgkw3s, the upsampleing factor is proportional to
-% * k, and the upsampling has to be done for both targets and sources.
+% * While in bgkw2s and bgkw3s, the upsampling factor is proportional to
+% * 1/k, and the upsampling has to be done for both targets and sources.
 % *    
-% * Another advantage is that the upsampling only needs to done to make
+% * Another advantage is that the upsampling only needs to be done to make
 % * sure that the integrals are computed accurately. This is different from
 % * bgkw3s, where the upsampling has to continue in Rcomp for certain 
 % * levels.
@@ -86,7 +86,7 @@
   sidiloc=[0.5;0.5;1];
   LogCloc=LogCinit(sidiloc,T16,W16,3,48,0);  
 %
-  nsub=40;
+  nsub=30;
   nplot=length(kval);
   kstart = 1;
   qval=zeros(nplot-kstart+1,1);
@@ -441,12 +441,7 @@
   end
       
   [~,~,U,~]=legeexps(Ng); % Legendre expansion conversion matrix
-  
-  % Vandermonte matrix for absolute singularity.
-  % It might be better to replace it by U to avoid solve in wAbsCinit.
-  % But "profiler" seems to indicate that the gain in speed is small.
-  %
-  A=ones(16);
+  A=ones(16); % The Vandermonde matrix
   for k=2:16
     A(:,k)=T.*A(:,k-1);
   end
@@ -469,14 +464,17 @@
       
       [z0,w0,~]=zinit(sinter0,sinterdiff0,T,W,npan0);
       P0=Pinit(t1,t2,z0,Ng,U);
+      %P0=Pinit0(t1,t2,z0,Ng,T);
       r0 = abramm1(abs(z0-targ)/lambda).*w0;
 
       % self fine panel
       ind0=(m-1)*Ng+(1:Ng);
       a=sinter0(m);
       b=sinter0(m+1);
-      wcmpL=wLogCinit(a,b,targ,U); % logarithmi singularity correction
-      wcmpA=wAbsCinit(a,b,targ,A)'; % absolute value singularity correction
+      wcmpL=wLogCinit0(a,b,targ,A); % logarithmi singularity correction
+      %wcmpL=wLogCinit(a,b,targ,U); % logarithmi singularity correction
+      wcmpA=wAbsCinit0(a,b,targ,A); % absolute value singularity correction
+      %wcmpA=wAbsCinit(a,b,targ,U); % absolute value singularity correction      
       [fs,fabs,flog]=jm1parts(abs(z0(ind0)-targ)/lambda);
 
       dsd    =sinterdiff0(m)/2/lambda;
@@ -490,9 +488,9 @@
       if m>1 && m<npan0
         mlr=[m-1 m+1];
       elseif m==1 && m<npan0
-        mlr=[m+1];
+        mlr=m+1;
       elseif m==npan0 && m>1
-        mlr=[m-1];
+        mlr=m-1;
       end
 
       % left and/or right fine panels on the self coarse panel
@@ -503,7 +501,8 @@
         cc=(b-a)/2;
         zt=(targ-(b+a)/2)/cc;
         if (abs(zt)<2) % logarithmic singularity correction
-          wcmpL=wLogCinit(a,b,targ,U);
+          %wcmpL=wLogCinit(a,b,targ,U);
+          wcmpL=wLogCinit0(a,b,targ,A); % logarithmi singularity correction
           zd=abs(z0(indlr)-targ)/lambda;
           [fs,fabs,flog]=jm1parts(zd);
 
@@ -516,13 +515,14 @@
       end
       M1(kstart+i,kstart+inds)=r0'*P0;
       
-      if km1<k % left corase panel
+      if km1 < k % left corase panel
         a=sinter(km1);
         b=sinter(km1+1);
         h0=sinterdiff0(1);
         [sinterm1,sinterdiffm1,npanm1]=leftdivide(a,b,h0);
         [zm1,wm1,~]=zinit(sinterm1,sinterdiffm1,T,W,npanm1);
         Pm1=Pinit(a,b,zm1,Ng,U);
+        %Pm1=Pinit0(a,b,zm1,Ng,T);
         rm1 = abramm1(abs(zm1-targ)/lambda).*wm1;
 
         if m==1 % left fine panel on the left coarse panel
@@ -532,7 +532,8 @@
           cc=(b-a)/2;
 	      zt=(targ-(b+a)/2)/cc;
           if (abs(zt)<2) % corrections for the logarithmic singularity
-            wcmpL=wLogCinit(a,b,targ,U);
+            %wcmpL=wLogCinit(a,b,targ,U);
+            wcmpL=wLogCinit0(a,b,targ,A); % logarithmi singularity correction
             zd=abs(zm1(indl)-targ)/lambda;
             [fs,fabs,flog]=jm1parts(zd);
 
@@ -547,13 +548,14 @@
         M1(kstart+i,(km1-1)*Ng+inds)=rm1'*Pm1;
       end
       
-      if kp1>k % right coarse panel
+      if kp1 > k % right coarse panel
         a=sinter(kp1);
         b=sinter(kp1+1);
         h0=sinterdiff0(end);
         [sinterp1,sinterdiffp1,npanp1]=rightdivide(a,b,h0);
         [zp1,wp1,~]=zinit(sinterp1,sinterdiffp1,T,W,npanp1);
-        Pp1=Pinit(a,b,zp1,Ng,U);
+        Pp1= Pinit(a,b,zp1,Ng,U);
+        %Pp1=Pinit0(a,b,zp1,Ng,T);
         rp1 = abramm1(abs(zp1-targ)/lambda).*wp1;
 
         if m==npan0 % right fine panel on the right coarse panel
@@ -563,7 +565,8 @@
 	      cc=(b-a)/2;
 	      zt=(targ-(b+a)/2)/cc;
           if (abs(zt)<2) % corrections for the logarithmic singularity
-            wcmpL=wLogCinit(a,b,targ,U);
+            %wcmpL=wLogCinit(a,b,targ,U);
+            wcmpL=wLogCinit0(a,b,targ,A); % logarithmi singularity correction
             zd=abs(zp1(indr)-targ)/lambda;
             [fs,fabs,flog]=jm1parts(zd);
 
@@ -587,19 +590,47 @@
   zt=(z-(b+a)/2)/cc;
   Ploc=legepols(zt,Ng-1)*U;
       
-  function wcmpA=wAbsCinit(a,b,ztg,A)
-% *** returns a column vector f of length N with
-% *** f(i) = \int_a^b |targ-x|x^{i-1}dx
-%
+  function Ploc=Pinit0(a,b,z,Ng,T)
+  A=ones(Ng);
+  AA=ones(length(z),Ng);
+  cc=(b-a)/2;
+  zt=(z-(b+a)/2)/cc;
+
+  for k=2:16
+    A(:,k)=A(:,k-1).*T;
+    AA(:,k)=AA(:,k-1).*zt;   
+  end
+  Ploc=AA/A;
+  
+  function wcmpA=wAbsCinit0(a,b,ztg,A)
+% *** t is the target point on the standard interval [-1,1] ***
   cc=(b-a)/2;
   t=(ztg-(b+a)/2)/cc;
   
   f=zeros(1,16);
-  for j=1:16
+  for j=1:16  % f(k+1) = \int_{-1}^1 |t-x|x^k dx
     f(j)=2/(j*(j+1))*t.^(j+1)+(1-(-1)^j)/(j+1)-(1+(-1)^j)*t/j;
   end
 
-  wcmpA=f/A;
+  wcmpA=(f/A)';
+  
+  function wcmpA=wAbsCinit(a,b,ztg,U)
+% *** t is the target point on the standard interval [-1,1] ***
+  Ng=16;
+  cc=(b-a)/2;
+  t=(ztg-(b+a)/2)/cc;
+  
+  p=legepols(t,Ng+1);
+  f=zeros(1,Ng); % *** f(k+1) = \int_{-1}^1 |t-x|p_k(x)dx
+  for j=1:2
+    f(j)=2/(j*(j+1))*t.^(j+1)+(1-(-1)^j)/(j+1)-(1+(-1)^j)*t/j;
+  end
+  
+  for j=3:Ng
+    f(j)=2/(2*j-1)*((p(j+2)-p(j))/(2*j+1)+(p(j-2)-p(j))/(2*j-3));
+  end
+
+  wcmpA=(f*U)';
   
   function wcmpL=wLogCinit0(a,b,ztg,A)
 % *** zt is target point on the standard interval [-1,1] ***
@@ -616,7 +647,7 @@
   Q(1:2:15)=(p111-p(2:2:16))./(1:2:15)';
   Q(2:2:16)=(p(1)-p(3:2:17))./(2:2:16)';
 
-  wcmpL=Q.'/A;
+  wcmpL=(Q.'/A)';
   
   function wcmpL=wLogCinit(a,b,ztg,U)
 % *** zt is target point on the standard interval [-1,1] ***
@@ -1284,11 +1315,10 @@
     
   function [sinter,sinterdiff,npan,tind]=selfdivide(t1,t2,targ,hmax)
   dt=t2-t1;
-  dd=max(targ-t1, t2-targ);
+  dd=dt;
   if dt>hmax
     nlevel=ceil(log2(dt/hmax));
     h=dt/2^nlevel;
-    tind=ceil(dd/h);
 
     npanmax=1000;
     tt=zeros(npanmax,1);
@@ -1305,12 +1335,12 @@
       tt(ind)=tc;
       
       if targ>tl && targ<=tc
-	tr=tc;
+        tr=tc;
       else
-	tl=tc;
-	ind=ind+1;
+        tl=tc;
+        ind=ind+1;
       end
-      dd=max(targ-tl, tr-targ);
+      dd=tr-tl;
     end
     
 % loop to make sure the refinement is level restricted
@@ -1319,31 +1349,30 @@
     for k=1:maxit
       npanold=npan;
       for j=1:npanold
-	lj=tt(j+1)-tt(j);
-	if j>1
-	  ll=tt(j)-tt(j-1);
-	else
-	  ll=dt;
-	end
-	if j<npanold
-	  lr=tt(j+2)-tt(j+1);
-	else
-	  lr=dt;
-	end
-	if lj>2.05*ll || lj>2.05*lr
-	  npan=npan+1;
-	  tc=(tt(j)+tt(j+1))/2;
-	  tt(j+2:npan+1)=tt(j+1:npan);
-	  tt(j+1)=tc;
-	end
+        lj=tt(j+1)-tt(j);
+        if j>1
+          ll=tt(j)-tt(j-1);
+        else
+          ll=dt;
+        end
+        if j<npanold
+          lr=tt(j+2)-tt(j+1);
+        else
+          lr=dt;
+        end
+        if lj>2.05*ll || lj>2.05*lr
+          npan=npan+1;
+          tc=(tt(j)+tt(j+1))/2;
+          tt(j+2:npan+1)=tt(j+1:npan);
+          tt(j+1)=tc;
+        end
       end
     end
-    sinter=zeros(npan+1,1);
     sinter=tt(1:npan+1);
     tind=0;
     for i=1:npan
       if targ>sinter(i)
-	tind=tind+1;
+        tind=tind+1;
       end
     end
     
