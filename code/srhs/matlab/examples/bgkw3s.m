@@ -558,20 +558,21 @@
 % into ndiv equal panels and assign 16 Legendre nodes on each panel)
 %
 %
-  A=ones(16);
-  AA=ones(16*ndiv,16);
+%  A=ones(16);
+%  AA=ones(16*ndiv,16);
   T2=zeros(16*ndiv,1);
   h=2/ndiv;
   for i=1:ndiv
     T2((i-1)*16+1:i*16)=-1+(i-1)*h+(T+1)/2*h;
   end
   
-  for k=2:16
-    A(:,k)=A(:,k-1).*T;
-    AA(:,k)=AA(:,k-1).*T2;   
-  end
-  Ploc=AA/A;
-
+%   for k=2:16
+%     A(:,k)=A(:,k-1).*T;
+%     AA(:,k)=AA(:,k-1).*T2;   
+%   end
+%   Ploc=AA/A;
+  [~,~,U,~]=legeexps(16);
+  Ploc=legepols(T2,15)*U;  
   Qloc=Qoper(16,T,ndiv); 
 
   function IQQ=Qoper(N,T,ndiv)
@@ -584,7 +585,7 @@
     IQQ=eye(N);
   else
     T1=(T+1)/2;
-    %[~,~,U,~]=legeexps(16);
+    [~,~,U,~]=legeexps(16);
     IQQ=zeros(N,N*ndiv);
     h=1/ndiv;
     mysum=0;
@@ -593,15 +594,15 @@
       n=length(Tnow);
       if n>0
         TShort=(Tnow-(idiv-1)*h)/h*2-1;
-        A=ones(N);
-        AS=ones(n,N);
-        for k=1:N-1
-            A(:,k+1)=A(:,k).*T;
-            AS(:,k+1)=AS(:,k).*TShort;
-        end
-        IQQ(mysum+1:mysum+n,(idiv-1)*N+1:idiv*N)=AS/A;
+%         A=ones(N);
+%         AS=ones(n,N);
+%         for k=1:N-1
+%             A(:,k+1)=A(:,k).*T;
+%             AS(:,k+1)=AS(:,k).*TShort;
+%         end
+%         IQQ(mysum+1:mysum+n,(idiv-1)*N+1:idiv*N)=AS/A;
         % use Legendre expansion coefficients instead to calculate Q
-        % IQQ(mysum+1:mysum+n,(idiv-1)*N+1:idiv*N)=legepols(TShort,15)*U;
+        IQQ(mysum+1:mysum+n,(idiv-1)*N+1:idiv*N)=legepols(TShort,15)*U;
         mysum=mysum+n;
       end
     end
