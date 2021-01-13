@@ -168,12 +168,12 @@
 
   format long e
   disp ' '
-  disp('     Q value (2016)            Q value (now)')  
-  disp([qref qval]);
-  rerr=norm((qref-qval)./qref, Inf);
+  disp('Q value (2016)             Q value (now)              Error')  
+  %disp([qref qval]);
+  rerr=abs(qref-qval)./qref;
+  fprintf('%0.16e     %0.16e     %0.5e\n', [qref qval rerr]')
   disp ' '
-  disp(['maximum relative error in Q value = ',num2str(rerr)])
-  
+  disp(['maximum relative error in Q value = ',num2str(max(rerr))])
 
   function fout=f(z,lambda)
 % the right hand side    
