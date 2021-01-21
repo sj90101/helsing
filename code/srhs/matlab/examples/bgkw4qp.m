@@ -1,4 +1,4 @@
-  function bgkw3s
+  function bgkw4qp
 % **********************************************************************************
 % * Solve the BGKW equation using the RCIP method
 % *    
@@ -16,12 +16,22 @@
 % * The initializer is removed since there is no scaling invariance.    
 % *    
 % *    
-% * similar to Johan's bgkw3j.m, but constructs only necessary blocks in
-% * the fine matrix. The kernel evaluators are also updated.
+% * Use adaptive refinement for self and neighbor interactions 
+% * for each target. 
 % * 
-% * performance about the same as bgkw2s.m
+% * Here, the upsampling factor is proportional to log(1/k) with k the  
+% * Knudsen number.
+% *    
+% * Difference between bgkw4 and this one:
+% *     bgkw4 does upsampling on sources only.
 % *
-% * Last changed 2021-01-07 by Shidong Jiang 
+% *     bgkw4qp does upsampling on both sources and targets, i.e., using QP
+% *             upsampling in Johan's language. Q is used only for left, 
+% *             self, and right fine panel around each target point. So the
+% *             the asymptotic complexity is the same as bgkw4.
+% *
+% *
+% * Last changed 2021-01-18 by Shidong Jiang 
 % *********************************************************************************
   close all
   format long
@@ -50,6 +60,12 @@
   T16=Tinit16;
   W16=Winit16;
   Ng=16;
+  
+  [~,~,U,~]=legeexps(Ng); % Legendre expansion conversion matrix
+  A=ones(16); % The Vandermonde matrix
+  for k=2:16
+    A(:,k)=T16.*A(:,k-1);
+  end    
 %
 % *** Pbc and PWbc prolongation matrices ***
   [IP,IPW]=IPinit(T16,W16);
@@ -64,106 +80,52 @@
   sidiloc=[0.5;0.5;1];
   LogCloc=LogCinit(sidiloc,T16,W16,3,48,0);  
 %
-  nsub=40;
+  nsub=50;
   nplot=length(kval);
-  kstart = 1;
-  qval=zeros(nplot-kstart+1,1);
-  qref=qref(kstart:end);
+ 
+  qval=zeros(nplot,1);
+  pval=zeros(nplot,1);
   
-  for k=kstart:nplot
+  for k=1:nplot
     lambda=kval(k); % Knudsen number
     
     if lambda >= 0.1
       npan=8;  % number of coarse panels
     else
-      npan=20;
+      npan=16;
     end
 
-    hmax=lambda*1.2;
+    hmax=0.5*lambda;
+    h=1/npan;
     
-    if lambda >= 0.1
-      ndiv=1;
-    else
-      ndiv=ceil(1/npan/hmax);
-    end
-    
-    disp(['Knudsen number = ',num2str(lambda), ';  npan = ', num2str(npan)])
-    if ndiv>1
-      disp(['# of division for each panel = ', num2str(ndiv)])
-    end
+    disp(['Knudsen number = ',num2str(lambda), ';  npan = ', num2str(npan)])    
 % *** Panels, discretization points, and weights ***
     sinter=linspace(0,1,npan+1)';
     sinterdiff=ones(npan,1)/npan;
     [z,w,np]=zinit(sinter,sinterdiff,T16,W16,npan);
-    AbsC=AbsCinit(T16,W16);
 
-    t1=cputime;
     LogC=LogCinit(sinterdiff,T16,W16,npan,np,0);
-    Kcirc=MAinit(LogC,AbsC,lambda,z,w,sinterdiff,np);
-    dt=cputime-t1;
-    disp(['Coarse matrix construction time = ', num2str(dt), ' seconds'])
-
-    if ndiv>1
-      npanfin=npan*ndiv;
-      sinterfin=linspace(0,1,npanfin+1)';
-      sinterdifffin=ones(npanfin,1)/npanfin;
-    
-      [zfin,wfin,npfin]=zinit(sinterfin,sinterdifffin,T16,W16,npanfin);
-      disp(['npanfin = ', num2str(npanfin)])    
-
-      
-      t1=cputime;
-      LogCfin=LogCinit(sinterdifffin,T16,W16,npanfin,npfin,0);
-
-      [P,Q]=IPinitloc(T16,W16,ndiv);
-      
-      jfstartind=0:ndiv*Ng:npfin;
-      
-      for j=1:npan
-        myind1a=(j-1)*16+(1:16);
-
-        jm1=max(1,j-1);
-        jp1=min(npan,j+1);
-	
-        fcol1=jfstartind(jm1)+1;
-        fcol2=jfstartind(jp1+1);
-
-        frow1=jfstartind(j)+1;
-        frow2=jfstartind(j+1);
-
-        zs=zfin(fcol1:fcol2);
-        ws=wfin(fcol1:fcol2);
-        zt=zfin(frow1:frow2);
-        LogCfinloc=LogCfin(frow1:frow2,fcol1:fcol2);
-        sinterdifffinloc=sinterdifffin(ndiv*(jm1-1)+1:ndiv*jp1);
-    	if j==1
-          jpos=0; % left end point;
-        else
-          jpos=1;
-        end
-% *** construct fine matrix blocks corresponding to (j, jm1:jp1) blocks
-% *** on the coarse grid       
-        Mfin=Mfinblocks(LogCfinloc,AbsC,lambda,zs,ws,sinterdifffinloc,zt,ndiv,jpos);
-	
-        for kk=jm1:jp1
-          myind1b=(kk-1)*16+(1:16);
-          myindfb=(1:ndiv*16)+(kk-jm1)*ndiv*16;
-          Kcirc(myind1a,myind1b)=Q*Mfin(:,myindfb)*P;
-        end
-      end
-      dt=cputime-t1;
-      disp(['Fine matrix construction time = ', num2str(dt), ' seconds'])
-    end
-    
+    AbsC=AbsCinit(T16,W16);
+  
     starind1=1:32; % left end point at 0
     starind2=np-31:np; % right end point at 1
 %
 % *** The K_coa^\circ matrix is set up ***
+    t1=cputime;
+    if hmax>h
+      Kcirc=MAinit(LogC,AbsC,lambda,z,w,sinterdiff,np);
+    else
+      isrcomp=0;
+      Kcirc=MAadapinit(lambda,z,w,sinter,sinterdiff,T16,W16,Ng,npan,hmax,isrcomp);
+    end
+    dt=cputime-t1;
+    disp(['Coarse matrix construction time = ', num2str(dt), ' seconds'])
+    
     Kcirc(starind1,starind1)=zeros(32);
     Kcirc(starind2,starind2)=zeros(32);
 %
     fcoa=f(z,lambda); % the singular right-hand side
-    
+  
     fcirccoa=fcoa;
     fcirccoa(starind1)=0;
     fcirccoa(starind2)=0;
@@ -171,10 +133,8 @@
 %
 % *** Recursion for the R matrix ***
     R=speye(np);
-
     [R(starind1,starind1),rf,Rstor,rfstor,Kstor,fibstor]=Rcomp(LogCloc,AbsC, ...
-		lambda,T16,W16,Pbc,PWbc,starS,starL,circL,nsub,npan,ndiv);
-
+		lambda,T16,W16,Pbc,PWbc,starS,starL,circL,nsub,npan,hmax);
 % R matrix at the right end point by symmetry
     R(starind2,starind2)=rot90(R(starind1,starind1),2);
 %
@@ -183,14 +143,13 @@
     rfstarcoa2=-rot90(rf,2); % singular part at the right end point by symmetry
     
     rhs=fcirccoa-Kcirc(:,starind1)*rfstarcoa1-Kcirc(:,starind2)*rfstarcoa2;
-
     t1=cputime;
     [vtilde,it]=myGMRESR(Kcirc,R,rhs,np,400,eps);
     dt=cputime-t1;
     disp(['Time on GMRES = ', num2str(dt), ' seconds'])
 
     disp(['GMRES iter = ',num2str(it)])
-    disp ' '    
+    disp ' '   
 %
 % *** Post processing ***
     rhohat=R*vtilde;
@@ -199,49 +158,98 @@
     
 % evaluate the half-channel mass flow rate
 % by rhohat. npan must be even for this to be accurate.    
-    qval(k-kstart+1)=w(np/2+1:end)'*rhohat(np/2+1:end);
+    qval(k)=w(np/2+1:end)'*rhohat(np/2+1:end);
+    
+% evaluate the stress 
+% P_{xy}=-\left( 2/k*\int_0.5^1 J_0((x-0.5)/k)rho(x)dx
+%               +J_1(1/2/k) \right)/sqrt(pi)
+
+    targ=0.5;
+    if h > hmax
+      nlevel=ceil(log2(h/hmax));
+      h0=h/2^nlevel;
+      t1=sinter(npan/2+1);
+      t2=sinter(npan/2+2);
+      [sinter0,sinterdiff0,npan0]=rightdivide(t1,t2,h0);
+      [z0,w0,~]=zinit(sinter0,sinterdiff0,T16,W16,npan0);
+      P0= Pinit0(t1,t2,z0,Ng,A);
+
+      r0 = abram0(abs(z0-targ)/lambda).*w0;
+
+      for i=1:1
+        ind=(i-1)*Ng+(1:Ng);
+        a=sinter0(i);
+        b=sinter0(i+1);
+        wcmpL=wLogCinit1(a,b,targ,A);
+        zd=abs(z0(ind)-targ)/lambda;
+        [fs,flog]=j0parts(zd);
+        dsd  = sinterdiff0(i)/2/lambda;
+        scale= sinterdiff0(i)/2;
+        r0(ind)=(fs+log(dsd)*flog).*w0(ind)+scale*flog.*wcmpL;
+      end
+      
+      pval(k)=r0'*P0*rhohat(np/2+(1:Ng));
+      
+      ind=np/2+Ng+1:np;
+      pval(k)=pval(k)+abram0(abs(z(ind)-targ)/lambda)'*(w(ind).*rhohat(ind));
+      pval(k)=-(pval(k)*2/lambda+abram1(1/2/lambda))/sqrt(pi);
+    else
+      ising=1;
+      for i=1:ising
+        ind=(npan/2+i-1)*Ng+(1:Ng);
+        a=sinter(npan/2+i);
+        b=sinter(npan/2+i+1);
+        wcmpL=wLogCinit1(a,b,targ,A);
+        zd=abs(z(ind)-targ)/lambda;
+        [fs,flog]=j0parts(zd);
+        dsd=sinterdiff(npan/2+i)/2/lambda;
+        scale=sinterdiff(npan/2+i)/2;
+        rval=(fs+log(dsd)*flog).*w(ind)+scale*flog.*wcmpL;
+        pval(k)=pval(k)+rval'*rhohat(ind);
+      end
+      ind=np/2+ising*Ng+1:np;
+      pval(k)=pval(k)+abram0(abs(z(ind)-targ)/lambda)'*(w(ind).*rhohat(ind));
+      pval(k)=-(pval(k)*2/lambda+abram1(1/2/lambda))/sqrt(pi);
+    end
+ 
   end
 
   format long e
   disp ' '
-  disp('     Q value (2016)            Q value (now)')  
-  disp([qref qval]);
-  rerr=norm((qref-qval)./qref, Inf);
+  disp('     Q value (2016)            Q value (now)            Error')  
+  %disp([qref qval]);
+  rerr=abs(qref-qval)./qref;
+  fprintf('  %0.15e     %0.15e     %0.2e\n', [qref qval rerr]')
   disp ' '
-  disp(['maximum relative error in Q value = ',num2str(rerr)])
+  disp(['maximum relative error in Q value = ',num2str(max(rerr))])
   
+  disp ' '
+  disp('      P value (2016)            P value (now)              Error')  
+  rerr=abs((pref-pval)./pref);
+  fprintf('   %0.15e     %0.15e     %0.2e\n', [pref pval rerr]')
+  disp ' '
+  disp(['maximum relative error in P value = ',num2str(max(rerr))])
 
   function fout=f(z,lambda)
 % the right hand side    
   fout=(abram0((1-z)/lambda)-abram0(z/lambda))/(2*sqrt(pi));
 
   function [R,rf,Rstor,rfstor,Kstor,fibstor]=Rcomp(LogC,AbsC,lambda, ...
-			T16,W16,Pbc,PWbc,starS,starL,circL,nsub,npan,ndiv)
+			T16,W16,Pbc,PWbc,starS,starL,circL,nsub,npan,hmax)
   Rstor=zeros(32,32,nsub);
   rfstor=zeros(32,nsub);
   Kstor=zeros(48,48,nsub);
-  fibstor=zeros(48,nsub);
+  fibstor=zeros(48,nsub);  
   for level=1:nsub
-    [z,w,sidi]=zlocinit(T16,W16,nsub,level,npan);
+    [z,w,sinterloc,sidi]=zlocinit(T16,W16,nsub,level,npan);
     floc=f(z,lambda);
 
-    if level > 30 && ndiv > 1
-      sidifin=repelem(sidi,ndiv)/ndiv;
-      sinterfin=[0; cumsum(sidifin)];
-      npanfin=3*ndiv;
-      [zfin,wfin,npfin]=zinit(sinterfin,sidifin,T16,W16,npanfin);
-      LogCfin=LogCinit(sidifin,T16,W16,npanfin,npfin,0);
-
-      [Ploc,Qloc]=IPinitloc(T16,W16,ndiv);
-      P=kron(eye(3),Ploc);
-      Q=kron(eye(3),Qloc);
-
-      Mfin=MAinit(LogCfin,AbsC,lambda,zfin,wfin,sidifin,npfin);
-
-      K=Q*Mfin*P;
-    else
+    if hmax>sidi(3)
       K=MAinit(LogC,AbsC,lambda,z,w,sidi,48);
-    end      
+    else
+      isrcomp=1;
+      K=MAadapinit(lambda,z,w,sinterloc,sidi,T16,W16,16,3,hmax,isrcomp);
+    end
 
     MAT=eye(48)+K;
     K(starL,starL)=zeros(32);
@@ -379,75 +387,35 @@
   end    
 
   M1=-M1/(lambda*sqrt(pi));
-
-  function M1=Mfinblocks(LogC,AbsC,lambda,zs,ws,sinterdiff,zt,ndiv,jpos)
-% *** the kernel K(x,y)=J_{-1}(|x-y|/lambda) ***
+  
+  function M1=Mleftblock(lambda,zs,ws,hs,zt,ht,T,W,A)
+% *** source panel is on the left of the target panel ***
   nt=length(zt);
-  W=ws(:,ones(1,nt))';
+  W1=ws(:,ones(1,nt))';
   zdiff=abs(zt-zs.')/lambda;
-  M1=abramm1(zdiff).*W;
-% *** fix the logarithimic singularity
-  myind=find(LogC);
-  ML=jm1log(zdiff(myind));
-  M1(myind)=M1(myind)+ML.*LogC(myind).*W(myind);
+  M1=abramm1(zdiff).*W1;
   
-  [MS0, ~, ML0]=jm1parts(0);  
-  for m=1:ndiv*16
-    n=m+jpos*ndiv*16;
-    dsd=sinterdiff(fix((n-1)/16)+1)/2;
-    M1(m,n)=( MS0 + ML0*(LogC(m,n)+log(dsd)-log(lambda)) )*ws(n);
-  end
+% fix the logarithimic singularity   
+  alpha=ht/hs;
+  [TMP,accept,na]=WfrakLinit(A,1+alpha,alpha,T);
+  LogC=-log(abs(T'-1-(T(accept)+1)*alpha))+TMP./W(:,ones(1,na))';
+  ML=jm1log(abs(zt(accept)-zs')/lambda);
+  M1(accept,:)=M1(accept,:)+ML.*LogC.*W1(accept,:);
 
-% fix the absolute value singularity, only diagonal blocks
-  for k=1:ndiv
-    ind1=(k-1)*16+1:k*16;
-    ind2=ind1+jpos*ndiv*16;
-
-    z=abs(zt(ind1)-zs(ind2).')/lambda;
-    MA=jm1abs(z);
-    scale=sinterdiff(k+jpos*ndiv)/2/lambda;
-    M1(ind1,ind2)= M1(ind1,ind2)+scale*MA.*AbsC.*W(ind1,ind2);
-  end    
-
-  M1=-M1/(lambda*sqrt(pi));
+  function M1=Mrightblock(lambda,zs,ws,hs,zt,ht,T,W,A)
+% *** source panel is on the right of the target panel ***
+  nt=length(zt);
+  W1=ws(:,ones(1,nt))';
+  zdiff=abs(zt-zs.')/lambda;
+  M1=abramm1(zdiff).*W1;
   
-  function [sinter,sinterdiff,npanfin]=panelinit(nsub,npan)
-  npanfin=npan+2*nsub;
-  sinter=zeros(npanfin+1,1);
-  sinter(1:npan+1)=linspace(0,1,npan+1);
-  sinterdiff=ones(npan+2*nsub,1)/npan;
-  for k=1:nsub
-    sinter(3:end)=sinter(2:end-1);
-    sinter(2)=(sinter(1)+sinter(2))/2;   
-    sinterdiff(3:end)=sinterdiff(2:end-1);
-    sinterdiff(2)=sinterdiff(1)/2;
-    sinterdiff(1)=sinterdiff(1)/2;   
-  end
-  sinter(end-nsub:end)=1-flipud(sinter(1:nsub+1));
-  sinterdiff(end-nsub-1:end)=flipud(sinterdiff(1:nsub+2));
+% fix the logarithimic singularity   
+  alpha=ht/hs;   
+  [TMP,accept,na]=WfrakLinit(A,-1-alpha,alpha,T);
+  LogC=-log(abs(T'+1+(1-T(accept))*alpha))+TMP./W(:,ones(1,na))';
+  ML=jm1log(abs(zt(accept)-zs')/lambda);
+  M1(accept,:)=M1(accept,:)+ML.*LogC.*W1(accept,:);
   
-  function [z,w,np,s]=zinit(sinter,sinterdiff,T,W,npan)
-  np=16*npan;
-  s=zeros(np,1);
-  w=zeros(np,1);
-  for k=1:npan
-    myind=(k-1)*16+1:k*16;
-    sdif=sinterdiff(k)/2;
-    s(myind)=(sinter(k)+sinter(k+1))/2+sdif*T;
-    w(myind)=W*sdif;
-  end
-  z=zfunc(s) ;
-
-  function [z,w,sidi]=zlocinit(T,W,nsub,level,npan)
-  denom=2^(nsub-level)*npan;
-  s=[T/4+0.25;T/4+0.75;T/2+1.5]/denom;
-  w=[W/4;W/4;W/2]/denom;
-  sidi=[0.5;0.5;1]/denom;  
-  z=zfunc(s);
-  
-  function zout=zfunc(s)
-  zout=s;
-
   function M1=AbsCinit(T,W)
 % *** Corrections to absolute singularity |x-y| ***   
   A=ones(16);
@@ -463,6 +431,19 @@
   M1=fint/A;
   TMP=-abs(T-T');
   M1=TMP+M1./W(:,ones(1,16))';
+  
+  function M1=LogCinit0(T,W)
+% *** Corrections to Logarithmic potential log(|tau-z|) ***   
+% *** one block for self interaction ***
+  Ng=length(T);
+  A=ones(Ng);
+  for k=2:Ng
+    A(:,k)=T.*A(:,k-1);
+  end
+% *** self interaction block ***
+  TMP=-log(abs(T-T'));
+  TMP(1:Ng+1:end)=0;
+  M1=TMP+WfrakLinit(A,0,1,T)./W(:,ones(1,Ng))';
   
   function M1=LogCinit(sinterdiff,T,W,npan,N,iper)
 % *** Corrections to Logarithmic potential log(|tau-z|) ***   
@@ -539,6 +520,253 @@
   end
   WfrakL=Q.'/A;
   
+  function M1=MAadapinit(lambda,z,w,sinter,sinterdiff,T,W,Ng,npan,hmax,isrcomp)
+% *** the kernel K(x,y)=J_{-1}(|x-y|/lambda) ***
+  N=Ng*npan;
+  M1=zeros(N);
+  W1=w(:,ones(1,N))';
+  for i=1:npan
+    im1=max(1,i-1);
+    ip1=min(npan,i+1);
+    
+    ind1=(i-1)*Ng+(1:Ng);
+    for j=setdiff(1:npan,im1:ip1)
+%    for j=1:npan
+%      if ~ismember(j,im1:ip1)
+        ind2=(j-1)*Ng+(1:Ng);
+        zd=abs(z(ind1)-z(ind2).')/lambda;
+        M1(ind1,ind2)=abramm1(zd).*W1(ind1,ind2);
+%      end
+    end
+  end
+  
+  LogC=LogCinit0(T,W);
+  AbsC=AbsCinit(T,W);
+  
+  A=ones(16); % The Vandermonde matrix
+  for k=2:16
+    A(:,k)=T.*A(:,k-1);
+  end
+
+  inds=1:Ng;
+  if isrcomp
+      ks=1;
+      ke=npan;
+  else
+      ks=2;
+      ke=npan-1;
+  end
+  
+  for k=ks:ke
+    kstart=(k-1)*Ng;
+
+    km1=max(1,k-1);
+    kp1=min(npan,k+1);
+
+    t1=sinter(k);
+    t2=sinter(k+1);
+    
+    for i=1:Ng
+      targ=z(kstart+i);
+      
+      % self coarse panel
+      [sinter0,sinterdiff0,npan0,m]=selfdivide(t1,t2,targ,hmax);
+           
+      [z0,w0,~]=zinit(sinter0,sinterdiff0,T,W,npan0);
+      ind0=(m-1)*Ng+(1:Ng);
+      zt=z0(ind0);
+      ht=sinterdiff0(m);
+      a=sinter0(m);
+      b=sinter0(m+1);
+      Qloc=Qinit(a,b,targ,Ng,A);
+      
+      if isrcomp || (~isrcomp && (k>2 && k<npan-1))
+        P0=Pinit(t1,t2,z0,Ng,T);
+        r0 = abramm1(abs(z0-targ)/lambda).*w0;
+
+        % self fine panel, use QP upsampling
+        wfloc=w0(ind0);
+        sidiloc=sinterdiff0(m);
+        Msf=MAinit(LogC,AbsC,lambda,zt,wfloc,sidiloc,Ng);
+        Msf=-Msf*lambda*sqrt(pi);
+
+      
+        r0(ind0)=Qloc*Msf;
+      
+        mlr=[];
+        if m>1 && m<npan0
+          mlr=[m-1 m+1];
+        elseif m==1 && m<npan0
+          mlr=m+1;
+        elseif m==npan0 && m>1
+          mlr=m-1;
+        end
+        % left and/or right fine panels on the self coarse panel
+        for j=mlr
+    	  indlr=(j-1)*Ng+(1:Ng);
+          zs=z0(indlr);
+          ws=w0(indlr);
+          hs=sinterdiff0(j);
+
+          if j<m
+            Madj=Mleftblock(lambda,zs,ws,hs,zt,ht,T,W,A);
+          elseif j>m
+            Madj=Mrightblock(lambda,zs,ws,hs,zt,ht,T,W,A);
+          end
+          r0(indlr)=Qloc*Madj;
+        end
+        M1(kstart+i,kstart+inds)=r0'*P0;
+      end
+      
+      if isrcomp || (~isrcomp && k>2)
+        if km1 < k % left corase panel
+          a=sinter(km1);
+          b=sinter(km1+1);
+          h0=sinterdiff0(1);
+          [sinterm1,sinterdiffm1,npanm1]=leftdivide(a,b,h0);
+          [zm1,wm1,~]=zinit(sinterm1,sinterdiffm1,T,W,npanm1);
+          Pm1=Pinit(a,b,zm1,Ng,T);
+          rm1 = abramm1(abs(zm1-targ)/lambda).*wm1;
+
+          if m==1 % left fine panel on the left coarse panel
+            indl=(npanm1-1)*Ng+(1:Ng);
+            zs=zm1(indl);
+            ws=wm1(indl);
+            hs=sinterdiffm1(npanm1);
+            Ml=Mleftblock(lambda,zs,ws,hs,zt,ht,T,W,A);
+            rm1(indl)=Qloc*Ml;
+          end
+
+          M1(kstart+i,(km1-1)*Ng+inds)=rm1'*Pm1;
+        end
+      end
+      
+      if isrcomp || (~isrcomp && k<npan-1)
+        if kp1 > k % right coarse panel
+          a=sinter(kp1);
+          b=sinter(kp1+1);
+          h0=sinterdiff0(end);
+          [sinterp1,sinterdiffp1,npanp1]=rightdivide(a,b,h0);
+          [zp1,wp1,~]=zinit(sinterp1,sinterdiffp1,T,W,npanp1);
+          Pp1=Pinit(a,b,zp1,Ng,T);
+          rp1 = abramm1(abs(zp1-targ)/lambda).*wp1;
+
+          if m==npan0 % right fine panel on the right coarse panel
+	        indr=1:Ng;
+            zs=zp1(indr);
+            ws=wp1(indr);
+            hs=sinterdiffp1(1);
+            Mr=Mrightblock(lambda,zs,ws,hs,zt,ht,T,W,A);
+            rp1(indr)=Qloc*Mr;
+          end
+
+          M1(kstart+i,(kp1-1)*Ng+inds)=rp1'*Pp1;
+        end
+      end
+    end
+  end
+
+  M1=-M1/(lambda*sqrt(pi));
+
+  function Ploc=Pinit(a,b,z,Ng,T)
+  A=ones(Ng);
+  AA=ones(length(z),Ng);
+  cc=(b-a)/2;
+  zt=(z-(b+a)/2)/cc;
+
+  for k=2:16
+    A(:,k)=A(:,k-1).*T;
+    AA(:,k)=AA(:,k-1).*zt;   
+  end
+  Ploc=AA/A;
+  
+  function Ploc=Pinit0(a,b,z,Ng,A)
+  AA=ones(length(z),Ng);
+  cc=(b-a)/2;
+  zt=(z-(b+a)/2)/cc;
+
+  for k=2:16
+    AA(:,k)=AA(:,k-1).*zt;   
+  end
+  Ploc=AA/A;
+  
+  function Qloc=Qinit(a,b,z,Ng,A)
+  cc=(b-a)/2;
+  zt=(z-(b+a)/2)/cc;
+
+  AA=zt.^(0:Ng-1);
+  Qloc=AA/A;
+  
+  function wcmpL=wLogCinit0(a,b,ztg,A)
+% *** zt is target point on the standard interval [-1,1] ***
+  cc=(b-a)/2;
+  zt=(ztg-(b+a)/2)/cc;
+  p=zeros(17,1);
+  Q=zeros(16,1); % Q(k+1)=\int_{-1}^1 z^k*log(z-zt) dz
+  c=(1-(-1).^(1:16))./(1:16);
+  p(1)=log(abs((1-zt)/(1+zt)));
+  p111=log(abs(1-zt.^2));
+  for k=1:16
+    p(k+1)=zt*p(k)+c(k);
+  end
+  Q(1:2:15)=(p111-p(2:2:16))./(1:2:15)';
+  Q(2:2:16)=(p(1)-p(3:2:17))./(2:2:16)';
+
+  wcmpL=(Q.'/A)';
+  
+  function wcmpL=wLogCinit1(a,b,ztg,A)
+% *** zt is target point on the standard interval [-1,1] ***
+  cc=(b-a)/2;
+  zt=(ztg-(b+a)/2)/cc;
+  if abs(zt+1)>eps*100
+    wcmpL=wLogCinit0(a,b,ztg,A);
+  else
+    Q=zeros(16,1); % Q(k+1)=\int_{-1}^1 z^k*log(z+1) dz
+    c=(1-(-1).^(1:16))./(1:16);
+    Q(1)=2*log(2)-2;
+    for k=1:15
+      Q(k+1)=(2*log(2)-c(k+1)-k*Q(k))/(k+1);
+    end
+    wcmpL=(Q.'/A)';  
+  end   
+  function [sinter,sinterdiff,npanfin]=panelinit(nsub,npan)
+  npanfin=npan+2*nsub;
+  sinter=zeros(npanfin+1,1);
+  sinter(1:npan+1)=linspace(0,1,npan+1);
+  sinterdiff=ones(npan+2*nsub,1)/npan;
+  for k=1:nsub
+    sinter(3:end)=sinter(2:end-1);
+    sinter(2)=(sinter(1)+sinter(2))/2;   
+    sinterdiff(3:end)=sinterdiff(2:end-1);
+    sinterdiff(2)=sinterdiff(1)/2;
+    sinterdiff(1)=sinterdiff(1)/2;   
+  end
+  sinter(end-nsub:end)=1-flipud(sinter(1:nsub+1));
+  sinterdiff(end-nsub-1:end)=flipud(sinterdiff(1:nsub+2));
+  
+  function [z,w,np,s]=zinit(sinter,sinterdiff,T,W,npan)
+  np=16*npan;
+  s=zeros(np,1);
+  w=zeros(np,1);
+  for k=1:npan
+    myind=(k-1)*16+1:k*16;
+    sdif=sinterdiff(k)/2;
+    s(myind)=(sinter(k)+sinter(k+1))/2+sdif*T;
+    w(myind)=W*sdif;
+  end
+  z=zfunc(s) ;
+
+  function [z,w,sinterloc,sidi]=zlocinit(T,W,nsub,level,npan)
+  denom=2^(nsub-level)*npan;
+  s=[T/4+0.25;T/4+0.75;T/2+1.5]/denom;
+  w=[W/4;W/4;W/2]/denom;
+  sidi=[0.5;0.5;1]/denom;  
+  sinterloc=[0; cumsum(sidi)];
+  z=zfunc(s);
+
+  function zout=zfunc(s)
+  zout=s;
+
   function [IP,IPW]=IPinit(T,W)
   A=ones(16);
   AA=ones(32,16);
@@ -551,63 +779,6 @@
   IP=AA/A;
   IPW=IP.*(W2*(1./W)');
 
-  
-  function [Ploc,Qloc]=IPinitloc(T,W,ndiv)
-% P is 16 ndiv x 16 matrix that interpolates data at 16 Legendre nodes
-% on [-1,1] to 16 ndiv composite Legendre nodes (i.e., divide [-1,1]
-% into ndiv equal panels and assign 16 Legendre nodes on each panel)
-%
-%
-%  A=ones(16);
-%  AA=ones(16*ndiv,16);
-  T2=zeros(16*ndiv,1);
-  h=2/ndiv;
-  for i=1:ndiv
-    T2((i-1)*16+1:i*16)=-1+(i-1)*h+(T+1)/2*h;
-  end
-  
-%   for k=2:16
-%     A(:,k)=A(:,k-1).*T;
-%     AA(:,k)=AA(:,k-1).*T2;   
-%   end
-%   Ploc=AA/A;
-  [~,~,U,~]=legeexps(16);
-  Ploc=legepols(T2,15)*U;  
-  Qloc=Qoper(16,T,ndiv); 
-
-  function IQQ=Qoper(N,T,ndiv)
-% Divide [-1,1] into ndiv panels and evaluate function at N x ndiv 
-% Legendre nodes. Q interpolates these function values back to N
-% Legendre nodes on [-1,1].
-% Q is N x N ndiv matrix.
-% Q P = I
-  if ndiv==1
-    IQQ=eye(N);
-  else
-    T1=(T+1)/2;
-    [~,~,U,~]=legeexps(16);
-    IQQ=zeros(N,N*ndiv);
-    h=1/ndiv;
-    mysum=0;
-    for idiv=1:ndiv
-      Tnow=T1(T1>(idiv-1)*h & T1<=idiv*h);
-      n=length(Tnow);
-      if n>0
-        TShort=(Tnow-(idiv-1)*h)/h*2-1;
-%         A=ones(N);
-%         AS=ones(n,N);
-%         for k=1:N-1
-%             A(:,k+1)=A(:,k).*T;
-%             AS(:,k+1)=AS(:,k).*TShort;
-%         end
-%         IQQ(mysum+1:mysum+n,(idiv-1)*N+1:idiv*N)=AS/A;
-        % use Legendre expansion coefficients instead to calculate Q
-        IQQ(mysum+1:mysum+n,(idiv-1)*N+1:idiv*N)=legepols(TShort,15)*U;
-        mysum=mysum+n;
-      end
-    end
-  end
-  
   function myplot(myerrq,myerrqfin,nsub,k,nsubup,alpha)
   myerrq(myerrq<eps)=eps;
   myerrqfin(myerrqfin<eps)=eps;
@@ -673,6 +844,84 @@
 %  functions for evaluating the Abramowitz functions
 %   
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+  function v = abram1(x)
+  ab1f = [1.47285192577978807369d0, 0.10903497570168956257d0, ...
+          -0.12430675360056569753d0, 0.306197946853493315d-2, ...
+          -0.2218410323076511d-4, 0.6989978834451d-7, ...
+	  -0.11597076444d-9, 0.11389776d-12, -0.7173d-16, 0.3d-19]';
+  
+  ab1g = [0.39791277949054503528d0, -0.29045285226454720849d0, ...
+          0.1048784695465363504d-1, -0.10249869522691336d-3, ...
+          0.41150279399110d-6, -0.83652638940d-9, ...
+          0.97862595d-12, -0.71868d-15, 0.35d-18]';
+  
+  ab1h = [0.84150292152274947030d0, -0.7790050698774143395d-1, ...
+          0.133992455878390993d-2, -0.808503907152788d-5, ...
+          0.2261858281728d-7, -0.3441395838d-10, ...
+          0.3159858d-13, -0.1884d-16, 0.1d-19]';
+
+  ab1as = [2.13013643429065549448d0, 0.6371526795218539933d-1, ...
+	   -0.129334917477510647d-2, 0.5678328753228265d-4, ...
+	   -0.279434939177646d-5, 0.5600214736787d-7, ...
+	   0.2392009242798d-7, -0.750984865009d-8, ...
+	   0.173015330776d-8, -0.36648877955d-9, 0.7520758307d-10, ...
+	   -0.1517990208d-10, 0.301713710d-11, -0.58596718d-12, ...
+	   0.10914455d-12, -0.1870536d-13, 0.262542d-14, -0.14627d-15, ...
+	   -0.9500d-16, 0.5873d-16, -0.2420d-16, 0.868d-17, -0.290d-17, ...
+	   0.93d-18, -0.29d-18, 0.9d-19, -0.3d-19, 0.1d-19]';
+
+  onerpi = 0.56418958354775628695d0;
+  rt3bpi = 0.97720502380583984317D+00;
+
+  xlow = 1.11023d-16;
+  xlow1 = 1.490116d-8;
+  lnxmin = -708.3964d0;
+
+  ntermf=9;
+  nterma=27;
+  
+  ab1as(1) = ab1as(1)/2;
+  ab1f(1) = ab1f(1)/2;
+  ab1g(1) = ab1g(1)/2;
+  ab1h(1) = ab1h(1)/2;
+
+  v=zeros(size(x));
+
+  if sum(x<0)>0
+    error('Abram1 - Fatal error: argument x<0');
+  end
+
+  v(x<xlow) = 0.5;
+
+  ind = find(x>=xlow & x<xlow1);
+  if ~isempty(ind)
+    v(ind)=(1 - x(ind)/onerpi - x(ind).* x(ind).* log(x(ind)))*0.5;
+  end
+
+  ind = find(x>=xlow1 & x<=2);
+  if ~isempty(ind)
+    t=x(ind).*x(ind)/2-1;
+    pols=chebpols(t,ntermf);
+    fval = pols*ab1f;
+    gval = pols(1:end-1)*ab1g;
+    hval = pols(1:end-1)*ab1h;
+    v(ind) = fval-x(ind).*(gval/onerpi+x(ind).*log(x(ind)).*hval);
+  end
+
+  ind = find(x>2);
+  if ~isempty(ind)
+    nu = 3*(x(ind)/2).^(2/3);
+    t = 6./nu -1;
+    pols = chebpols(t,nterma);
+    asval = pols*ab1as;
+    asln = log(asval.*sqrt(nu/3)/rt3bpi) - nu;
+    ind2 = find(asln>=lnxmin);
+
+    u=zeros(size(asln));
+    u(ind2)=exp(asln(ind2));
+    v(ind)=u;
+  end
+  
   function v = abram0(x)
 % evaluate the Abramowitz function of order zero J_0(x), 
 % translation of the Fortran code by McLeod 
@@ -757,6 +1006,61 @@
   end
 %
 %
+%
+%
+function [fsmooth,flog]=j0parts(x)
+% kernel split for the Abramowitz function of order zero J_0(x), 
+ 
+  ab0f = [-0.68121927093549469816d0, -0.78867919816149252495d0, ...
+	       0.5121581776818819543d-1, -0.71092352894541296d-3, ...
+	       0.368681808504287d-5, -0.917832337237d-8, 0.1270202563d-10, ...
+	      -0.1076888d-13, 0.599d-17]';
+
+  ab0g = [-0.60506039430868273190d0, -0.41950398163201779803d0, ...
+           0.1703265125190370333d-1, -0.16938917842491397d-3, ...
+	       0.67638089519710d-6, -0.135723636255d-8, ...
+	       0.156297065d-11, -0.112887d-14, 0.55d-18]';
+  
+  ab0h = [1.38202655230574989705d0, -0.30097929073974904355d0, ...
+	      0.794288809364887241d-2, -0.6431910276847563d-4, ...
+	      0.22549830684374d-6, -0.41220966195d-9, ...
+	      0.44185282d-12, -0.30123d-15, 0.14d-18]';
+  
+  gval0 = 0.13417650264770070909D+00;
+
+  ab0f(1) = ab0f(1)/2;
+  ab0g(1) = ab0g(1)/2;
+  ab0h(1) = ab0h(1)/2;
+  ntermf = 8;
+
+  onerpi = 0.56418958354775628695D+00;
+  rtpib2 = 0.88622692545275801365D+00;
+ 
+  xlow1 = 1.490116D-08;
+  
+  fsmooth=zeros(size(x));
+  flog=zeros(size(x));
+
+  if sum(x<0 | x>2)>0
+    error('j0parts - Fatal error: argument x<0 or x>2');
+  end
+
+  ind=find(x<xlow1);
+  if ~isempty(ind)
+    fsmooth(ind)=rtpib2-x(ind)*gval0;
+    flog(ind)=x(ind);
+  end
+  
+  ind=find(x>=xlow1 & x<=2);
+  if ~isempty(ind)
+    t=x(ind).*x(ind)/2-1;
+    pols=chebpols(t,ntermf);
+    fval=pols*ab0f;
+    gval=pols*ab0g;
+    hval=pols*ab0h;
+    fsmooth(ind)=fval/onerpi-x(ind).*gval;
+    flog(ind)=x(ind).*hval;
+  end
 %
   function v = abramm1(x)
 % evaluate the Abramowitz function of order -1, i.e., J_{-1}(x)
@@ -988,51 +1292,63 @@
     fodd(ind)=pols(:,1:nodd+1)*codd0;
     flog(ind)=pols*clog0;
   end
-
-  function flog =jm1log(x)
-  clog0 = [-.5001323317427930E+01;  -.7493821150778837E+01; ...
-	       -.5102067942811160E+00;  0.2508222355964408E+01; ...
-	       -.4427800206422171E+00;  0.3019820668279420E-01; ...
-	       -.1067673263388026E-02;  0.2247303511677814E-04; ...
-	       -.3065868576163888E-06;  0.2875538347259317E-08; ...
-	       -.1937394988871976E-10;  0.9702899915931817E-13; ...
-	       -.3712968268530488E-15;  0.1110500759672965E-17; ...
-	       -.2625105260334293E-20];
-
-  a=[-2.0000000000000000000000000000000000000000000000000D0; ...
-     +1.0000000000000000000000000000000000000000000000000D0; ...
-     -4.1666666666666666666666666666666666666666666666667D-2; ...
-     +4.6296296296296296296296296296296296296296296296296D-4; ...
-     -2.0667989417989417989417989417989417989417989417989D-6; ...
-     +4.5928865373309817754262198706643151087595532039976D-9; ...
-     -5.7990991632966941608916917558892867534842843484819D-12; ...
-     +4.5518831737022717118459118963024228834256549046169D-15; ...
-     -2.3707724863032665165864124459908452517841952628213D-18];
   
-  flog=zeros(size(x));
+  function feven =jm1even(x)
+  ceven0 = [0.9339121500154000E+01;  0.9467951631766124E+01; ...
+	        -.6909142551630843E+01;  -.4887443926742919E+01; ...
+	        0.1187511775377600E+01;  -.9348289247701976E-01; ...
+	        0.3627591153380088E-02;  -.8180961654295485E-04; ...
+	        0.1178872899827834E-05;  -.1156887976958917E-07; ...
+	        0.8100517403852717E-10;  -.4194838224358275E-12; ...
+	        0.1653254193882329E-14;  -.5076725423076273E-17; ...
+	        0.1238733627437446E-19];
+
+  b=[-1.7316469947045985818195362702472072931264780078198D0; ...
+     +3.5449077018110320545963349666822903655950989122448D0; ...
+     -1.1341765026477007090902318648763963534367609960901D0; ...
+     -3.9387863353455911717737055185358781839945543469386D-1; ...
+     +8.1979576499209751767648549925405403615420597059310D-2; ...
+     +7.8775726706911823435474110370717563679891086938773D-3; ...
+     -1.1577977635714663776652308016403069537515868809059D-3; ...
+     -5.3588929732593077166989190728379295020334072747464D-5; ...
+     +5.9806967430793448927326299487438117502610053026081D-6; ...
+     +1.6539793127343542335490490965549165129732738502304D-7; ...
+     -1.4719335240679294091760668290304035256638539447040D-8; ...
+     -2.7338501036931474934695026389337463024351633888106D-10; ...
+     +2.0078726603525024874472946222860416356501683654204D-11; ...
+     +2.6961046387506385537174582238005387597979915077027D-13; ...
+     -1.6760795833721868880525746902531471557190633459574D-14; ...
+     -1.7118124690480244785507671262225642919352327033033D-16; ...
+     +9.1839792232715994576195555638833867759620923522355D-18];
+
+  feven=zeros(size(x));
 
   ind=find(x<4/5);
 
   if ~isempty(ind)
-    a = a/2;
+    b = b/2;
+
     x2 = x(ind).^2;
 
-    m2 = 9;
-    tmp = a(m2)*ones(size(x2));
-    for i=m2-1:-1:1
-      tmp=tmp.*x2+a(i);
+    m = 17;
+
+    tmp = b(m)*ones(size(x2));
+    for i=m-2:-2:1
+      tmp = tmp.*x2+b(i);
     end
-    flog(ind)=tmp;
+    feven(ind)=tmp;
   end
 
   ind=find(x>=4/5 & x<=10);
+
   if ~isempty(ind)
-    nlog  = 14;
+    neven = 14; 
     
     L = 10/sqrt(2);
     t = x(ind).^2/L^2-1;
-    
-    flog(ind)  = chebpols(t,nlog)*clog0; 
+
+    pols=chebpols(t,neven);
+    feven(ind)=pols*ceven0;
   end
 
   function fodd =jm1abs(x)
@@ -1091,6 +1407,52 @@
     fodd(ind)  = chebpols(t,nodd)*codd0; 
   end
 
+  function flog =jm1log(x)
+  clog0 = [-.5001323317427930E+01;  -.7493821150778837E+01; ...
+	       -.5102067942811160E+00;  0.2508222355964408E+01; ...
+	       -.4427800206422171E+00;  0.3019820668279420E-01; ...
+	       -.1067673263388026E-02;  0.2247303511677814E-04; ...
+	       -.3065868576163888E-06;  0.2875538347259317E-08; ...
+	       -.1937394988871976E-10;  0.9702899915931817E-13; ...
+	       -.3712968268530488E-15;  0.1110500759672965E-17; ...
+	       -.2625105260334293E-20];
+
+  a=[-2.0000000000000000000000000000000000000000000000000D0; ...
+     +1.0000000000000000000000000000000000000000000000000D0; ...
+     -4.1666666666666666666666666666666666666666666666667D-2; ...
+     +4.6296296296296296296296296296296296296296296296296D-4; ...
+     -2.0667989417989417989417989417989417989417989417989D-6; ...
+     +4.5928865373309817754262198706643151087595532039976D-9; ...
+     -5.7990991632966941608916917558892867534842843484819D-12; ...
+     +4.5518831737022717118459118963024228834256549046169D-15; ...
+     -2.3707724863032665165864124459908452517841952628213D-18];
+  
+  flog=zeros(size(x));
+
+  ind=find(x<4/5);
+
+  if ~isempty(ind)
+    a = a/2;
+    x2 = x(ind).^2;
+
+    m2 = 9;
+    tmp = a(m2)*ones(size(x2));
+    for i=m2-1:-1:1
+      tmp=tmp.*x2+a(i);
+    end
+    flog(ind)=tmp;
+  end
+
+  ind=find(x>=4/5 & x<=10);
+  if ~isempty(ind)
+    nlog  = 14;
+    
+    L = 10/sqrt(2);
+    t = x(ind).^2/L^2-1;
+    
+    flog(ind)  = chebpols(t,nlog)*clog0; 
+  end
+
   function pols=chebpols(x,n)
   pols=zeros(length(x),n+1);
 
@@ -1103,4 +1465,112 @@
 
   for k=1:n-1
     pols(:,k+2)=2*x.*pols(:,k+1)-pols(:,k);
+  end
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  functions for adaptive refinement for self and neighbor interactions
+%   
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+  function [sinter,sinterdiff,npan]=rightdivide(t1,t2,hmax)
+  dt=t2-t1;
+  if  dt>hmax
+    nlevel=floor(log2(dt/hmax));
+    sinter=zeros(nlevel+2,1);
+    sinter(1:2)=[t1;t2];
+    for i=1:nlevel
+      sinter(3:end)=sinter(2:end-1);
+      sinter(2)=(sinter(1)+sinter(2))/2;
+    end
+  else
+    sinter=[t1;t2];
+  end
+  sinterdiff=diff(sinter);
+  npan=length(sinterdiff);
+
+  function [sinter,sinterdiff,npan]=leftdivide(t1,t2,hmax)
+  dt=t2-t1;
+  if dt>hmax
+    nlevel=floor(log2(dt/hmax));
+    sinter=zeros(nlevel+2,1);
+    sinter(end-1:end)=[t1;t2];
+    for i=1:nlevel
+      sinter(1:end-2)=sinter(2:end-1);
+      sinter(end-1)=(sinter(end-2)+sinter(end))/2;
+    end
+  else
+    sinter=[t1;t2];
+  end
+  sinterdiff=diff(sinter);
+  npan=length(sinterdiff);  
+    
+  function [sinter,sinterdiff,npan,tind]=selfdivide(t1,t2,targ,hmax)
+  dt=t2-t1;
+  dd=dt;
+  if dt>hmax
+    nlevel=ceil(log2(dt/hmax));
+    h=dt/2^nlevel;
+
+    npanmax=1000;
+    tt=zeros(npanmax,1);
+    tt(1:2)=[t1;t2];
+    tl=t1;
+    tr=t2;
+    ind=2;
+    ilength=2;
+% bisection for adaptive refinement
+    while dd>h
+      tc=(tl+tr)/2;
+      ilength=ilength+1;
+      tt(ind+1:ilength)=tt(ind:ilength-1);
+      tt(ind)=tc;
+      
+      if targ>tl && targ<=tc
+        tr=tc;
+      else
+        tl=tc;
+        ind=ind+1;
+      end
+      dd=tr-tl;
+    end
+    
+% loop to make sure the refinement is level restricted
+    maxit=100;
+    npan=ilength-1;
+    for k=1:maxit
+      npanold=npan;
+      for j=1:npanold
+        lj=tt(j+1)-tt(j);
+        if j>1
+          ll=tt(j)-tt(j-1);
+        else
+          ll=dt;
+        end
+        if j<npanold
+          lr=tt(j+2)-tt(j+1);
+        else
+          lr=dt;
+        end
+        if lj>2.05*ll || lj>2.05*lr
+          npan=npan+1;
+          tc=(tt(j)+tt(j+1))/2;
+          tt(j+2:npan+1)=tt(j+1:npan);
+          tt(j+1)=tc;
+        end
+      end
+    end
+    sinter=tt(1:npan+1);
+    tind=0;
+    for i=1:npan
+      if targ>sinter(i)
+        tind=tind+1;
+      end
+    end
+    
+    sinterdiff=diff(sinter);
+  else
+    npan=1;
+    tind=1;
+    sinter=[t1;t2];
+    sinterdiff=diff(sinter);
   end

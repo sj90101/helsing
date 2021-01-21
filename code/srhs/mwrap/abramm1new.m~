@@ -1,0 +1,17 @@
+  /home/shidong/BitBucket/helsing/code/srhs/mwrap:
+  total used in directory 696 available 382002688
+  drwxr-xr-x 2 shidong shidong   4096 Jan 20 12:44 .
+  drwxr-xr-x 5 shidong shidong   4096 Jan 20 12:27 ..
+  -rw-r--r-- 1 shidong shidong  29464 Jan 20 12:29 abram0.f
+  -rw-r--r-- 1 shidong shidong  29154 Jan 20 12:28 abramm1.f
+  -rw-r--r-- 1 shidong shidong    609 Jan 20 12:41 abramm1.mw
+  -rw-r--r-- 1 shidong shidong    531 Jan 20 12:39 abramm1.mw~
+  -rw-r--r-- 1 shidong shidong  17808 Jan 20 12:43 abramm1.o
+  -rw-r--r-- 1 shidong shidong    531 Jan 20 12:38 demo.mw
+  -rw-r--r-- 1 shidong shidong   1370 Jan 20 12:30 demo.mw~
+  -rw-r--r-- 1 shidong shidong  31719 Jan 20 12:44 gateway.c
+  -rwxr-xr-x 1 shidong shidong  44728 Jan 20 12:44 gateway.mexa64
+  -rw-r--r-- 1 shidong shidong   1691 Jan 20 12:43 makefile
+  -rw-r--r-- 1 shidong shidong    926 Jan 20 12:30 makefile~
+  -rwxr-xr-x 1 shidong shidong 510512 Jan 20 12:30 mwrap
+  -rw-r--r-- 1 shidong shidong    530 Jan 20 12:44 myabramm1.m

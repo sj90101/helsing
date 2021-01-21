@@ -22,14 +22,14 @@
 % * 
 % * 
 % * 
-% * difference between bgkw3s and bgkw3s2: bgkw3s uses fine panels in Rcomp
-% * for many levels; while bgkw3s2 uses fine panels only for the levels that
-% * need refinement plus one more.
+% * difference between bgkw3s and bgkw3s2: bgkw3s uses QP upsampling in Rcomp
+% * for many levels; while bgkw3s2 uses QP upsampling only for the levels that
+% * need upsampling plus one more.
 % * 
 % * 
 % * performance about the same as bgkw3s.m
 % *
-% * Last changed 2021-01-13 by Shidong Jiang 
+% * Last changed 2021-01-15 by Shidong Jiang 
 % *********************************************************************************
   close all
   format long
@@ -212,10 +212,10 @@
 
   format long e
   disp ' '
-  disp('Q value (2016)             Q value (now)              Error')  
+  disp('Q value (2016)            Q value (now)             Error')  
   %disp([qref qval]);
   rerr=abs(qref-qval)./qref;
-  fprintf('%0.16e     %0.16e     %0.5e\n', [qref qval rerr]')
+  fprintf('%0.15e     %0.15e     %0.2e\n', [qref qval rerr]')
   disp ' '
   disp(['maximum relative error in Q value = ',num2str(max(rerr))])
   
@@ -223,7 +223,8 @@
   function fout=f(z,lambda)
 % the right hand side    
   fout=(abram0((1-z)/lambda)-abram0(z/lambda))/(2*sqrt(pi));
-
+%
+%  
   function [R,rf,Rstor,rfstor,Kstor,fibstor]=Rcomp(LogC,AbsC,lambda, ...
 			T16,W16,Pbc,PWbc,starS,starL,circL,nsub,npan,ndiv,hmax)
   Rstor=zeros(32,32,nsub);
@@ -232,6 +233,9 @@
   fibstor=zeros(48,nsub);
 
   level0=floor(log2(1/npan/hmax));
+  if level0>1
+      level0
+  end
   if level0<1 && ndiv>1
     level0=1;
   end
@@ -257,7 +261,9 @@
       K=Q*Mfin*P;
     end
     
-    if (level == nsub-level0+1 || level == nsub-level0) && ndiv > 1
+    % anealing at level=nsub-level0+1 and level=nsub-level0
+    % no QP upsampling for finer levels beyond level=nsub-level0.
+    if (level == nsub-level0+1 || level == nsub-level0) && ndiv > 1        
       sidifin=repelem(sidi,ndiv)/ndiv;
       sinterfin=[0; cumsum(sidifin)];
       npanfin=3*ndiv;
@@ -271,20 +277,20 @@
 
       i=3;
       for j=2:3
-	ind1a=(i-1)*16+(1:16);
-	ind1b=(j-1)*16+(1:16);
-	ind2a=(i-1)*nf+(1:nf);
-	ind2b=(j-1)*nf+(1:nf);
-	K(ind1a,ind1b)=Q*Mfin(ind2a,ind2b)*P;
+        ind1a=(i-1)*16+(1:16);
+        ind1b=(j-1)*16+(1:16);
+        ind2a=(i-1)*nf+(1:nf);
+        ind2b=(j-1)*nf+(1:nf);
+        K(ind1a,ind1b)=Q*Mfin(ind2a,ind2b)*P;
       end
       if level == nsub-level0+1
-	i=2;
-	j=3;
-	ind1a=(i-1)*16+(1:16);
-	ind1b=(j-1)*16+(1:16);
-	ind2a=(i-1)*nf+(1:nf);
-	ind2b=(j-1)*nf+(1:nf);
-	K(ind1a,ind1b)=Q*Mfin(ind2a,ind2b)*P;
+        i=2;
+        j=3;
+        ind1a=(i-1)*16+(1:16);
+        ind1b=(j-1)*16+(1:16);
+        ind2a=(i-1)*nf+(1:nf);
+        ind2b=(j-1)*nf+(1:nf);
+        K(ind1a,ind1b)=Q*Mfin(ind2a,ind2b)*P;
 %	i=3;
 %	j=1;
 %	ind1a=(i-1)*16+(1:16);
@@ -294,6 +300,7 @@
 %	K(ind1a,ind1b)=Q*Mfin(ind2a,ind2b)*P;
       end      
     end
+    
     MAT=eye(48)+K;
     K(starL,starL)=zeros(32);
     if level==1

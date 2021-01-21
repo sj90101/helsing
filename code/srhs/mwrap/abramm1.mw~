@@ -1,0 +1,11 @@
+% Following is augmented MATLAB code, ie there are special lines beginning with
+% the @ and # symbols.
+
+@function f=myabramm1(z,ifexpon)
+ifexpon = double(ifexpon);            % crucial even though it's int type in Fortran
+
+% Code for calling the Fortran function, using same variable names as for
+% MATLAB.
+% Notes: 1) there is a trailing semicolon; it looks like a C call to Fortran.
+% 2) For dcomplex I have had more success with inout than a plain input.
+# FORTRAN abramm1(inout dcomplex[] z, output dcomplex[] f, int ifexpon);
