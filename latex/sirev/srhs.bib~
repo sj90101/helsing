@@ -1,0 +1,509 @@
+@article {alpert2000sinum,
+    AUTHOR = {Alpert, Bradley and Greengard, Leslie and Hagstrom, Thomas},
+     TITLE = {Rapid evaluation of nonreflecting boundary kernels for
+              time-domain wave propagation},
+   JOURNAL = {SIAM J. Numer. Anal.},
+  FJOURNAL = {SIAM Journal on Numerical Analysis},
+    VOLUME = {37},
+      YEAR = {2000},
+    NUMBER = {4},
+     PAGES = {1138--1164},
+      ISSN = {0036-1429},
+   MRCLASS = {65D20 (33C10 44A35)},
+  MRNUMBER = {1756419},
+       DOI = {10.1137/S0036142998336916},
+       URL = {https://doi.org/10.1137/S0036142998336916},
+}
+
+@book {lang2002,
+    AUTHOR = {Lang, Serge},
+     TITLE = {Algebra},
+    SERIES = {Graduate Texts in Mathematics},
+    VOLUME = {211},
+   EDITION = {third},
+ PUBLISHER = {Springer-Verlag, New York},
+      YEAR = {2002},
+     PAGES = {xvi+914},
+      ISBN = {0-387-95385-X},
+   MRCLASS = {00A05 (15-02)},
+  MRNUMBER = {1878556},
+       DOI = {10.1007/978-1-4613-0041-0},
+       URL = {https://doi.org/10.1007/978-1-4613-0041-0},
+}
+
+@article{cody1993toms,
+  title={Algorithm 715: {SPECFUN}--a portable {FORTRAN} package of special function routines and test drivers},
+  author={Cody, William J},
+ JOURNAL = {ACM Trans. Math. Software},
+  fjournal={ACM Transactions on Mathematical Software (TOMS)},
+  volume={19},
+  number={1},
+  pages={22--30},
+  year={1993},
+}
+
+@article {gal1991toms,
+    AUTHOR = {Gal, Shmuel and Bachelis, Boris},
+     TITLE = {An accurate elementary mathematical library for the {IEEE}
+              floating point standard},
+   JOURNAL = {ACM Trans. Math. Software},
+  FJOURNAL = {Association for Computing Machinery. Transactions on
+              Mathematical Software},
+    VOLUME = {17},
+      YEAR = {1991},
+    NUMBER = {1},
+     PAGES = {26--45},
+      ISSN = {0098-3500},
+   MRCLASS = {65D20 (65-04 65D15)},
+  MRNUMBER = {1103625},
+       DOI = {10.1145/103147.103151},
+       URL = {https://doi.org/10.1145/103147.103151},
+}
+
+@article {gautschi1970sinum,
+    AUTHOR = {Gautschi, Walter},
+     TITLE = {Efficient computation of the complex error function},
+   JOURNAL = {SIAM J. Numer. Anal.},
+  FJOURNAL = {SIAM Journal on Numerical Analysis},
+    VOLUME = {7},
+      YEAR = {1970},
+     PAGES = {187--198},
+      ISSN = {0036-1429},
+   MRCLASS = {65D20},
+  MRNUMBER = {293813},
+MRREVIEWER = {P. Barrucand},
+       DOI = {10.1137/0707012},
+       URL = {https://doi.org/10.1137/0707012},
+}
+
+@article{humlivcek1982,
+  title={Optimized computation of the {V}oigt and complex probability functions},
+  author={Huml{\'\i}{\v{c}}ek, J.},
+  journal={J. Quant. Spectrosc. Radiat. Transfer},
+  fjournal={Journal of Quantitative Spectroscopy and Radiative Transfer},
+  volume={27},
+  number={4},
+  pages={437--444},
+  year={1982},
+  publisher={Elsevier}
+}
+
+@article {poppe1990toms,
+    AUTHOR = {Poppe, G. P. M. and Wijers, C. M. J.},
+     TITLE = {More efficient computation of the complex error function},
+   JOURNAL = {ACM Trans. Math. Software},
+  FJOURNAL = {Association for Computing Machinery. Transactions on
+              Mathematical Software},
+    VOLUME = {16},
+      YEAR = {1990},
+    NUMBER = {1},
+     PAGES = {38--46},
+      ISSN = {0098-3500},
+   MRCLASS = {65G05 (65D20)},
+  MRNUMBER = {1073408},
+       DOI = {10.1145/77626.77629},
+       URL = {https://doi.org/10.1145/77626.77629},
+}
+
+@article{queipo2005surrogate,
+  title={Surrogate-based analysis and optimization},
+  author={Queipo, Nestor V and Haftka, Raphael T and Shyy, Wei and Goel, Tushar and Vaidyanathan, Rajkumar and Tucker, P Kevin},
+  journal={Prog. Aerosp. Sci.},
+  fjournal={Progress in aerospace sciences},
+  volume={41},
+  number={1},
+  pages={1--28},
+  year={2005},
+  publisher={Elsevier}
+}
+
+@article {stegun1981,
+    AUTHOR = {Stegun, Irene A. and Zucker, Ruth},
+     TITLE = {Automatic computing methods for special functions. {IV}.
+              {C}omplex error function, {F}resnel integrals, and other
+              related functions},
+   JOURNAL = {J. Res. Nat. Bur. Standards},
+  FJOURNAL = {National Bureau of Standards. Journal of Research},
+    VOLUME = {86},
+      YEAR = {1981},
+    NUMBER = {6},
+     PAGES = {661--686},
+      ISSN = {0022-4340},
+   MRCLASS = {65D20},
+  MRNUMBER = {643204},
+       DOI = {10.6028/jres.086.031},
+       URL = {https://doi.org/10.6028/jres.086.031},
+}
+
+@article{wang2019evaluation,
+  title={Evaluation of the numerical algorithms of the plasma dispersion function},
+  author={Wang, Sicheng and Huang, Sixun},
+  journal={J. Quant. Spectrosc. Radiat. Transfer},
+  fjournal={Journal of Quantitative Spectroscopy and Radiative Transfer},
+  year={2019},
+  publisher={Elsevier}
+}
+
+@article {weideman1994sinum,
+    AUTHOR = {Weideman, J. A. C.},
+     TITLE = {Computation of the complex error function},
+   JOURNAL = {SIAM J. Numer. Anal.},
+  FJOURNAL = {SIAM Journal on Numerical Analysis},
+    VOLUME = {31},
+      YEAR = {1994},
+    NUMBER = {5},
+     PAGES = {1497--1518},
+      ISSN = {0036-1429},
+   MRCLASS = {65D20 (33B20)},
+  MRNUMBER = {1293526},
+MRREVIEWER = {Andrea Laforgia},
+       DOI = {10.1137/0731077},
+       URL = {https://doi.org/10.1137/0731077},
+}
+
+@article {xu2013jsc,
+    AUTHOR = {Xu, Kuan and Jiang, Shidong},
+     TITLE = {A bootstrap method for sum-of-poles approximations},
+   JOURNAL = {J. Sci. Comput.},
+  FJOURNAL = {Journal of Scientific Computing},
+    VOLUME = {55},
+      YEAR = {2013},
+    NUMBER = {1},
+     PAGES = {16--39},
+      ISSN = {0885-7474},
+   MRCLASS = {41A20 (30E10 65K10)},
+  MRNUMBER = {3030702},
+       DOI = {10.1007/s10915-012-9620-9},
+       URL = {https://doi.org/10.1007/s10915-012-9620-9},
+}
+
+@Misc{johnsoncode,
+      author = {S. G. Johnson},
+       title = {Faddeeva {P}ackage},
+howpublished = {\url{http://ab-initio.mit.edu/wiki/index.php/Faddeeva_Package}},
+        year = {2012},
+}
+
+@article{zaghloul2017,
+  title={Algorithm 985: {S}imple, efficient, and relatively accurate approximation for the evaluation of the {F}addeeva function},
+  author={Zaghloul, Mofreh R},
+   JOURNAL = {ACM Trans. Math. Software},
+  fjournal={ACM Transactions on Mathematical Software (TOMS)},
+  volume={44},
+  number={2},
+  pages={22},
+  year={2017},
+  publisher={ACM}
+}
+
+@article{zaghloul2011,
+  title={Algorithm 916: computing the {F}addeeva and {V}oigt functions},
+  author={Zaghloul, Mofreh R and Ali, Ahmed N},
+   JOURNAL = {ACM Trans. Math. Software},
+  fjournal={ACM Transactions on Mathematical Software (TOMS)},
+  volume={38},
+  number={2},
+  pages={15},
+  year={2011},
+  publisher={ACM}
+}
+
+@book{ince1956,
+  title={Ordinary Differential Equations},
+  author={Ince, E.L.},
+  isbn={9780486603490},
+  lccn={lc58012618},
+  series={Dover Books on Mathematics},
+  url={https://books.google.com/books?id=uYz-pqUD75gC},
+  year={1956},
+  publisher={Dover Publications},
+  address = {New York}
+}
+
+@book{ahlfors1978,
+    AUTHOR = {Ahlfors, Lars V.},
+     TITLE = {Complex Analysis: An Introduction to the Theory of Analytic Functions of One
+              Complex Variable},
+   EDITION = {Third},
+ series = {International Series in Pure and Applied Mathematics},
+ PUBLISHER = {McGraw-Hill Book Co., New York},
+      YEAR = {1978},
+       ISBN = {0-07-000657-1},
+   MRCLASS = {30-01},
+  MRNUMBER = {510197}
+}
+
+@book{coddington1955ode,
+  title={Theory of Ordinary Differential Equations},
+  author={Coddington, A. and Levinson, N.},
+  lccn={54011260},
+  series={International Series in Pure and Applied Mathematics},
+  year={1955},
+  publisher={McGraw-Hill}
+}
+
+@article {barnett2008jcp,
+    AUTHOR = {Barnett, A. H. and Betcke, T.},
+     TITLE = {Stability and convergence of the method of fundamental
+              solutions for {H}elmholtz problems on analytic domains},
+   JOURNAL = {J. Comput. Phys.},
+  FJOURNAL = {Journal of Computational Physics},
+    VOLUME = {227},
+      YEAR = {2008},
+    NUMBER = {14},
+     PAGES = {7003--7026},
+      ISSN = {0021-9991},
+   MRCLASS = {65N99 (78M25)},
+  MRNUMBER = {2435440},
+       DOI = {10.1016/j.jcp.2008.04.008},
+}
+
+@article{gonnet2011etna,
+  title={Robust rational interpolation and least--squares},
+  author={Gonnet, Pedro and Pach{\'o}n, Ricardo and Trefethen, Lloyd N.},
+  journal={Electron. Trans. Numer. Anal},
+  volume={38},
+  pages={146--167},
+  year={2011},
+}
+
+@article {adcock2019sirev,
+    AUTHOR = {Adcock, Ben and Huybrechs, Daan},
+     TITLE = {Frames and numerical approximation},
+   JOURNAL = {SIAM Rev.},
+  FJOURNAL = {SIAM Review},
+    VOLUME = {61},
+      YEAR = {2019},
+    NUMBER = {3},
+     PAGES = {443--473},
+      ISSN = {0036-1445},
+   MRCLASS = {42C15 (42C30 65T40)},
+  MRNUMBER = {3989238},
+       DOI = {10.1137/17M1114697},
+       URL = {https://doi.org/10.1137/17M1114697},
+}
+
+@article{adcock2016frames,
+  title={Frames and numerical approximation},
+  author={Adcock, Ben and Huybrechs, Daan},
+  journal={arXiv preprint arXiv:1612.04464},
+  year={2016}
+}
+
+@article{adcock2018frames,
+  title={Frames and numerical approximation {II}: generalized sampling},
+  author={Adcock, Ben and Huybrechs, Daan},
+  journal={arXiv preprint arXiv:1802.01950},
+  year={2018}
+}
+
+@article {greengard2018sisc,
+    AUTHOR = {Greengard, Leslie and Jiang, Shidong and Zhang, Yong},
+     TITLE = {The anisotropic truncated kernel method for convolution with
+              free-space {G}reen's functions},
+   JOURNAL = {SIAM J. Sci. Comput.},
+  FJOURNAL = {SIAM Journal on Scientific Computing},
+    VOLUME = {40},
+      YEAR = {2018},
+    NUMBER = {6},
+     PAGES = {A3733--A3754},
+      ISSN = {1064-8275},
+   MRCLASS = {65N80 (65T50 68Q25 68R10 68U05)},
+  MRNUMBER = {3874017},
+       DOI = {10.1137/18M1184497},
+}
+
+@book {demmel1997,
+    AUTHOR = {Demmel, James W.},
+     TITLE = {Applied Numerical Linear Algebra},
+ PUBLISHER = {Society for Industrial and Applied Mathematics (SIAM)},
+ address =   {Philadelphia, PA},
+      YEAR = {1997},
+     PAGES = {xii+419},
+      ISBN = {0-89871-389-7},
+   MRCLASS = {65-01 (65Fxx)},
+  MRNUMBER = {1463942},
+MRREVIEWER = {William W. Hager},
+       DOI = {10.1137/1.9781611971446},
+}
+
+@book {golub2013,
+    AUTHOR = {Golub, Gene H. and Van Loan, Charles F.},
+     TITLE = {Matrix Computations},
+    SERIES = {Johns Hopkins Studies in the Mathematical Sciences},
+   EDITION = {Fourth},
+ PUBLISHER = {Johns Hopkins University Press},
+  address  = {Baltimore, MD},
+      YEAR = {2013},
+     PAGES = {xiv+756},
+      ISBN = {978-1-4214-0794-4; 1-4214-0794-9; 978-1-4214-0859-0},
+   MRCLASS = {65-02 (65Fxx)},
+  MRNUMBER = {3024913},
+MRREVIEWER = {J\"{o}rg Liesen},
+}
+
+@book {trefethen1997,
+    AUTHOR = {Trefethen, Lloyd N. and Bau, III, David},
+     TITLE = {Numerical Linear Algebra},
+ PUBLISHER = {Society for Industrial and Applied Mathematics (SIAM),
+              Philadelphia, PA},
+      YEAR = {1997},
+     PAGES = {xii+361},
+      ISBN = {0-89871-361-7},
+   MRCLASS = {65-01 (65-02 65Fxx)},
+  MRNUMBER = {1444820},
+MRREVIEWER = {Moody T. Chu},
+       DOI = {10.1137/1.9780898719574},
+}
+
+@article {gu1999simaa,
+    AUTHOR = {Gu, Ming},
+     TITLE = {Backward perturbation bounds for linear least squares
+              problems},
+   JOURNAL = {SIAM J. Matrix Anal. Appl.},
+  FJOURNAL = {SIAM Journal on Matrix Analysis and Applications},
+    VOLUME = {20},
+      YEAR = {1999},
+    NUMBER = {2},
+     PAGES = {363--372},
+      ISSN = {0895-4798},
+   MRCLASS = {65F30 (15A06)},
+  MRNUMBER = {1646868},
+MRREVIEWER = {Hongyuan Zha},
+       DOI = {10.1137/S0895479895296446},
+}
+
+@article {paige2006simaa,
+    AUTHOR = {Paige, Christopher C. and Rozlo\v{z}n\'{\i}k, Miroslav and Strako\v{s},
+              Zden\v{e}k},
+     TITLE = {Modified {G}ram-{S}chmidt ({MGS}), least squares, and backward
+              stability of {MGS}-{GMRES}},
+   JOURNAL = {SIAM J. Matrix Anal. Appl.},
+  FJOURNAL = {SIAM Journal on Matrix Analysis and Applications},
+    VOLUME = {28},
+      YEAR = {2006},
+    NUMBER = {1},
+     PAGES = {264--284},
+      ISSN = {0895-4798},
+   MRCLASS = {65F10},
+  MRNUMBER = {2218953},
+       DOI = {10.1137/050630416},
+}
+
+@Book{knuth1997,
+  author =       {Donald Knuth},
+  title =        {The Art of Computer Programming},
+  volume = {2},
+  publisher =    {Addison-Wesley},
+  year =         {1997},
+}
+
+
+@article{LiW2015cnf,
+    AUTHOR = {W. Li and L.-S. Luo and J. Shen},
+     TITLE = {Accurate solution and approximations of the linearized {BGK} equation 
+for steady {Couette} flow},
+   JOURNAL = {Comput. Fluids},
+    VOLUME = 111,
+      YEAR = {2015},
+     PAGES = {18--32}
+}
+
+@article{jiang2016jcp,
+    AUTHOR = {S. Jiang and L.-S. Luo},
+     TITLE = {Analysis and Solutions of the Integral Equation Derived from the
+     Linearized {BGKW} Equation for the Steady {Couette} Flow},
+   JOURNAL = {J. Comput. Phys.},
+  FJOURNAL = {Journal of Computational Physics},
+    VOLUME = {316},
+      YEAR = {2016},
+     PAGES = {416--434},
+}
+
+@Article{abramowitz1953jmp,
+  author = 	 {M. Abramowitz},
+  title = 	 {Evaluation of the integral $\int_0^{\infty}e^{-u^2-x/u}du$},
+  journal = 	 {J. Math. Phys. Camb.},
+  year = 	 {1953},
+  volume = 	 {32},
+  pages = 	 {188--192},
+}
+
+@Article{cole1979jcp,
+  author = 	 {R. J. Cole and C. Pescatore},
+  title = 	 {Evaluation of the integral $\int_0^{\infty}t^n e^{-t^2-x/t}dt$},
+  journal = 	 {J. Comput. Phys.},
+  year = 	 {1979},
+  volume = 	 {32},
+  pages = 	 {280--287},
+}
+
+@Article{laporte1937pr,
+  author = 	 {O. Laporte},
+  title = 	 {Absorption Coefficients for Thermal Neutrons. {R}emarks on the
+  Preceding Paper of {C}. {T}. {Z}ahn},
+  journal = 	 {Phys. Rev.},
+  year = 	 {1937},
+  volume = 	 {52},
+  pages = 	 {72--74},
+}
+
+@Article{zahn1937pr,
+  author = 	 {C. T. Zahn},
+  title = 	 {Absorption Coefficients for Thermal Neutrons},
+  journal = 	 {Phys. Rev.},
+  year = 	 {1937},
+  volume = 	 {52},
+  pages = 	 {67--71},
+}
+
+@Article{macleod1992anm,
+  author = 	 {A. J. Macleod},
+  title = 	 {Chebyshev expansions for {A}bramowitz functions},
+  journal = 	 {Appl. Numer. Math.},
+  year = 	 {1992},
+  volume = 	 {10},
+  pages = 	 {129--137},
+}
+
+%  journal = 	 {Applied Numerical Math.},
+
+@Book{handbook,
+  author =       {M. Abramowitz and I. A. Stegun},
+  title =        {Handbook of Mathematical Functions},
+  publisher =    {Dover},
+  address = {New York},
+  year =         {1965},
+}
+
+@book{nisthandbook,
+  title = {{NIST} Handbook of Mathematical Functions},
+  isbn = {9780521192255},
+  publisher = {Cambridge University Press},
+  editor = {F. W. J. Olver and D. W. Lozier and R. F. Boisvert and C. W. Clark},
+  month = May,
+  year = {2010},
+  url={http://dlmf.nist.gov},
+}
+
+
+@book{Cercignani2000,
+AUTHOR = "C. Cercignani",
+TITLE = "Rarefied Gas Dynamics: From Basic Concepts to Actual
+                  Calculations",
+seriestitle = "Cambridge Texts in Applied Mathematics",
+PUBLISHER = "Cambridge University Press",
+YEAR = 2000,
+ADDRESS = "Cambridge, UK"
+}
+
+
+@article{Gross1959pof,
+AUTHOR = "E. P. Gross and E. A. Jackson",
+TITLE  = "Kinetic models and the linearized {Boltzmann} equation",
+JOURNAL = "Phys. Fluids",
+VOLUME = 2,
+number =  4,
+PAGES  = "432--441",
+YEAR   = 1959
+}

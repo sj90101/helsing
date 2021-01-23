@@ -72,10 +72,24 @@
 	      10.0    -2.611624603488405e-1   1.714449048590649e-2; ...
 	      30.0    -2.743853873277227e-1   8.043009085700258e-3; ...
 	      100.0   -2.796682147138912e-1   3.226757181742400e-3];
+      
+  table2=[0.003 0.4978915352789693  0.9939398014207545; ...
+          0.01  0.4930697807742208  0.9800810020043015; ...
+          0.03  0.4800058682766829  0.9425456003244014; ...
+          0.1   0.4412246409722421  0.8352857656469417; ...
+          0.3   0.3672125695500504  0.6635300770297120; ...
+          1.0   0.2518613399894732  0.4442284697467991; ...
+          2.0   0.1852462993740218  0.3274745769375018; ...
+          3.0   0.1504282444992075  0.2672070059395808; ...
+          5.0   0.1126351880294592  0.2016944318181617; ...
+          7.0   0.09171689613521435 0.1652086347955840; ...
+          10.0  0.07292211299328496 0.1321955790519311; ...
+          30.0  0.03381357342231838 0.06243844733659697; ...
+          100.0 0.01343072948081877 0.02520098284529616];
   kval=table3(:,1); % values of the Knudsen number
   pref=table3(:,2); % values of the stress P_{xy}
   qref=table3(:,3); % values of the half-channel mass flow rate Q = \int_{1/2}^1 rho(x)dx
-
+  u1ref=table2(:,2); % velocity at x=1;
 % ****************************************************
   T16=Tinit16;
   W16=Winit16;
@@ -100,16 +114,17 @@
   sidiloc=[0.5;0.5;1];
   LogCloc=LogCinit(sidiloc,T16,W16,3,48,0);  
 %
-  nsub=30;
+  nsub=40;
   nplot=length(kval);
 
   qval=zeros(nplot,1);
   pval=zeros(nplot,1);
 
-  isfineconstruct=0;
+  isfineconstruct=1;
   
   qfin=zeros(nplot,1);
   pfin=zeros(nplot,1);
+  u1comp=zeros(nplot,1);
   
   for k=1:nplot
     lambda=kval(k); % Knudsen number
@@ -188,14 +203,16 @@
     rfstarcoa2=-rot90(rf,2); % singular part at the right end point by symmetry
     
     rhs=fcirccoa-Kcirc(:,starind1)*rfstarcoa1-Kcirc(:,starind2)*rfstarcoa2;
+    
+    tol=max(eps/lambda/1.4,eps);
     t1=cputime;
-    [vtilde,it]=myGMRESR(Kcirc,R,rhs,np,400,eps);
+    [vtilde,it]=myGMRESR(Kcirc,R,rhs,np,400,tol);
     dt=cputime-t1;
     disp(['Time on GMRES = ', num2str(dt), ' seconds'])
 
     disp(['GMRES iter = ',num2str(it)])
     disp ' '   
-
+    cond(eye(np)+Kcirc*R)
 % *** Reconstruction of the solution on the fine grid.
     if isfineconstruct
     [sinterfin,sinterfindiff,npanfin]=panelinit(nsub,npan);
@@ -237,7 +254,7 @@
 %
 % *** Post processing ***
     rhofin=vfin+gfin;
-    
+% *** symmetrization    
     if lambda<0.1
         rhofin=(rhofin-flipud(rhofin))/2;
     end
@@ -259,10 +276,13 @@
 % evaluate the stress P_{xy}
     pval(k)=stresscomp(lambda,rhohat,z,w,sinter,sinterdiff,npan,np,T16,W16,A,U,hmax);
 
+    
     if isfineconstruct
     qfin(k)=-wfin(1:npfin/2)'*rhofin(1:npfin/2);
     pfin(k)=stresscomp(lambda,rhofin,zfin,wfin,sinterfin,sinterfindiff,npanfin, ...
 		       npfin,T16,W16,A,U,hmax);
+    %u1comp(k)=ones(1,Ng)*U*rhofin(npfin-15:end);
+    u1comp(k)=(ones(1,Ng)/A)*rhofin(npfin-15:end);
     end
   end
 
@@ -289,6 +309,12 @@
   fprintf('%0.1f &  %0.15e &    %0.15e  &   %0.1e \\\\\n', [kval pref pval rerr]')
   disp ' '
 
+  disp ' '
+  rerr=abs((u1ref-u1comp)./u1ref);
+  disp('      u(1) (2016)            u(1) (now)              Error')  
+  fprintf('%0.1f &  %0.15e &    %0.15e  &   %0.1e \\\\\n', [kval u1ref u1comp rerr]')
+  disp ' '
+  
   if isprintfineval
   rerrfin=abs((pfin-pref)./pref);
   disp('      P value (2016)            Pfin value                 Error')  
