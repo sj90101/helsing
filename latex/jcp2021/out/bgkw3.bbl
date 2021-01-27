@@ -11,6 +11,12 @@ L.~af~Klinteberg, F.~Fryklund, and A.-K. Tornberg.
   layer potentials.
 \newblock {\em arXiv preprint arXiv:1906.07713}, 2019.
 
+\bibitem{ahlfors1966}
+L.~V. Ahlfors, L.~V. Ahlfors, L.~V. Ahlfors, and L.~V. Ahlfors.
+\newblock {\em Complex analysis: an introduction to the theory of analytic
+  functions of one complex variable}, volume~2.
+\newblock McGraw-Hill New York, 1966.
+
 \bibitem{AskhGree14}
 T.~Askham and L.~Greengard.
 \newblock Norm-preserving discretization of integral equations for elliptic
@@ -95,5 +101,10 @@ J.~Ma, V.~Rokhlin, and S.~Wandzura.
 A.~J. MacLeod.
 \newblock Chebyshev expansions for {A}bramowitz functions.
 \newblock {\em Appl. Numer. Math.}, 10:129--137, 1992.
+
+\bibitem{strang1993}
+G.~Strang, G.~Strang, G.~Strang, and G.~Strang.
+\newblock {\em Introduction to linear algebra}, volume~3.
+\newblock Wellesley-Cambridge Press Wellesley, MA, 1993.
 
 \end{thebibliography}

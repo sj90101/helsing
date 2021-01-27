@@ -1,22 +1,91 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[fleqn,preprint]{elsarticle}
+\journal{Journal of Computational Physics}
 \usepackage{amsmath,amsthm,amsfonts,amssymb,mathrsfs}
 \usepackage{graphicx}
 \usepackage{subfigure}
+\usepackage{tabularx}
+
 \usepackage[latin1]{inputenc}
+
+\usepackage{caption} 
+\captionsetup[table]{skip=10pt}
+
+\usepackage[shortlabels]{enumitem}
+
+\usepackage{array,booktabs}
+\usepackage{siunitx}
+\setlength\tabcolsep{2pt}
+
+% theorem evironment etc.
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\be}{\begin{equation}}
+\newcommand{\ee}{\end{equation}}
+
+\newcommand{\ba}{\begin{aligned}}
+\newcommand{\ea}{\end{aligned}}
+
+\newcommand{\bea}{\begin{eqnarray}}
+\newcommand{\eea}{\end{eqnarray}}
+
 %\usepackage[swedish,english]{babel}
 \newcommand{\myvec}[1]{{\boldsymbol#1}}
 %\allowdisplaybreaks
 
 
+\def\lund{Centre for Mathematical Sciences,
+  Lund University, Box 118, 221 00 Lund, Sweden}
+
+\def\njit{Department of Mathematics Sciences,
+New Jersey Institute of Technology,\\
+Newark, New Jersey 07102, USA}
+
 
 \begin{document}
+
+\begin{frontmatter}
 
 \title{Solving Fredholm second kind integral equations with singular
   right-hand sides on non-smooth boundaries}
 
-\date{(\today)}
-\maketitle
+\author[lund]{Johan Helsing}
+\address[lund]{\lund}
+\ead{helsing@maths.lth.se}
 
+\author[njit]{Shidong Jiang}
+\address[njit]{\njit}
+\ead{shidong.jiang@njit.edu}
+
+
+\begin{abstract}
+  The RCIP method \cite{Hels18} is extended to solve Fredholm second kind
+  integral equations on non-smooth boundaries, with right-hand sides
+  that are singular at a finite discrete set of points. The method is
+  universal as it is independent of the nature of the singularity of
+  the right-hand sides. Very strong singularities such
+  as $\frac{1}{r^\alpha}$ with $\alpha$ very close to $1$ can be treated
+  in full machine precision. Furthermore, adaptive refinement is used
+  only in the recursive construction of the preconditioner, leading to
+  an optimal number of discretization points and superior stability
+  in the solve phase. The performance of the method is illustrated via
+  extensive numerical examples and its application to the integral
+  equation derived from the linearized BGKW kinetic equation for the steady
+  Couette flow.
+\end{abstract}
+
+\begin{keyword}
+  RCIP method, integral equation methods, second kind integral equation,
+  singular functions, non-smooth domain, linearized BGKW equation
+  \MSC 31A10 \sep 45B05 \sep 45E99 \sep 65R20
+\end{keyword}
+
+\end{frontmatter}
 
 \section{Introduction}
 \label{sec:intro}
@@ -53,7 +122,7 @@ behavior of $f$ is homogeneous on $\Gamma$ in the shape of a wedge and
 whether $K$ is scale invariant on such $\Gamma$, that information can
 be used to further improve the performance of our scheme.
 
-We shall solve~(\ref{eq:start}) numerically using Nyström
+We shall solve~(\ref{eq:start}) numerically using NystrÃ¶m
 discretization based on underlying composite $16$-point Gauss-Legendre
 quadrature and the parameterization $r(s)$ and then accelerate and
 stabilize the solution process using an extended version of the
@@ -71,7 +140,7 @@ right-hand side and consists of the following steps:
 \begin{itemize}
 \item Transform the SKIE at hand into a form where the layer density
   to be solved for is panelwise smooth.
-\item Use Nyström discretization to discretize the transformed SKIE on
+\item Use NystrÃ¶m discretization to discretize the transformed SKIE on
   a grid on a fine mesh, obtained from the coarse mesh by repeated
   subdivision of the panels closest to each $\gamma_j$.
 \item Compress the transformed and discretized SKIE so that it can be
@@ -82,20 +151,30 @@ right-hand side and consists of the following steps:
   to the compressed equation. This involves the use of a backward
   recursion.
 \end{itemize}
-The present work shows how to implement the steps in the above list
-for the SKIE~(\ref{eq:start}). The chief novelty concerns the first
-step, for which a new transformation is needed in view of the singular
-right-hand side $f$. This is the topic of Section~\ref{sec:transform}.
-Sections~\ref{sec:disc}, \ref{sec:forwrecur}, \ref{sec:hat}, and
-\ref{sec:backrecur} review modifications to the other steps in the
-list that follow from the introduction of the new transform. Numerical
-examples are presented in Section~\ref{sec:numerical}.
 
-In order to keep the paper short we concentrate on new development and
+In this paper, we extend the RCIP method to treat {\it singular}
+right-hand sides. The method is {\it universal} since algorithmic steps are completely
+independent of the nature of the singularities in the right-hand side function.
+The only information needed are the locations of singularities, which may or may 
+not coincide with the geometric singularities on the boundary curve. Very strong
+singularities can be treated in full machine precision. Indeed, we have
+studied the singularities of the form $\frac{1}{r^\alpha}$ for a wide range
+of $\alpha$ and our method works very well even for $\alpha=1+0.3i$.
+
+The paper is organized as follows.
+In Section~\ref{sec:transform}, a new transformation is introduced to treat
+the singular right-hand side $f$. Sections~\ref{sec:disc}, \ref{sec:forwrecur},
+\ref{sec:hat}, and \ref{sec:backrecur} present detailed modifications to the
+other steps in the list that follow from the introduction of the new transform.
+Numerical examples are presented in Section~\ref{sec:numerical}. Finally,
+we discuss the application of our new method to the integral equation
+derived from the linearized Bhatnagar-Gross-Krook-Welander (BGKW) kinetic
+equation for the steady Couette flow.
+
+In order to keep the presentation concise, we concentrate on new development and
 refer the reader to the recently updated compendium~\cite{Hels18} for
 details on the RCIP method. This compendium, in turn, contains
 references to original journal papers.
-
 
 \section{Transformed equation with smooth density}
 \label{sec:transform}
@@ -225,7 +304,7 @@ constitute the {\it fine grid}. The number of refinement levels,
 $n_{\rm sub}$, is chosen so that the operator $(I+K^\star)^{-1}$
 in~(\ref{eq:prec1}) is resolved to a desired precision.
 
-As mentioned in Section~\ref{sec:intro}, our Nyström discretization
+As mentioned in Section~\ref{sec:intro}, our NystrÃ¶m discretization
 relies on composite 16-point Gauss--Legendre quadrature. This means
 that an integral
 \begin{displaymath}
@@ -395,7 +474,8 @@ ${\bf R}$.
 
 A recursion for the non-trivial $64\times 64$ block of ${\bf R}_f$ can
 be derived in complete analogy with the derivation
-of~(\ref{eq:finalR}). The result is
+of~(\ref{eq:finalR}). See \ref{sec:rfderiv} for the key steps of the
+derivation. The result is
 \begin{multline}
 {\bf R}_{fi}={\bf P}_{W{\rm bc}}^T
 \left(\mathbb{F}\{{\bf R}_{i-1}^{-1}\}+{\bf I}_{\rm b}^\circ+
@@ -480,7 +560,7 @@ intializer ${\bf R}_0$ of~(\ref{eq:Rstart}) with the fixed-point
 matrix ${\bf R}_\ast$ obtained by running~(\ref{eq:fixedR}) until
 convergence. With the choice ${\bf R}_0={\bf R}_\ast$, it is enough to
 take $n_{\rm sub}=60$ steps in the recursion~(\ref{eq:finalR}). See,
-further, the discussion in~\cite[Section~12-13]{Hels18}.
+further, the discussion in~\cite[Sections~12--13]{Hels18}.
 
 In a procedure similar to that just described, it is also possible to
 replace the initializers ${\bf R}_{f0}$ and ${\bf r}_{f0}^\star$
@@ -501,9 +581,10 @@ iteration
 \label{eq:fixedRf}
 \end{multline}
 The fixed-point matrix ${\bf R}_{f\ast}$ can be found with direct
-methods solving a Sylvester equation. With the choices ${\bf
-  R}_{f0}={\bf R}_{f\ast}$ and ${\bf r}_{f0}^\star={\bf R}_{f\ast}{\bf
-  f}_{1{\rm b}}^\star$ it is enough to take $n_{\rm sub}=60$ steps in
+methods solving a Sylvester equation. With the choices
+${\bf R}_{f0}={\bf R}_{f\ast}$ and
+${\bf r}_{f0}^\star={\bf R}_{f\ast}{\bf f}_{1{\rm b}}^\star$
+it is enough to take $n_{\rm sub}=60$ steps in
 the recursions~(\ref{eq:finalRf}) and~(\ref{eq:finalRfvec}).
 
 We remark that efficient initializers can be found also under more
@@ -678,8 +759,8 @@ coming from discretizations of Fredholm integral equations of the
 second kind. The GMRES stopping criterion is set to machine epsilon in
 the estimated relative residual.
 
-
-\subsection{Test equation and test geometry}
+\subsection{A transmission problem for Laplace's equation}
+\subsubsection{Test equation and test geometry}
 
 We solve the SKIE~(\ref{eq:start}) with an integral operator $K$
 defined by its action on $\rho$ as
@@ -688,20 +769,25 @@ K\rho(r)=2\lambda\int_{\Gamma}\frac{\partial G}{\partial\nu}(r,r')
 \rho(r')\,{\rm d}\ell'\,,\quad r\in \Gamma\,.
 \label{eq:Kdef}
 \end{equation}
-Here $\lambda$ is a parameter set to $\lambda=0.5$, $\nu$ is the
-exterior unit normal, $G(r,r')$ is the fundamental solution to
-Laplace's equation in the plane
+Here $\lambda$ is a parameter set to $\lambda=0.5$, $\nu(r)$ is the
+exterior unit normal at position $r$ on $\Gamma$,
+$\partial/\partial\nu=\nu(r)\cdot\nabla$, $G(r,r')$ is the fundamental
+solution to Laplace's equation in the plane
 \begin{equation}
 G(r,r')=-\frac{1}{2\pi}\log|r-r'|\,,
 \end{equation}
-and $\Gamma$ is a closed contour with a corner at $\gamma=0$
+and $\Gamma$ is the closed contour with a corner at $\gamma=0$
 parameterized as
 \begin{equation}
 r(s)=\sin(\pi s)\left(\cos((s-0.5)\theta),\sin((s-0.5)\theta)\right)\,,
 \quad s\in[0,1]\,,
 \label{eq:gamma}
 \end{equation}
-where $\theta$ corresponds to the opening angle of the corner.
+where $\theta$ corresponds to the opening angle of the corner. With
+the particular choice~(\ref{eq:Kdef}) for $K$, the
+SKIE~(\ref{eq:start}) can model a transmission problem for Laplace's
+equation~\cite[Section~4]{Hels18}.
+
 
 In our experiments we shall use a coarse mesh that is sufficiently
 refined as to resolve~(\ref{eq:start}) away from $\gamma$, vary the
@@ -718,7 +804,7 @@ w_{{\rm fin}_j}
 and with $\boldsymbol{\rho}_{\rm fin}$ from~(\ref{eq:fff}).
 
 
-\subsection{Example with an analytical solution}
+\subsubsection{Example with an analytical solution}
 \label{sec:ana}
 
 We start with an example where the corner opening angle is set to
@@ -752,10 +838,13 @@ however, there is a limit solution as $\Re{\rm e}\{\alpha\}\to 1$.
 
 \begin{figure}[t]
 \centering 
-  \includegraphics[height=47mm]{circ50.pdf}
-  \includegraphics[height=47mm]{circ94.pdf}
-  \includegraphics[height=47mm]{circ99.pdf}
-  \includegraphics[height=47mm]{circ03i.pdf}
+  \includegraphics[height=42mm]{circ50.pdf}
+  \includegraphics[height=42mm]{circ94.pdf}
+
+  \vspace{4mm}
+  
+  \includegraphics[height=42mm]{circ99.pdf}
+  \includegraphics[height=42mm]{circ03i.pdf}
 \caption{\sf Convergence of $q$ with the number of distinct recursion 
   levels $n_{\rm sub}$ in the example of Section~\ref{sec:ana}. The
   singularity strengths $\alpha$ of~(\ref{eq:fcirc}) are taken as: (a)
@@ -775,14 +864,14 @@ reconstruction procedure of Section~\ref{sec:backrecur} is stable.
 
 Note, in Figure~\ref{fig:ana}(d), that for $\alpha=1+0.3{\rm i}$,
 which corresponds to a singular right-hand side $f$ that is not even
-in $L^1$, the scheme only looses only about two digits of accuracy.
-Note also that, thanks to the use of initializers, a number $n_{\rm
-  sub}=60$ of distinct recursion steps is more than enough to make $q$
+in $L^1$, the scheme only loses only about two digits of accuracy.
+Note also that, thanks to the use of initializers, a number
+$n_{\rm sub}=60$ of distinct recursion steps is more than enough to make $q$
 converge (to the achievable precision), irrespective of the value of
 $\alpha$.
 
 
-\subsection{A one-corner example}
+\subsubsection{A one-corner example}
 \label{sec:snow}
 
 We now consider an example where the corner opening angle
@@ -797,10 +886,13 @@ f(r)=\frac{1}{\lvert r\rvert^\alpha}+\log{\lvert r\rvert}\,,
 
 \begin{figure}[t]
 \centering 
-  \includegraphics[height=47mm]{snow50.pdf}
-  \includegraphics[height=47mm]{snow94.pdf}
-  \includegraphics[height=47mm]{snow99.pdf}
-  \includegraphics[height=47mm]{snow03i.pdf}
+  \includegraphics[height=42mm]{snow50.pdf}
+  \includegraphics[height=42mm]{snow94.pdf}
+
+  \vspace{4mm}
+  
+  \includegraphics[height=42mm]{snow99.pdf}
+  \includegraphics[height=42mm]{snow03i.pdf}
 \caption{\sf Convergence of $q$ with the number of distinct recursion 
   levels $n_{\rm sub}$ in the example of Section~\ref{sec:snow}. The
   singularity strengths $\alpha$ of~(\ref{eq:fsno}) are taken as: (a)
@@ -817,7 +909,7 @@ the value of $q_{\rm coa}$ obtained with $n_{\rm sub}=500$. For
 example, with $\alpha=0.94$ this value is $q\approx 63.53529437281905$
 and could be compared to the value $q\approx 63.53529437281894$,
 obtained with $29,\!088$ discretization points on the fine grid on
-$\Gamma$ using the $L^1$-norm-preserving Nyström discretization of
+$\Gamma$ using the $L^1$-norm-preserving NystrÃ¶m discretization of
 Askham and Greengard~\cite[Section 4]{AskhGree14}, which extends the
 $L^2$-inner-product-preserving discretization of Bremer~\cite[Section
 2]{Brem12}, in combination with compensated
@@ -828,73 +920,431 @@ reliable also in Figure~\ref{fig:snow}(c,d), where the norm-preserving
 discretization cannot be used due to memory constraints.
 
 We add that the execution of our code is very rapid. The computing
-time, per data point, in Figure~\ref{fig:snow} varies with $n_{\rm
-  sub}$ and also differs between $q_{\rm coa}$ and $q_{\rm fin}$, but
+time, per data point, in Figure~\ref{fig:snow} varies with
+$n_{\rm sub}$ and also differs between $q_{\rm coa}$ and $q_{\rm fin}$, but
 it is much less than a second for all the data points shown.
 
+\subsection{The exterior Dirichlet Helmholtz problem}
+The exterior Dirichlet problem for the Helmholtz equation has
+been considered in \cite[Section~18]{Hels18} in detail.
+Here we use this problem to illustrate that the solution can
+be evaluated accurately in the entire computational domain.
+The integral representation of the solution $U(r)$ and the
+resulting boundary integral equation are identical to those
+in \cite[Section~18]{Hels18}.
+\begin{enumerate}[(a)]
+\item {\it Singular right-hand side}\\
+Consider the exact solution
+\be
+U(r)=H_0^{(1)}(\omega|r|),
+\ee
+and the right-hand side function being its restriction on the boundary,
+where $H_0^{(1)}$ is the first kind Hankel function of order zero.
+That is, the field is generated by a monopole right at the corner.
+\item {\it Nearly singular right-hand side}\\
+Nearly singular right-hand side occurs perhaps more often in
+real physical applications. Here we consider the exact solution
+\be
+U(r)=H_1^{(1)}(\omega|r-r'|) \frac{x-x'}{|r-r'|},
+\ee
+with $r'=10^{-10}$, and the right-hand side being its restriction on $\Gamma$.
+That is, the field is generated by a dipole very close to the
+corner.
+\end{enumerate}
+The integral equation is solved using the method in this paper and
+the field is evaluated using the scheme in \cite[Section~20]{Hels18}.
+Figure~\ref{fig:ex2} shows the absolute error of the numerical solution
+to the exterior Dirichlet Helmholtz problem.
+\begin{figure}[t]
+\centering 
+  \includegraphics[trim=10 0 10 0,clip,height=45mm]{ex2a.eps}
+  \includegraphics[trim=10 0 10 0,clip,height=45mm]{ex2b.eps}
+  \caption{\sf The error in the solution $U(r)$ to the exterior Dirichlet
+    Helmholtz problem. The coarse grid on $\Gamma$ has 896 discretization points
+    and $U(r)$ is evaluated at 27760 points on a Cartesian grid in
+    $E$ with $\omega = 10$. The blue curve is the boundary $\Gamma$.
+    Left: a monopole with the source at $r'=(0,0)$ shown
+    as a red dot. Right: a dipole with the source at $r'=(10^{-10},0)$ shown as a
+    red dot.}
+\label{fig:ex2}
+\end{figure}
+
+\section{Application to the linearized BGKW equation for the Couette flow}
+\begin{table}[t]
+  \caption{The velocity $u$ at $x=1$ at sample values of the Knudsen number $k$.}
+  \sisetup{tight-spacing=true,exponent-product = \cdot,table-format=3.15}
+\centering
+\begin{tabular}{
+    S[table-format=3.1]
+    S[scientific-notation = true,table-format=5.15e-1]
+    S[scientific-notation = true,table-format=4.15e-1]
+    S[scientific-notation = true,table-format=3.1e-2]}
+  \toprule
+  ${k}$  & ${u(1)}$ { in \cite{Jiang16}} & ${u(1)}$ { (current)} & {Error}  \\
+  \midrule
+0.003 &  4.978915352789693e-01 &    4.978915352789141e-01  &   1.1e-13 \\
+0.01 &  4.930697807742208e-01 &    4.930697807741857e-01  &   7.1e-14 \\
+0.03 &  4.800058682766829e-01 &    4.800058682766719e-01  &   2.3e-14 \\
+0.1 &  4.412246409722421e-01 &    4.412246409722379e-01  &   9.6e-15 \\
+0.3 &  3.672125695500504e-01 &    3.672125695500505e-01  &   3.0e-16 \\
+1.0 &  2.518613399894732e-01 &    2.518613399894737e-01  &   2.2e-15 \\
+2.0 &  1.852462993740218e-01 &    1.852462993740217e-01  &   3.0e-16 \\
+3.0 &  1.504282444992075e-01 &    1.504282444992075e-01  &   0.0e+00 \\
+5.0 &  1.126351880294592e-01 &    1.126351880294592e-01  &   3.7e-16 \\
+7.0 &  9.171689613521435e-02 &    9.171689613521426e-02  &   9.1e-16 \\
+10.0 &  7.292211299328497e-02 &    7.292211299328492e-02  &   5.7e-16 \\
+30.0 &  3.381357342231838e-02 &    3.381357342231842e-02  &   1.0e-15 \\
+100.0 &  1.343072948081877e-02 &    1.343072948081874e-02  &   1.9e-15 \\
+ \bottomrule
+ \end{tabular}
+\label{table1}
+\end{table}
+
+In this section, we revisit the integral equation that is derived
+from the linearized BGKW equation for the steady Couette
+flow~\cite{Cercignani2000,Jiang16,Li2015}
+\begin{subequations}
+\begin{align}
+  &
+  u(x) 
+  - 
+  \frac{1}{k\sqrt{\pi}}
+  \int_{-1/2}^{1/2} J_{-1} \left(\frac{|x - y|}{k} \right) 
+  u(y) 
+  d y
+  =
+  f(x) ,
+\label{bgkw}
+  \\
+  &
+  f(x) 
+  =
+  \frac{1}{2\sqrt{\pi}}
+  \left[ 
+    J_0\left(\frac{1/2-x}{k}\right)
+    -
+    J_0\left(\frac{1/2+x}{k}\right)
+  \right],
+\label{bgkwrhs}
+\end{align}
+\end{subequations}
+%
+where the parameter $k$ is the Knudsen number and $J_n$ is the $n$-th
+order Abramowitz function defined by
+%
+\begin{equation}
+  J_n(x)
+  =
+  \int_0^\infty t^n e^{-t^2-x/t} d t ,
+  \quad
+  n \geq -1.
+\label{abram}
+\end{equation}
+%
+See, for example, \cite{Gimbutas20} and references therein for the
+properties of Abramowitz functions and an accurate numerical
+scheme of evaluating them.
+The BGKW equation has been studied in \cite{Jiang16}, where it has been shown
+that the solution of \eqref{bgkw} contains singular terms $(x \ln x)^n$
+for $n \in \mathbb{N} := \{1,\, 2,\, \ldots\}$ at the end points.
+It is known that the kernel function $J_{-1}(x)$ has both absolute value
+and logarithmic singularities at $x=0$, and that the right hand side
+function \eqref{bgkwrhs} has $x \ln x$ singularity at the end points.
+Some benchmark calculation has been carried out in \cite{Jiang16},
+using dyadic refinement towards the end points to treat the
+singularities of the solution and the right hand side function, and generalized
+Gaussian quadrature \cite{Ma96} to treat the kernel singularities. 
+
+\begin{table}[t]
+  \caption{The stress $P_{xy}$ at sample values of the Knudsen number $k$.}
+  \sisetup{tight-spacing=true,exponent-product = \cdot,table-format=3.15}
+\centering
+\begin{tabular}{
+    S[table-format=3.1]
+    S[scientific-notation = true,table-format=5.15e-1]
+    S[scientific-notation = true,table-format=4.15e-1]
+    S[scientific-notation = true,table-format=3.1e-2]}
+  \toprule
+  ${k}$  & ${P_{xy}}$ { in \cite{Jiang16}} & ${P_{xy}}$ { (current)} & {Error}  \\
+  \midrule
+0.003 &  -1.490909702131201e-03 &    -1.490909702132549e-03  &   9.0e-13 \\
+0.01  &  -4.900405009657547e-03 &    -4.900405009658500e-03  &   1.9e-13 \\
+0.03  &  -1.413798601526842e-02 &    -1.413798601526858e-02  &   1.2e-14 \\
+0.1   &  -4.155607782558620e-02 &    -4.155607782558633e-02  &   3.2e-15 \\
+0.3   &  -9.344983511356682e-02 &    -9.344983511356700e-02  &   1.9e-15 \\
+1.0   &  -1.694625753368226e-01 &    -1.694625753368225e-01  &   3.3e-16 \\
+2.0   &  -2.083322536749375e-01 &    -2.083322536749375e-01  &   0.0e+00 \\
+3.0   &  -2.266437497658084e-01 &    -2.266437497658084e-01  &   0.0e+00 \\
+5.0   &  -2.446632678455994e-01 &    -2.446632678455994e-01  &   0.0e+00 \\
+7.0   &  -2.536943539674479e-01 &    -2.536943539674479e-01  &   0.0e+00 \\
+10.0  &  -2.611624603488405e-01 &    -2.611624603488404e-01  &   2.1e-16 \\
+30.0  &  -2.743853873277227e-01 &    -2.743853873277227e-01  &   2.0e-16 \\
+100.0 &  -2.796682147138912e-01 &    -2.796682147138912e-01  &   2.0e-16 \\
+ \bottomrule
+ \end{tabular}
+\label{table2}
+\end{table}
+
+\begin{table}[t]
+  \caption{The half-channel mass flow rate $Q$ at 
+    sample values of the Knudsen number $k$.}
+  \sisetup{tight-spacing=true,exponent-product = \cdot}
+\centering
+\begin{tabular}{S[table-format=3.1]
+    % without table-format, each column will have huge white space on
+    % the left side of numbers. Here 4.15e-1 means: 4 spaces in front
+    % of the decimal sign; 15 spaces after the decimal sign; e needs
+    % space; minus sign needs space; 1 digit for the exponent.
+    S[scientific-notation = true,table-format=4.15e-1]
+    S[scientific-notation = true,table-format=3.15e-1]
+    S[scientific-notation = true,table-format=3.1e-2]}
+  \toprule
+  ${k}$  & ${Q}$ { in \cite{Jiang16}} & ${Q}$ { (current)} & {Error}  \\
+  \midrule
+0.003 &  1.242445655299172e-01 &    1.242445655299270e-01 &    7.9e-14 \\
+0.01  &  1.225330275292623e-01 &    1.225330275292726e-01 &    8.4e-14 \\
+0.03  &  1.180147037188893e-01 &    1.180147037188903e-01 &    8.1e-15 \\
+0.1   &  1.057028408172292e-01 &    1.057028408172295e-01 &    3.2e-15 \\
+0.3   &  8.560111699820618e-02 &    8.560111699820629e-02 &    1.3e-15 \\
+1.0   &  5.804708735555459e-02 &    5.804708735555461e-02 &    3.6e-16 \\
+2.0   &  4.281659776113917e-02 &    4.281659776113916e-02 &    1.6e-16 \\
+3.0   &  3.489298506190833e-02 &    3.489298506190833e-02 &    0.0e+00 \\
+5.0   &  2.627042060967383e-02 &    2.627042060967383e-02 &    1.3e-16 \\
+7.0   &  2.147460412330841e-02 &    2.147460412330841e-02 &    1.6e-16 \\
+10.0  &  1.714449048590649e-02 &    1.714449048590649e-02 &    0.0e+00 \\
+30.0  &  8.043009085700258e-03 &    8.043009085700261e-03 &    4.3e-16 \\
+100.0 &  3.226757181742400e-03 &    3.226757181742400e-03 &    1.3e-16 \\
+ \bottomrule
+ \end{tabular}
+\label{table3}
+\end{table}
+
+
+We have implemented the current scheme to solve \eqref{bgkw}. The kernel-split
+quadrature is applied to treat the kernel singularity: the correction
+to the logarithmic singularity was done in \cite{Hels09JCP}; the correction
+on diagonal blocks for the absolute value singularity can be derived easily
+in an identical manner; the splitting of the kernel into various parts is done
+using either the series expansion of the Abramowitz function~\cite{abram53} or the
+Chebyshev expansion for each part as in \cite{macleod1992anm}. When the Knudsen
+number is low, the kernel is sharply peaked at the origin. A slightly modified
+upsampling scheme in \cite{klinteberg19} is used to resolve the sharp peak
+of the kernel accurately and efficiently. Here the modification is that
+the exact centering in \cite{klinteberg19} is not enforced for local adaptive
+panels for each target. Instead, the so-called level-restricted property
+\cite{ethridge2001sisc},
+i.e., sizes of adjacent panels can differ at most by a factor of 2,
+is used to ensure the accuracy in the calculatin of the integrals.
+
+We have repeated the calculations in \cite{Jiang16} using the current scheme.
+For Knudsen number $k\ge 0.1$,
+8 panels are used for the whole interval $[0,1]$; for $k<0.1$, 16 panels are used.
+$n_{\rm sub}$ is set to $40$ for all values of the Knudsen number.
+Tables~\ref{table1}--\ref{table3} list the values of the velocity at $x=1$,
+the stress $P_{xy}$ \cite[Eq.~(43)]{Jiang16} and
+the half-channel mass flow rate $Q$ \cite[Eq.~(42)]{Jiang16}
+at sample values of the Knudsen number $k$,
+where the second column contains the values in \cite{Jiang16}, the third
+column contains the values using the current scheme, and the last column contains
+relative errors of these two values. Here $u(1)$ is obtained via the backward
+recursion in Section~\ref{sec:backrecur}, $P_{xy}$ and $Q$ are calculated using the
+velocity on the coarse grid with special quadrature applied to treat the
+logarithmic singularity at $x=0.5$ for $P_{xy}$.
+It is clear that the numerical results agree with those in \cite{Jiang16} to
+near machine precision for $k\ge 0.1$, and to 12 digit accuracy at $k=0.003$.
+We observe numerically that the condition number of the integral equation \eqref{bgkw}
+increases as $k$ decreases, reaching about $20,000$ for $k=0.003$. Thus, 12 digit
+accuracy is about the highest precision one can achieve using double precision arithmetic. 
+
+The current scheme is much more efficient as compared with the one used
+in \cite{Jiang16}. For $k=0.003$, the computation takes about $0.2$ second
+of {\rm CPU} time, and for $k=10$, the computation takes about $0.01$ second
+of {\rm CPU} time or less. In \cite{Jiang16}, the timing results are $62.8$
+and $23.9$ seconds, respectively. The RCIP method eliminates the
+dyadic refinement towards the end points in the solve phase,
+leading to much fewer number of discrezation points and much smaller system matrices.
+Its full machine precision accuracy also removes the need
+of using quadruple precision arithmetic. Finally, the preconditioner
+${\bf R}$ also reduces the number of {\rm GMRES} iterations. Indeed,
+for $k=0.003$, the number of {\rm GMRES} iterations required is $106$,
+whereas $430$ was reported in \cite{Jiang16}; for $k=10$, only $7$ iterations
+are needed to reach full double precision. All of these factors result in
+significant reduction in the computational cost, i.e., a speedup of more
+than $300$.
 
 \section{Conclusions}
 
 Finding efficient solvers for SKIEs on non-smooth boundaries is a
-field with substantial recent activity, also in two dimensions... Most
-solvers only work well for smooth right hand sides and may also
+field with substantial recent activities. However, almost all existing
+methods only work well for smooth right hand sides and may also
 involve a substantial amount of operator-specific analysis and
-precomputed quantities. In contrast, our proposed scheme for singular
-right-hand sides computes all intermediary quantities needed
-on-the-fly and only involves a bare minimum of analysis. The scheme is
-fast and accurate. The only drawback is that we have not found very
-many applications for it besides, possibly, the linearized BGKW
-equation~\cite{Jiang16}. All suggestions for further applications are
-welcome.
-
-\section*{Acknowledgement}
-
-\noindent
-This work was supported by the Swedish Research Council under contract
-621-2014-5159.
+precomputed quantities. In contrast, the method constructed in
+this paper for singular and nearly singular right-hand sides computes
+all intermediary quantities needed on-the-fly and only involves a bare
+minimum of analysis. The method is both fast and accurate and is expected
+to have broad impacts and applications to the field of integral equation
+methods and beyond.
 
 
-\begin{small}
-\begin{thebibliography}{00}
+\section*{Acknowledgments}
 
-\bibitem{AskhGree14} T. Askham and L. Greengard, `Norm-preserving
-  discretization of integral equations for elliptic PDEs with internal
-  layers I: The one-dimensional case', SIAM Rev., {\bf 56}, 625--641
-  (2014).
+J. Helsing was supported by the Swedish Research Council under contract
+2015-03780. S. Jiang was supported by the United States National Science
+Foundation under grant DMS-1720405, and by the Flatiron Institute, a division
+of the Simons Foundation.
 
-\bibitem{Brem12} J. Bremer, `On the Nyström discretization of integral
-  equations on planar curves with corners', Appl. Comput. Harmon.
-  Anal., {\bf 32}, 45--64 (2012).
-  
-\bibitem{Hels09JCP} J. Helsing, `Integral equation methods for
-  elliptic problems with boundary conditions of mixed type', J.
-  Comput. Phys., {\bf 228}, 8892--8907 (2009).
+\appendix
+\section{Derivation of \eqref{eq:finalRf}}
+\label{sec:rfderiv}
+We outline the derivation of the forward recursion
+formula \eqref{eq:finalRf} for ${\bf R}_f$. First, we prove the following
+lemma.
+\begin{lemma}
+  Suppose that ${\bf A}$ is an invertible $m\times m$ matrix, ${\bf B}$
+  is an $n\times n$ matrix, ${\bf U}$ is an $n\times m$ matrix,
+  and ${\bf V}$ is an $m\times n$ matrix with $m\ge n$. Suppose further that
+  ${\bf U} {\bf A}^{-1}{\bf V}$ and ${\bf A}+{\bf V}{\bf B}{\bf U}$
+  are both invertible. Then
+  \be
+     {\bf U}({\bf A}+{\bf V}{\bf B}{\bf U})^{-1}{\bf V} =
+     \left(({\bf U} {\bf A}^{-1}{\bf V})^{-1}+{\bf B}\right)^{-1},
+     \label{rectinversion}
+  \ee
+  \be
+     {\bf U}({\bf A}+{\bf V}{\bf B}{\bf U})^{-1} =
+     \left(({\bf U} {\bf A}^{-1}{\bf V})^{-1}
+     +{\bf B}\right)^{-1}({\bf U} {\bf A}^{-1}{\bf V})^{-1}{\bf U} {\bf A}^{-1}.
+     \label{rectinversion2}
+  \ee
+\end{lemma}
 
-\bibitem{Hels18} J. Helsing, `Solving integral equations on piecewise
-  smooth boundaries using the RCIP method: a tutorial',
-  arXiv:1207.6737v9 [physics.comp-ph] (revised 2018).
-  
-\bibitem{HelsJian18} J. Helsing and S. Jiang, `On integral equation
-  methods for the first Dirichlet problem of the biharmonic and
-  modified biharmonic equations', SIAM J. Sci. Comput., {\bf 40},
-  A2609--A2630, (2018).
-
-\bibitem{Hend81} H.V. Henderson and S.R. Searle, `On deriving the
-  inverse of a sum of matrices', SIAM Rev. {\bf 23}, 53--60 (1981).
-
-\bibitem{High96} N.J. Higham, {\it Accuracy and stability of numerical
-    algorithms}, SIAM, Philadelphia, 1996, 92--97.
-  
-\bibitem{Jiang16} S. Jiang and L.-S. Luo `Analysis and accurate
-  numerical solutions of the integral equation derived from the
-  linearized BGKW equation for the steady Couette flow', J. Comput.
-  Phys., {\bf 316}, 416--434 (2016).
-  
-\bibitem{Kaha65} W. Kahan, `Further remarks on reducing truncation
-  errors', Comm. ACM, {\bf 8}, 40 (1965).
-
-\end{thebibliography}
-\end{small}
-
+\begin{proof}
+Introduce a complex parameter $\lambda$ and consider
+$({\bf A}+\lambda {\bf V}{\bf B}{\bf U})^{-1}$. When $\lambda$
+is sufficiently small, the following Taylor expansion is
+valid
+\be
+({\bf A}+\lambda {\bf V}{\bf B}{\bf U})^{-1}
+={\bf A}^{-1}
+-\lambda {\bf A}^{-1}{\bf V}{\bf B}{\bf U}{\bf A}^{-1}
++\lambda^2 {\bf A}^{-1}{\bf V}{\bf B}{\bf U}{\bf A}^{-1}{\bf V}{\bf B}{\bf U}{\bf A}^{-1}
+-\ldots,
+\label{abinv}
+\ee
+Mutiplying both sides of \eqref{abinv} with ${\bf U}$ from the left and
+with ${\bf V}$ from the right and regrouping, we obtain
+\be
+\ba
+{\bf U}({\bf A}+\lambda{\bf V}{\bf B}{\bf U})^{-1}{\bf V} &=
+{\bf U} {\bf A}^{-1}{\bf V} - \lambda \left({\bf U} {\bf A}^{-1}{\bf V}\right){\bf B}
+\left({\bf U} {\bf A}^{-1}{\bf V}\right)\\
+&+\lambda^2\left({\bf U} {\bf A}^{-1}{\bf V}\right) {\bf B}\left({\bf U} {\bf A}^{-1}{\bf V}\right){\bf B}\left({\bf U} {\bf A}^{-1}{\bf V}\right)-\ldots\\
+&=\left(\left({\bf U} {\bf A}^{-1}{\bf V}\right)^{-1}+\lambda{\bf B}\right)^{-1},
+\label{abinv2}
+\ea
+\ee
+where the second equality follows from the application of the Taylor expansion
+in the reverse order.
+By the cofactor formula of the matrix inverse and the so-called big formula for the matrix
+determinant~\cite{strang1993}, both sides of \eqref{abinv2} are rational
+functions of $\lambda$.
+Since these two rational functions are equal in a small neighborhood of the origin
+in the complex plane, they must be equal everywhere in the whole complex plane
+by analytic continuation \cite{ahlfors1966}.
+Setting $\lambda=1$ in \eqref{abinv2}, we establish \eqref{rectinversion} and the
+invertibility of $({\bf U} {\bf A}^{-1}{\bf V})^{-1}+{\bf B}$ simultaneously.
+\eqref{rectinversion2} can be proved in an almost identical manner.
+\end{proof}
+Now, similar to Eqs. (D.1) and (D.6) in \cite{Hels18}, we have
+\be
+{\bf R}_{fi}={\bf P}_{Wi{\rm ac}}^T({\bf I}_{i{\rm a}}+{\bf K}_{i{\rm a}})^{-1}{\bf P}_{fi{\rm ac}},
+\ee
+and
+\be
+{\bf R}_{fi}={\bf P}_{W{\rm bc}}^T{\bf P}_{Wi{\rm ab}}^T
+({\bf I}_{i{\rm a}}+ \mathbb{F}\{{\bf K}_{(i-1){\rm a}}\}+{\bf P}_{i{\rm ab}}
+{\bf K}_{i{\rm b}}^\circ
+{\bf P}_{Wi{\rm ab}}^T)^{-1}
+{\bf P}_{fi{\rm ab}}{\bf P}_{fi{\rm bc}},
+\label{a6}
+\ee
+%
+Applying \eqref{rectinversion2}, we obtain
+\be
+\ba
+&{\bf P}_{Wi{\rm ab}}^T
+({\bf I}_{i{\rm a}}+ \mathbb{F}\{{\bf K}_{(i-1){\rm a}}\}+{\bf P}_{i{\rm ab}}
+{\bf K}_{i{\rm b}}^\circ{\bf P}_{Wi{\rm ab}}^T)^{-1}=\\
+&\left[
+  \left({\bf P}_{Wi{\rm ab}}^T({\bf I}_{i{\rm a}}+\mathbb{F}\{{\bf K}_{(i-1){\rm a}}\})^{-1}
+  {\bf P}_{i{\rm ab}}\right)^{-1}
+  +{\bf K}_{i{\rm b}}^\circ\right]^{-1}\\
+& \cdot \left({\bf P}_{Wi{\rm ab}}^T({\bf I}_{i{\rm a}}+\mathbb{F}\{{\bf K}_{(i-1){\rm a}}\})^{-1}
+  {\bf P}_{i{\rm ab}}\right)^{-1}
+  {\bf P}_{Wi{\rm ab}}^T({\bf I}_{i{\rm a}}+\mathbb{F}\{{\bf K}_{(i-1){\rm a}}\})^{-1}.
+\label{a7}
+\ea
+\ee
+%
+\begin{figure}[t]
+\centering 
+  \includegraphics[trim=50 20 50 20,clip,height=45mm]{figa1a.eps}
+  \includegraphics[trim=50 20 50 20,clip,height=45mm]{figa1b.eps}
+  \caption{\sf Nonzero patterns of $\mathbb{F}\{{\bf R}_{i-1}^{-1}\}$
+    and $\mathbb{F}\{{\bf R}_{f(i-1)}\}$
+    (left) and ${\bf I}_{\rm b}^\circ$ (right).}
+\label{fig:a1}
+\end{figure}
+%
+Recall that Eq. (D.10) in \cite{Hels18} states that
+\be
+\mathbb{F}\{{\bf R}_{i-1}\}+{\bf I}_{\rm b}^\circ =
+{\bf P}_{W{\rm bc}}^T
+({\bf I}_{i{\rm a}}+\mathbb{F}\{{\bf K}_{(i-1){\rm a}}\})^{-1}
+{\bf P}_{i{\rm ab}}.
+\label{a8}
+\ee
+We observe that $\mathbb{F}\{{\bf R}_{i-1}\}$ places ${\bf R}_{i-1}$
+in the center $4N_{{\rm gl}}\times 4N_{{\rm gl}}$ block with $N_{{\rm gl}}$
+the number of Gauss-Legendre nodes on each panel, and 
+the nonzero blocks of ${\bf I}_{\rm b}^\circ$ are the identity matrix of size
+$N_{{\rm gl}}$ in the top and bottom diagonal blocks (see Figure \ref{fig:a1}).
+Thus,
+\be
+\mathbb{F}\{{\bf R}_{i-1}^{-1}\}+{\bf I}_{\rm b}^\circ =
+\left({\bf P}_{W{\rm bc}}^T
+({\bf I}_{i{\rm a}}+\mathbb{F}\{{\bf K}_{(i-1){\rm a}}\})^{-1}
+{\bf P}_{i{\rm ab}}\right)^{-1}.
+\label{a9}
+\ee
+Furthermore, a derivation almost identical to that of \eqref{a8}
+leads to
+\be
+\mathbb{F}\{{\bf R}_{f(i-1)}\}+{\bf I}_{\rm b}^\circ =
+{\bf P}_{W{\rm bc}}^T
+({\bf I}_{i{\rm a}}+\mathbb{F}\{{\bf K}_{(i-1){\rm a}}\})^{-1}
+{\bf P}_{fi{\rm ab}}.
+\label{a10}
+\ee
+Combining \eqref{a6}--\eqref{a10}, we obtain
+\be
+{\bf R}_{fi}={\bf P}_{W{\rm bc}}^T
+\left(\mathbb{F}\{{\bf R}_{i-1}^{-1}\}+{\bf I}_{\rm b}^\circ+
+{\bf K}_{i{\rm b}}^\circ\right)^{-1}
+\left(\mathbb{F}\{{\bf R}_{i-1}^{-1}\}+{\bf I}_{\rm b}^\circ\right)
+\left(\mathbb{F}\{{\bf R}_{f(i-1)}\}+{\bf I}_{\rm b}^\circ\right)
+{\bf P}_{fi{\rm bc}}.
+\label{a11}
+\ee
+Finally, we arrive at \eqref{eq:finalRf} by observing that
+\be
+\left(\mathbb{F}\{{\bf R}_{i-1}^{-1}\}+{\bf I}_{\rm b}^\circ\right)
+\left(\mathbb{F}\{{\bf R}_{f(i-1)}\}+{\bf I}_{\rm b}^\circ\right)
+=\mathbb{F}\{{\bf R}_{i-1}^{-1}{\bf R}_{f(i-1)}\}+{\bf I}_{\rm b}^\circ,
+\ee
+due to the nonzero patterns of the involved matrices
+shown in Figure \ref{fig:a1}.
+\bibliographystyle{abbrv}
+\bibliography{srhs}
 
 \end{document}

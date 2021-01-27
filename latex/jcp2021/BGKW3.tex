@@ -480,7 +480,7 @@ intializer ${\bf R}_0$ of~(\ref{eq:Rstart}) with the fixed-point
 matrix ${\bf R}_\ast$ obtained by running~(\ref{eq:fixedR}) until
 convergence. With the choice ${\bf R}_0={\bf R}_\ast$, it is enough to
 take $n_{\rm sub}=60$ steps in the recursion~(\ref{eq:finalR}). See,
-further, the discussion in~\cite[Section~12-13]{Hels18}.
+further, the discussion in~\cite[Section~12--13]{Hels18}.
 
 In a procedure similar to that just described, it is also possible to
 replace the initializers ${\bf R}_{f0}$ and ${\bf r}_{f0}^\star$
@@ -688,20 +688,25 @@ K\rho(r)=2\lambda\int_{\Gamma}\frac{\partial G}{\partial\nu}(r,r')
 \rho(r')\,{\rm d}\ell'\,,\quad r\in \Gamma\,.
 \label{eq:Kdef}
 \end{equation}
-Here $\lambda$ is a parameter set to $\lambda=0.5$, $\nu$ is the
-exterior unit normal, $G(r,r')$ is the fundamental solution to
-Laplace's equation in the plane
+Here $\lambda$ is a parameter set to $\lambda=0.5$, $\nu(r)$ is the
+exterior unit normal at position $r$ on $\Gamma$,
+$\partial/\partial\nu=\nu(r)\cdot\nabla$, $G(r,r')$ is the fundamental
+solution to Laplace's equation in the plane
 \begin{equation}
 G(r,r')=-\frac{1}{2\pi}\log|r-r'|\,,
 \end{equation}
-and $\Gamma$ is a closed contour with a corner at $\gamma=0$
+and $\Gamma$ is the closed contour with a corner at $\gamma=0$
 parameterized as
 \begin{equation}
 r(s)=\sin(\pi s)\left(\cos((s-0.5)\theta),\sin((s-0.5)\theta)\right)\,,
 \quad s\in[0,1]\,,
 \label{eq:gamma}
 \end{equation}
-where $\theta$ corresponds to the opening angle of the corner.
+where $\theta$ corresponds to the opening angle of the corner. With
+the particular choice~(\ref{eq:Kdef}) for $K$, the
+SKIE~(\ref{eq:start}) can model a transmission problem for Laplace's
+equation~\cite[Section~4]{Hels18}.
+
 
 In our experiments we shall use a coarse mesh that is sufficiently
 refined as to resolve~(\ref{eq:start}) away from $\gamma$, vary the
@@ -851,7 +856,7 @@ welcome.
 
 \noindent
 This work was supported by the Swedish Research Council under contract
-621-2014-5159.
+2015-03780.
 
 
 \begin{small}
