@@ -1,13 +1,13 @@
 # Fdb version 3
-["bibtex out/bgkw3"] 1611720227 "out/bgkw3.aux" "out/bgkw3.bbl" "out/bgkw3" 1611720677
+["bibtex out/bgkw3"] 1611727531 "out/bgkw3.aux" "out/bgkw3.bbl" "out/bgkw3" 1611728174
   "/usr/share/texlive/texmf-dist/bibtex/bst/base/abbrv.bst" 1292289607 20329 b5fed53e10044d0f8112183785c759b1 ""
-  "out/bgkw3.aux" 1611720228 9627 eeb6313de2dc9a51d6626117d3a7f6f7 ""
+  "out/bgkw3.aux" 1611728173 9627 1a02cf462428b7d50b5342bcafe88eb4 ""
   "out/bgkw3.bcf" 0 -1 0 ""
   "srhs.bib" 1611629065 6608 95b88b5c07b0e8c4a637de60cd588963 ""
   (generated)
   "out/bgkw3.bbl"
   "out/bgkw3.blg"
-["pdflatex"] 1611720227 "bgkw3.tex" "out/bgkw3.pdf" "bgkw3" 1611720677
+["pdflatex"] 1611728172 "bgkw3.tex" "out/bgkw3.pdf" "bgkw3" 1611728174
   "/etc/texmf/web2c/texmf.cnf" 1545021928 475 c0e671620eb5563b2130f56340a5fde8 ""
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1272929888 3287 e6b82fe08f5336d4d5ebc73fb1152e87 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/adobe/symbol/psyr.tfm" 1136768653 1408 5937f58aa508ea2cea4901c07d10f5fe ""
@@ -144,7 +144,7 @@
   "/usr/share/texmf/web2c/texmf.cnf" 1488610416 31340 0f53f8665296bf8fe6c697f9505e31d8 ""
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1546743190 1703830 ddae0bce83fcb7695479084b7b6c67c7 ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1545100859 719477 1431fe7fabeb111b49e3151c9e1dab83 ""
-  "bgkw3.tex" 1611719342 58865 bca594aa502c14a8d695bee6a4691645 ""
+  "bgkw3.tex" 1611728172 59132 a71f11f872bedaab3ca222e749a75377 ""
   "circ03i.pdf" 1568058018 42982 592950c43e708254058bed050021cf4f ""
   "circ50.pdf" 1568058078 41263 dedaa67c2f5beaf9381639af014e2585 ""
   "circ94.pdf" 1568058080 41890 c3ca25a6180d8dbd322e318149688d00 ""
@@ -154,9 +154,9 @@
   "ex2b.eps" 1611719659 154170 8b07139139b24de2637f7c98258819b5 ""
   "figa1a.eps" 1611706729 324607 e488a071963626c972723bcea828e646 ""
   "figa1b.eps" 1611706743 13058 3bbabaa9fe37623924a30e21d6f46c68 ""
-  "out/bgkw3.aux" 1611720228 9627 eeb6313de2dc9a51d6626117d3a7f6f7 ""
-  "out/bgkw3.bbl" 1611720227 3737 82a72ed854ce1ad5475d840d20d8f21a "bibtex out/bgkw3"
-  "out/bgkw3.spl" 1611720227 0 d41d8cd98f00b204e9800998ecf8427e ""
+  "out/bgkw3.aux" 1611728173 9627 1a02cf462428b7d50b5342bcafe88eb4 ""
+  "out/bgkw3.bbl" 1611727531 3737 82a72ed854ce1ad5475d840d20d8f21a "bibtex out/bgkw3"
+  "out/bgkw3.spl" 1611728172 0 d41d8cd98f00b204e9800998ecf8427e ""
   "snow03i.pdf" 1568058085 47002 bb696e21340fb88770addf6b254374aa ""
   "snow50.pdf" 1568058087 45491 4202f5802e8063c6beb7047df0c30788 ""
   "snow94.pdf" 1568058089 46159 f02e667014dba7a78783bf918f50c285 ""
@@ -165,7 +165,7 @@
   "subsets.pdf" 1568058016 11093 251e0e77664306d7621278e24f7af19f ""
   "types.pdf" 1568058014 6677 f56e126a4944e7a7304bcf64dc391cc2 ""
   (generated)
-  "out/bgkw3.spl"
   "out/bgkw3.pdf"
-  "out/bgkw3.log"
   "out/bgkw3.aux"
+  "out/bgkw3.log"
+  "out/bgkw3.spl"

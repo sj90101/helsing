@@ -1299,33 +1299,41 @@ Applying \eqref{rectinversion2}, we obtain
 Recall that Eq. (D.10) in \cite{Hels18} states that
 \be
 \mathbb{F}\{{\bf R}_{i-1}\}+{\bf I}_{\rm b}^\circ =
-{\bf P}_{W{\rm bc}}^T
+{\bf P}_{Wi{\rm ab}}^T
 ({\bf I}_{i{\rm a}}+\mathbb{F}\{{\bf K}_{(i-1){\rm a}}\})^{-1}
 {\bf P}_{i{\rm ab}}.
 \label{a8}
 \ee
 We observe that $\mathbb{F}\{{\bf R}_{i-1}\}$ places ${\bf R}_{i-1}$
-in the center $4N_{{\rm gl}}\times 4N_{{\rm gl}}$ block with $N_{{\rm gl}}$
-the number of Gauss-Legendre nodes on each panel, and 
-the nonzero blocks of ${\bf I}_{\rm b}^\circ$ are the identity matrix of size
+in the center $4N_{{\rm gl}}\times 4N_{{\rm gl}}$ block with zero padding
+in a $6N_{{\rm gl}}\times 6N_{{\rm gl}}$ matrix, and the nonzero blocks
+of ${\bf I}_{\rm b}^\circ$ are the identity matrix of size
 $N_{{\rm gl}}$ in the top and bottom diagonal blocks (see Figure \ref{fig:a1}).
+Here $N_{{\rm gl}}$ is the number of Gauss-Legendre nodes on each panel,
 Thus,
 \be
 \mathbb{F}\{{\bf R}_{i-1}^{-1}\}+{\bf I}_{\rm b}^\circ =
-\left({\bf P}_{W{\rm bc}}^T
+\left({\bf P}_{Wi{\rm ab}}^T
 ({\bf I}_{i{\rm a}}+\mathbb{F}\{{\bf K}_{(i-1){\rm a}}\})^{-1}
 {\bf P}_{i{\rm ab}}\right)^{-1}.
 \label{a9}
 \ee
-Furthermore, a derivation almost identical to that of \eqref{a8}
-leads to
+Similarly,
 \be
-\mathbb{F}\{{\bf R}_{f(i-1)}\}+{\bf I}_{\rm b}^\circ =
-{\bf P}_{W{\rm bc}}^T
+\ba
+\mathbb{F}\{{\bf R}_{f(i-1)}\}&=
+\mathbb{F}\{{\bf P}_{W(i-1){\rm ac}}^T({\bf I}_{(i-1){\rm a}}+{\bf K}_{(i-1){\rm a}})^{-1}
+{\bf P}_{f(i-1){\rm ac}}\}\\
+&=
+{\bf P}_{Wi{\rm ab}}^T
 ({\bf I}_{i{\rm a}}+\mathbb{F}\{{\bf K}_{(i-1){\rm a}}\})^{-1}
-{\bf P}_{fi{\rm ab}}.
+{\bf P}_{fi{\rm ab}}
+-{\bf I}_{\rm b}^\circ,
 \label{a10}
+\ea
 \ee
+where the second equality uses
+$\left({\bf P}_{Wi{\rm ab}}^T{\bf P}_{fi{\rm ab}}\right)^\circ={\bf I}_{\rm b}^\circ$.
 Combining \eqref{a6}--\eqref{a10}, we obtain
 \be
 {\bf R}_{fi}={\bf P}_{W{\rm bc}}^T
