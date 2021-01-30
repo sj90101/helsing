@@ -11,7 +11,16 @@ set(gca,'xticklabel',[])
 set(gca,'ytick',[])
 set(gca,'yticklabel',[])
 xlabel('')
-print('faction.eps','-depsc')
+print('figa1a.eps','-depsc')
+
+spy(1-k)
+set(gca,'xtick',[])
+set(gca,'xticklabel',[])
+set(gca,'ytick',[])
+set(gca,'yticklabel',[])
+xlabel('')
+print('figa1b.eps','-depsc')
+
 ind1=1:16;
 ind2=81:96;
 k2(ind1,ind1)=eye(16);
@@ -23,4 +32,4 @@ set(gca,'xticklabel',[])
 set(gca,'ytick',[])
 set(gca,'yticklabel',[])
 xlabel('')
-print('ib.eps','-depsc')
+print('figa1c.eps','-depsc')

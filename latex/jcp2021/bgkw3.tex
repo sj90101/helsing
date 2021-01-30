@@ -1,22 +1,47 @@
 \documentclass[fleqn,preprint]{elsarticle}
 \journal{Journal of Computational Physics}
-\usepackage{amsmath,amsthm,amsfonts,amssymb,mathrsfs}
+\usepackage{amsmath,amsthm,amsfonts,amssymb,mathrsfs,mathtools}
 \usepackage{graphicx}
 \usepackage{subfigure}
 \usepackage{tabularx}
 
 \usepackage[latin1]{inputenc}
-
+\usepackage{hyperref}
 \usepackage{caption} 
 \captionsetup[table]{skip=10pt}
 
 \usepackage[shortlabels]{enumitem}
 
+
+\usepackage{mcode}
+
 \usepackage{array,booktabs}
 \usepackage{siunitx}
 \setlength\tabcolsep{2pt}
 
+\graphicspath{{./figures/}}
 % theorem evironment etc.
+
+\RequirePackage{xr-hyper}[6.00]
+%%
+\RequirePackage{ifpdf}[2.3]
+%%
+%% Support for cross-reference hyperlinks
+%% (hyperref). Made it so that it works for both dvi/ps and pdf
+%% (ifpdf, breakurl).
+%%
+\RequirePackage{hyperref}[6.83]
+\RequirePackage{xcolor}[2.11]
+\colorlet{inlinkcolor}{green!50!black}
+\colorlet{exlinkcolor}{red!50!black}
+%%
+%% Add support for color in order to color the hyperlinks.
+%% 
+\hypersetup{
+  colorlinks = true,
+  allcolors = inlinkcolor,
+  urlcolor = exlinkcolor,
+}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}
@@ -33,6 +58,19 @@
 
 \newcommand{\bea}{\begin{eqnarray}}
 \newcommand{\eea}{\end{eqnarray}}
+
+\newcommand{\ngl}{n_{\rm gl}}
+\newcommand{\nsub}{n_{\rm sub}}
+\newcommand{\bR}{{\bf R}}
+\newcommand{\bP}{{\bf P}}
+\newcommand{\bK}{{\bf K}}
+\newcommand{\bI}{{\bf I}}
+\newcommand{\bA}{{\bf A}}
+\newcommand{\bM}{{\bf M}}
+\newcommand{\bD}{{\bf D}}
+\newcommand{\bU}{{\bf U}}
+\newcommand{\bV}{{\bf V}}
+\newcommand{\bF}{{\mathbb{F}}}
 
 %\usepackage[swedish,english]{babel}
 \newcommand{\myvec}[1]{{\boldsymbol#1}}
@@ -51,38 +89,38 @@ Newark, New Jersey 07102, USA}
 
 \begin{frontmatter}
 
-\title{Solving Fredholm second kind integral equations with singular
+\title{Solving Fredholm second-kind integral equations with singular
   right-hand sides on non-smooth boundaries}
 
 \author[lund]{Johan Helsing}
 \address[lund]{\lund}
-\ead{helsing@maths.lth.se}
+\ead{johan.helsing@math.lth.se}
 
 \author[njit]{Shidong Jiang}
 \address[njit]{\njit}
 \ead{shidong.jiang@njit.edu}
 
-
 \begin{abstract}
-  The RCIP method \cite{Hels18} is extended to solve Fredholm second kind
-  integral equations on non-smooth boundaries, with right-hand sides
-  that are singular at a finite discrete set of points. The method is
-  universal as it is independent of the nature of the singularity of
-  the right-hand sides. Very strong singularities such
-  as $\frac{1}{r^\alpha}$ with $\alpha$ very close to $1$ can be treated
-  in full machine precision. Furthermore, adaptive refinement is used
-  only in the recursive construction of the preconditioner, leading to
-  an optimal number of discretization points and superior stability
-  in the solve phase. The performance of the method is illustrated via
-  extensive numerical examples and its application to the integral
-  equation derived from the linearized BGKW kinetic equation for the steady
-  Couette flow.
+   A numerical scheme is presented for the solution of Fredholm
+   second-kind boundary integral equations with right-hand sides that
+   are singular at a finite set of boundary points. The boundaries
+   themselves may be non-smooth. The scheme, which builds on
+   recursively compressed inverse preconditioning (RCIP), is universal
+   as it is independent of the nature of the singularities. Strong
+   right-hand side singularities, such as $1/r^\alpha$ with $\alpha$
+   close to $1$, can be treated in full machine precision. Adaptive
+   refinement is used only in the recursive construction of the
+   preconditioner, leading to an optimal number of discretization
+   points and superior stability in the solve phase. The performance of
+   the scheme is illustrated via several numerical examples, including
+   an application to an integral equation derived from the linearized
+   BGKW kinetic equation for the steady Couette flow.
 \end{abstract}
 
 \begin{keyword}
-  RCIP method, integral equation methods, second kind integral equation,
-  singular functions, non-smooth domain, linearized BGKW equation
-  \MSC 31A10 \sep 45B05 \sep 45E99 \sep 65R20
+   integral equation method, singular right-hand side, non-smooth
+   domain, RCIP method, linearized BGKW equation \MSC 31A10 \sep 45B05
+   \sep 45E99 \sep 65R20
 \end{keyword}
 
 \end{frontmatter}
@@ -90,7 +128,7 @@ Newark, New Jersey 07102, USA}
 \section{Introduction}
 \label{sec:intro}
 
-This work is about the numerical solution to Fredholm second kind
+This work is about the numerical solution to Fredholm second-kind
 boundary integral equations (SKIEs) of the form
 \begin{equation}
 (I+K)\rho(r)=f(r)\,,\quad r\in\Gamma\,.
@@ -122,12 +160,12 @@ behavior of $f$ is homogeneous on $\Gamma$ in the shape of a wedge and
 whether $K$ is scale invariant on such $\Gamma$, that information can
 be used to further improve the performance of our scheme.
 
-We shall solve~(\ref{eq:start}) numerically using Nyström
+We shall solve~(\ref{eq:start}) numerically using Nystr{\" o}m
 discretization based on underlying composite $16$-point Gauss-Legendre
 quadrature and the parameterization $r(s)$ and then accelerate and
 stabilize the solution process using an extended version of the
-recursively compressed inverse preconditioning (RCIP) method. The
-discretization is chiefly done on a coarse mesh with quadrature panels
+recursively compressed inverse preconditioning (RCIP) method~\cite{Hels18}.
+The discretization is chiefly done on a coarse mesh with quadrature panels
 of approximately the same size. The coarse quadrature panels are
 chosen so that the following holds: all singular points $\gamma_j$
 coincide with panel endpoints; for $r$ on a panel close to $\gamma_j$
@@ -140,7 +178,7 @@ right-hand side and consists of the following steps:
 \begin{itemize}
 \item Transform the SKIE at hand into a form where the layer density
   to be solved for is panelwise smooth.
-\item Use Nyström discretization to discretize the transformed SKIE on
+\item Use Nystr{\" o}m discretization to discretize the transformed SKIE on
   a grid on a fine mesh, obtained from the coarse mesh by repeated
   subdivision of the panels closest to each $\gamma_j$.
 \item Compress the transformed and discretized SKIE so that it can be
@@ -158,7 +196,7 @@ independent of the nature of the singularities in the right-hand side function.
 The only information needed are the locations of singularities, which may or may 
 not coincide with the geometric singularities on the boundary curve. Very strong
 singularities can be treated in full machine precision. Indeed, we have
-studied the singularities of the form $\frac{1}{r^\alpha}$ for a wide range
+studied the singularities of the form $1/r^\alpha$ for a wide range
 of $\alpha$ and our method works very well even for $\alpha=1+0.3i$.
 
 The paper is organized as follows.
@@ -169,7 +207,7 @@ other steps in the list that follow from the introduction of the new transform.
 Numerical examples are presented in Section~\ref{sec:numerical}. Finally,
 we discuss the application of our new method to the integral equation
 derived from the linearized Bhatnagar-Gross-Krook-Welander (BGKW) kinetic
-equation for the steady Couette flow.
+equation~\cite{bgk1954,w1954} for the steady Couette flow.
 
 In order to keep the presentation concise, we concentrate on new development and
 refer the reader to the recently updated compendium~\cite{Hels18} for
@@ -184,7 +222,7 @@ shortcomings for singular right hand sides $f$, and presents a new and
 better transformation. We frequently use the concept of {\it panelwise
   smooth functions}. By this we mean functions which can be well
 approximated with polynomials of degree $15$ in $s$ on each quadrature
-panel.  We also introduce the boundary segments $\Gamma^{j\star}$,
+panel.  We also introduce the boundary subsets $\Gamma^{j\star}$,
 which refer to the four panels that a closest to a point $\gamma_j$
 (two on each side).
 
@@ -268,7 +306,7 @@ smooth. This is so since the right-hand side of~(\ref{eq:prec2}) is
 panelwise smooth.
 
 
-\section{Discretization of the main equation}
+\section{Discretization of~\eqref{eq:prec1} and~\eqref{eq:prec2}}
 \label{sec:disc}
 
 \begin{figure}[t]
@@ -304,7 +342,7 @@ constitute the {\it fine grid}. The number of refinement levels,
 $n_{\rm sub}$, is chosen so that the operator $(I+K^\star)^{-1}$
 in~(\ref{eq:prec1}) is resolved to a desired precision.
 
-As mentioned in Section~\ref{sec:intro}, our Nyström discretization
+As mentioned in Section~\ref{sec:intro}, our Nystr{\" o}m discretization
 relies on composite 16-point Gauss--Legendre quadrature. This means
 that an integral
 \begin{displaymath}
@@ -412,7 +450,7 @@ each contain a non-trivial $64\times 64$ diagonal block, associated
 with entries corresponding to discretization points on $\Gamma^\star$.
 These diagonal blocks can be efficiently constructed via recursions
 relying on the discretization of $K$ on small meshes on a hierarchy of
-boundary subsegments $\Gamma_i^\star$ around $\gamma$. Central to the
+boundary subsets $\Gamma_i^\star$ around $\gamma$. Central to the
 recursions are two types of overlapping meshes called type {\sf b} and
 type {\sf c}. The type {\sf b} mesh contains six quadrature panels.
 The type {\sf c} mesh contains four quadrature panels. See
@@ -465,8 +503,8 @@ split~(\ref{eq:splitK}).
 
 The forward recursion~(\ref{eq:finalR}) starts at the finest
 refinement level, $i=1$, and ascends through the hierarchy of levels
-until it reaches the coarsest level $i=n_{\rm sub}$. The matrix ${\bf
-  R}_{n_{\rm sub}}$ is equal to the non-trivial $64\times 64$ block of
+until it reaches the coarsest level $i=n_{\rm sub}$. The matrix
+${\bf R}_{n_{\rm sub}}$ is equal to the non-trivial $64\times 64$ block of
 ${\bf R}$.
 
 
@@ -556,7 +594,7 @@ iteration
 \end{equation}
 It also means that all ${\bf R}_i$ in~(\ref{eq:finalR}) are the same
 for $n_{\rm sub}-i\gg 1$. In view of the above one can replace the
-intializer ${\bf R}_0$ of~(\ref{eq:Rstart}) with the fixed-point
+initializer ${\bf R}_0$ of~(\ref{eq:Rstart}) with the fixed-point
 matrix ${\bf R}_\ast$ obtained by running~(\ref{eq:fixedR}) until
 convergence. With the choice ${\bf R}_0={\bf R}_\ast$, it is enough to
 take $n_{\rm sub}=60$ steps in the recursion~(\ref{eq:finalR}). See,
@@ -909,7 +947,7 @@ the value of $q_{\rm coa}$ obtained with $n_{\rm sub}=500$. For
 example, with $\alpha=0.94$ this value is $q\approx 63.53529437281905$
 and could be compared to the value $q\approx 63.53529437281894$,
 obtained with $29,\!088$ discretization points on the fine grid on
-$\Gamma$ using the $L^1$-norm-preserving Nyström discretization of
+$\Gamma$ using the $L^1$-norm-preserving Nystr{\" o}m discretization of
 Askham and Greengard~\cite[Section 4]{AskhGree14}, which extends the
 $L^2$-inner-product-preserving discretization of Bremer~\cite[Section
 2]{Brem12}, in combination with compensated
@@ -939,16 +977,16 @@ Consider the exact solution
 U(r)=H_0^{(1)}(\omega|r|),
 \ee
 and the right-hand side function being its restriction on the boundary,
-where $H_0^{(1)}$ is the first kind Hankel function of order zero.
-That is, the field is generated by a monopole right at the corner.
+where $H_0^{(1)}$ is the first-kind Hankel function of order zero.
+That is, the field is generated by an acoustic monopole right at the corner.
 \item {\it Nearly singular right-hand side}\\
 Nearly singular right-hand side occurs perhaps more often in
 real physical applications. Here we consider the exact solution
 \be
 U(r)=H_1^{(1)}(\omega|r-r'|) \frac{x-x'}{|r-r'|},
 \ee
-with $r'=10^{-10}$, and the right-hand side being its restriction on $\Gamma$.
-That is, the field is generated by a dipole very close to the
+with $r'=(10^{-10},0)$, and the right-hand side being its restriction on $\Gamma$.
+That is, the field is generated by an acoustic dipole very close to the
 corner.
 \end{enumerate}
 The integral equation is solved using the method in this paper and
@@ -957,15 +995,16 @@ Figure~\ref{fig:ex2} shows the absolute error of the numerical solution
 to the exterior Dirichlet Helmholtz problem.
 \begin{figure}[t]
 \centering 
-  \includegraphics[trim=10 0 10 0,clip,height=45mm]{ex2a.eps}
-  \includegraphics[trim=10 0 10 0,clip,height=45mm]{ex2b.eps}
-  \caption{\sf The error in the solution $U(r)$ to the exterior Dirichlet
-    Helmholtz problem. The coarse grid on $\Gamma$ has 896 discretization points
-    and $U(r)$ is evaluated at 27760 points on a Cartesian grid in
-    $E$ with $\omega = 10$. The blue curve is the boundary $\Gamma$.
-    Left: a monopole with the source at $r'=(0,0)$ shown
-    as a red dot. Right: a dipole with the source at $r'=(10^{-10},0)$ shown as a
-    red dot.}
+\includegraphics[height=43mm]{ex2a.pdf}
+\includegraphics[height=43mm]{ex2b.pdf}
+\caption{\sf $\log_{10}$ of absolute error in the solution $U(r)$ to
+  the exterior Dirichlet
+  Helmholtz problem. The coarse grid on $\Gamma$ has 896 discretization points
+  and $U(r)$ is evaluated at 27760 points on a Cartesian grid in
+  the exterior domain with $\omega = 10$. The blue curve is the boundary $\Gamma$.
+  Left: $U(r)$ is an acoustic monopole field with the source at $r'=(0,0)$ shown
+  as a red dot. Right: $U(r)$ is an acoustic dipole field with the source at
+  $r'=(10^{-10},0)$ shown as a red dot.}
 \label{fig:ex2}
 \end{figure}
 
@@ -1134,7 +1173,7 @@ the exact centering in \cite{klinteberg19} is not enforced for local adaptive
 panels for each target. Instead, the so-called level-restricted property
 \cite{ethridge2001sisc},
 i.e., sizes of adjacent panels can differ at most by a factor of 2,
-is used to ensure the accuracy in the calculatin of the integrals.
+is used to ensure the accuracy in the calculation of the integrals.
 
 We have repeated the calculations in \cite{Jiang16} using the current scheme.
 For Knudsen number $k\ge 0.1$,
@@ -1162,7 +1201,7 @@ of {\rm CPU} time, and for $k=10$, the computation takes about $0.01$ second
 of {\rm CPU} time or less. In \cite{Jiang16}, the timing results are $62.8$
 and $23.9$ seconds, respectively. The RCIP method eliminates the
 dyadic refinement towards the end points in the solve phase,
-leading to much fewer number of discrezation points and much smaller system matrices.
+leading to much fewer number of discretization points and much smaller system matrices.
 Its full machine precision accuracy also removes the need
 of using quadruple precision arithmetic. Finally, the preconditioner
 ${\bf R}$ also reduces the number of {\rm GMRES} iterations. Indeed,
@@ -1194,11 +1233,9 @@ Foundation under grant DMS-1720405, and by the Flatiron Institute, a division
 of the Simons Foundation.
 
 \appendix
-\section{Derivation of \eqref{eq:finalRf}}
+\section{Derivation of the forward recursion formula \eqref{eq:finalRf} for ${\bf R}_f$}
 \label{sec:rfderiv}
-We outline the derivation of the forward recursion
-formula \eqref{eq:finalRf} for ${\bf R}_f$. First, we prove the following
-lemma.
+First, we prove the following lemma.
 \begin{lemma}
   Suppose that ${\bf A}$ is an invertible $m\times m$ matrix, ${\bf B}$
   is an $n\times n$ matrix, ${\bf U}$ is an $n\times m$ matrix,
@@ -1255,11 +1292,54 @@ Setting $\lambda=1$ in \eqref{abinv2}, we establish \eqref{rectinversion} and th
 invertibility of $({\bf U} {\bf A}^{-1}{\bf V})^{-1}+{\bf B}$ simultaneously.
 \eqref{rectinversion2} can be proved in an almost identical manner.
 \end{proof}
-Now, similar to Eqs. (D.1) and (D.6) in \cite{Hels18}, we have
+%
+We now recall the definition of ${\bf R}_f$ in \eqref{eq:Rf}
+\begin{equation}
+{\bf R}_f=
+{\bf P}_W^{\rm T}
+\left({\bf I}_{\rm fin}+{\bf K}_{\rm fin}^\star\right)^{-1}
+{\bf P}_f\,,
+\label{rfdef}
+\end{equation}
+where ${\bf K}_{\rm fin}^\star$ is the system matrix built on a fine mesh
+that is obtained via $\nsub$ level of dyadic refinement of the four
+coarsest panels (with two panels on each side) near the singular point.
+Let $\ngl$ be the number of Gauss-Legendre nodes on each panel. Then
+the total number of discretization points on the fine mesh is $\ngl (4+2\nsub)$.
+Clearly, direct application of $\eqref{rfdef}$ is very expensive, inaccurate,
+and unrobust. Instead, the forward recursion is used to compute
+$\bR_f$. The forward recursion starts from the finest six panels around
+the singular point at level $i=1$, adds one panel on each side as the level
+goes up, and reaches the full fine mesh at level $i=\nsub$. See Figure~\ref{fig:3mesh}
+for an illustration of three different types of meshes at two consecutive levels,
+where {\sf type a} mesh is needed only in the derivation of the forward recursion.
+The actuall recursion formula involves only {\sf type b} and {\sf type c} meshes
+at any level.
+To be more precise, at any step during the forward recursion, one only needs to build
+a system matrix of size $6\ngl \times 6\ngl$, i.e., on six panels in {\sf type b} mesh,
+and {\sf type c} mesh is used only implicitly in the construction of the
+prolongation matrix $\bP$ and its weighted version $\bP_W$. 
+%
+\begin{figure}[t]
+\centering 
+\includegraphics[height=60mm]{threemeshes.pdf}
+\caption{\sf Meshes of type a, type b, and type c at levels $i$ and $i-1$.
+  Type a mesh contains $4+2i$ dyadic fine panels.
+  Type b mesh always contains six panels, and type c mesh
+  always contains four panels. 
+  Top row: level $i$. Bottom row: level $i-1$.}
+\label{fig:3mesh}
+\end{figure}
+
+Similar to Eq. (D.1) in \cite{Hels18}, define
 \be
-{\bf R}_{fi}={\bf P}_{Wi{\rm ac}}^T({\bf I}_{i{\rm a}}+{\bf K}_{i{\rm a}})^{-1}{\bf P}_{fi{\rm ac}},
+   {\bf R}_{fi}\coloneqq {\bf P}_{Wi{\rm ac}}^T
+   ({\bf I}_{i{\rm a}}+{\bf K}_{i{\rm a}})^{-1}
+   {\bf P}_{fi{\rm ac}}, \qquad i=1,\cdots, \nsub.
 \ee
-and
+By the action of ${\bf P}_{fi{\rm ac}}$ and ${\bf P}_{Wi{\rm ac}}^T$, $\bR_{fi}$ is
+always a matrix of size $4\ngl \times 4\ngl$ at any level $i$.
+A derivation similar to that of Eq. (D.6) in \cite{Hels18} leads to
 \be
 {\bf R}_{fi}={\bf P}_{W{\rm bc}}^T{\bf P}_{Wi{\rm ab}}^T
 ({\bf I}_{i{\rm a}}+ \mathbb{F}\{{\bf K}_{(i-1){\rm a}}\}+{\bf P}_{i{\rm ab}}
@@ -1286,16 +1366,6 @@ Applying \eqref{rectinversion2}, we obtain
 \ea
 \ee
 %
-\begin{figure}[t]
-\centering 
-  \includegraphics[trim=50 20 50 20,clip,height=45mm]{figa1a.eps}
-  \includegraphics[trim=50 20 50 20,clip,height=45mm]{figa1b.eps}
-  \caption{\sf Nonzero patterns of $\mathbb{F}\{{\bf R}_{i-1}^{-1}\}$
-    and $\mathbb{F}\{{\bf R}_{f(i-1)}\}$
-    (left) and ${\bf I}_{\rm b}^\circ$ (right).}
-\label{fig:a1}
-\end{figure}
-%
 Recall that Eq. (D.10) in \cite{Hels18} states that
 \be
 \mathbb{F}\{{\bf R}_{i-1}\}+{\bf I}_{\rm b}^\circ =
@@ -1305,18 +1375,21 @@ Recall that Eq. (D.10) in \cite{Hels18} states that
 \label{a8}
 \ee
 We observe that $\mathbb{F}\{{\bf R}_{i-1}\}$ places ${\bf R}_{i-1}$
-in the center $4N_{{\rm gl}}\times 4N_{{\rm gl}}$ block with zero padding
-in a $6N_{{\rm gl}}\times 6N_{{\rm gl}}$ matrix, and the nonzero blocks
+in the center $4\ngl \times 4\ngl$ block with zero padding
+in a $6\ngl\times 6\ngl$ matrix, and the nonzero blocks
 of ${\bf I}_{\rm b}^\circ$ are the identity matrix of size
-$N_{{\rm gl}}$ in the top and bottom diagonal blocks (see Figure \ref{fig:a1}).
-Here $N_{{\rm gl}}$ is the number of Gauss-Legendre nodes on each panel,
+$\ngl$ in the top and bottom diagonal blocks (Figure~\ref{fig:sparsepattern}).
 Thus,
 \be
-\mathbb{F}\{{\bf R}_{i-1}^{-1}\}+{\bf I}_{\rm b}^\circ =
+\ba
+\mathbb{F}\{{\bf R}_{i-1}^{-1}\}+{\bf I}_{\rm b}^\circ &=
+\left(\mathbb{F}\{{\bf R}_{i-1}\}+{\bf I}_{\rm b}^\circ\right)^{-1}\\
+&=
 \left({\bf P}_{Wi{\rm ab}}^T
 ({\bf I}_{i{\rm a}}+\mathbb{F}\{{\bf K}_{(i-1){\rm a}}\})^{-1}
 {\bf P}_{i{\rm ab}}\right)^{-1}.
 \label{a9}
+\ea
 \ee
 Similarly,
 \be
@@ -1344,6 +1417,25 @@ Combining \eqref{a6}--\eqref{a10}, we obtain
 {\bf P}_{fi{\rm bc}}.
 \label{a11}
 \ee
+%
+\begin{figure}[t]
+\centering 
+\includegraphics[height=33mm]{figa1a.pdf}
+\hspace{3mm}
+\includegraphics[height=33mm]{figa1b.pdf}
+\hspace{3mm}
+\includegraphics[height=33mm]{figa1c.pdf}
+\caption{\sf Nonzero patterns of $\mathbb{F}\{{\bf R}_{i-1}^{-1}\}$
+  and $\mathbb{F}\{{\bf R}_{f(i-1)}\}$
+  (left), ${\bf K}_{i{\rm b}}^\circ$ (center), and ${\bf I}_{\rm b}^\circ$ (right).
+  Note that the patterns depend on the fact that when constructing
+  the system matrix in the forward recursion, the sources
+  and targets are arranged in the order from the top panel to the bottom panel
+  on type b mesh shown in Figure~\ref{fig:3mesh}.
+}
+\label{fig:sparsepattern}
+\end{figure}
+%
 Finally, we arrive at \eqref{eq:finalRf} by observing that
 \be
 \left(\mathbb{F}\{{\bf R}_{i-1}^{-1}\}+{\bf I}_{\rm b}^\circ\right)
@@ -1351,7 +1443,244 @@ Finally, we arrive at \eqref{eq:finalRf} by observing that
 =\mathbb{F}\{{\bf R}_{i-1}^{-1}{\bf R}_{f(i-1)}\}+{\bf I}_{\rm b}^\circ,
 \ee
 due to the nonzero patterns of the involved matrices
-shown in Figure \ref{fig:a1}.
+shown in Figure~\ref{fig:sparsepattern}.
+
+
+\section{A synopsis of the RCIP demo codes}
+On the website \url{http://www.maths.lth.se/~helsing/Tutor/index.html}
+maintained by the first author, a set of extremely useful {\sc Matlab}
+codes have been posted so that researchers who are interested in the
+RCIP method can download and run them to gain first-hand experience about
+the efficiency, accuracy, and robustness of the RCIP method. The codes are
+written clearly and easy to be modified to solve other problems. The only
+minor issue is that the codes are not well documented, making some readers
+feel impenetrable, though the reader is really expected to read the RCIP
+tutorial first. Many demo codes use the one-corner curve (Figure~\ref{fig:sno2})
+as the boundary $\Gamma$, which is parameterized by $s\in [0,1]$ with $s=0$
+corresponding to the corner at the origin, and going in the counterclockwise
+direction as $s$ increases to $s=1$ - back to the corner. 
+Most demo codes consist of the following building blocks
+or functions:
+\begin{itemize}
+\item Boundary discretization functions. These include the discretization
+  in the parameter space using panel division and functions returning
+  $z(s)$, $z'(s)$, $z''(s)$ in complex form for a given parameter value $s$,
+  e.g., {\sf zfunc}, {\sf zpfunc}, {\sf zppfunc}, {\sf zinit},
+  {\sf panelinit}, etc.
+\item Integral operator discretization functions. These include splitting
+  of the kernel into various parts - smooth part, logarithmically singular part,
+  singular part, hypersingular part, etc., corrections for singular and nearly
+  singular integrals
+  (i.e., the so-called kernel-split quadrature), e.g., {\sf LogCinit},
+  {\sf WfrakLinit}, {\sf wLCinit}}, {\sf StargClose}, {\sf KtargClose}, etc.
+\item System matrix construction functions such as {\sf MAinit}, {\sf MRinit},
+  {\sf Soperinit}, {\sf Koperinit}, etc.
+\item Functions for the forward recursion formula for computing the nontrivial
+  block of $\bR$. These include {\sf zlocinit}, {\sf Rcomp}, {\sf SchurBana}, etc.
+\item Other utility functions such as {\sf myGMRES}, {\sf Tinit16}, {\sf Winit16}
+  that are self-explanatory.
+\end{itemize}
+
+We now provide some comments on the forward recursion functions. In the discussions
+below, $\ngl=16$, as in the most demo codes.
+Function {\sf zlocinit} returns to the user a discretization
+on the type b mesh at level $i$, where the points are always arranged
+in the order from the top panel to the bottom panel. Another important
+point is that in {\sf zlocinit}, the singular point should be translated
+to the origin to reduce the effect of round-off errors. See Figure~\ref{figb1}
+for a detailed comments on {\sf zlocinit}.
+
+Function {\sf Rcomp} (Figure~\ref{figb2}) contains the main loop for the
+forward recursion. Recall that the forward recursion formula for $\bR$ is
+\begin{equation}
+{\bf R}_i={\bf P}^T_{W\rm{bc}}
+\left(
+\mathbb{F}\{{\bf R}_{i-1}^{-1}\}+{\bf I}_{\rm b}^\circ+{\bf K}_{i{\rm
+    b}}^\circ\right)^{-1}{\bf P}_{\rm{bc}}\,,
+\quad i=1,\ldots,n_{\rm sub}\,,
+\label{eq:Rrecursion}
+\end{equation}
+Let $\bM\coloneqq {\bf I}_{\rm b}^\circ+{\bf K}_{i{\rm b}}^\circ$. Then
+Figure~\ref{fig:sparsepattern} shows that there is no overlap in
+nonzero entries of $\bM$ and $\bR_{i-1}$. After column and row permutations,
+we obtain the following block structure (Figure~\ref{fig:Rpermutation})
+\be
+\mathbb{F}\{{\bf R}_{i-1}^{-1}\}+{\bf I}_{\rm b}^\circ+{\bf K}_{i{\rm
+    b}}^\circ \longrightarrow
+\left[
+\begin{array}{c c} 
+     \bA^{-1} 
+& \bU \\ 
+  \bV & \bD 
+ \end{array} 
+\right]\,.
+\ee
+%
+\begin{figure}[t]
+\centering 
+\includegraphics[height=43mm]{figb1.pdf}
+\hspace{5mm}
+\includegraphics[height=43mm]{figb2.pdf}
+\caption{\sf Column/row permutation converting
+  $\mathbb{F}\{{\bf R}_{i-1}^{-1}\}+{\bf I}_{\rm b}^\circ+{\bf K}_{i{\rm b}}^\circ$
+  into a $2\times 2$ block matrix. Blue block is $\bR_{i-1}^{-1}$ and red
+  block is ${\bf I}_{\rm b}^\circ+{\bf K}_{i{\rm b}}^\circ$. Left: the original
+  matrix $\mathbb{F}\{{\bf R}_{i-1}^{-1}\}+{\bf I}_{\rm b}^\circ+{\bf K}_{i{\rm b}}^\circ$.
+  Right: the matrix after column/row permutation.
+}
+\label{fig:Rpermutation}
+\end{figure}
+%
+However, there is no need to carry out column/row permutation explicitly.
+{\sc Matlab}'s column/row indexing can conveniently achieve this purpose without
+actual permutation. To be more precise, 
+$\bA=\bR_{i-1}$ is a $64\times 64$ block, $\bD=\bM({\sf circL}, {\sf circL})$
+is a $32\times 32$ block, $\bU=\bM({\sf starL}, {\sf circL})$ is a $64\times 32$
+block, and $\bV=\bM({\sf circL}, {\sf starL})$ is a $32\times 64$ block,
+where {\sf circL}=[1:16\, 81:96] and {\sf starL}=17:80. 
+And Eq. (31) in \cite{Hels18} comes from the following block matrix inversion
+formula
+\be
+\begin{bmatrix} \bA^{-1} & \bU \\ \bV & \bD \end{bmatrix}^{-1}
+=\begin{bmatrix} \bA+\bA\bU(\bD-\bV\bA\bU)^{-1}\bV\bA &
+-\bA\bU(\bD-\bV\bA\bU)^{-1}\\
+-(\bD-\bV\bA\bU)^{-1}\bV\bA & (\bD-\bV\bA\bU)^{-1}\end{bmatrix},
+\ee
+which can be verified via direct matrix multiplication. Function {\sf SchurBana}
+(Figure~\ref{figb3}) implements Eq.~(31) in \cite{Hels18}, which carries
+out \eqref{eq:Rrecursion} without explicit inversion of $\bR_{i-1}$.
+This is important when $\bR_{i-1}$ is ill-conditioned.
+
+\begin{figure}[!ht]
+\centering
+\begin{lstlisting}
+  function [z,zp,zpp,nz,w,wzp]=zlocinit(theta,T,W,nsub,i,npan)
+  % This function returns to the user the discretization of 
+  % the type b mesh at the ith level
+  %    
+  % Input parameters:
+  % theta  - the parameter for the one-corner curve
+  % T, W   - Gauss-Legendre nodes and weights on [-1,1]
+  % nsub   - the total number of dyadic refinement in the 
+  %          calculation of the preconditioner R
+  % i      - the level index
+  % npan   - the total number of coarse panels
+  %    
+  % Output parameters:
+  % z,zp,zpp,nz,w,wzp - complex column vectors of length 96 
+  % z      - coordinates of discretization points (in complex 
+  %          number format) from the top panel to the bottom panel
+  % zp,zpp - z'(s), z''(s)
+  % nz     - unit normal vector
+  % w      - quadrature weights
+  % wzp    - w*z'(s)
+
+  % 1/npan is the length of the coarse panel in the parameter space
+  % h = 1/denom is the length of the panel in type c mesh at level i
+  denom=2^(nsub-i)*npan;
+
+  % s returns discretization point in the parameter space for 
+  % the bottom 3 panels in the type b mesh at level i.
+  % That is, s contains scaled and shifted Gauss-Legendre nodes on
+  % the three panels [0, 0.5h], [0.5h, h], [h, 2h].
+  s=[T/4+0.25;T/4+0.75;T/2+1.5]/denom;
+  w=[W/4;W/4;W/2]/denom;
+  w=[flipud(w);w];
+  z=zfunc(s,theta);
+
+  % conj(flipud(z)) produces points on the top three panels in
+  % type b mesh by symmetry.
+  z=[conj(flipud(z));z]; 
+  zp=zpfunc(s,theta);
+  zp=[-conj(flipud(zp));zp];
+  zpp=zppfunc(s,theta);
+  zpp=[conj(flipud(zpp));zpp];
+  nz=-1i*zp./abs(zp);
+  wzp=w.*zp;
+\end{lstlisting}
+\caption{{\sc Matlab} function {\sf zlocinit}.
+}
+\label{figb1}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\begin{lstlisting}
+  function R=Rcomp(theta,lambda,T,W,Pbc,PWbc,nsub,npan)
+  % Forward recursion for computing the nontrivial 64x64 block
+  % of the preconditioner R
+  
+  % indices for the center four panels on type b mesh    
+  starL=17:80;
+  % indices for the top and bottom panels on type b mesh  
+  circL=[1:16 81:96]; 
+
+  % forward recursion - level 1 is the finest level,
+  % level nsub goes back to four coarse panels near the corner  
+  for level=1:nsub
+    % discretization of type b mesh at the current level
+    [z,zp,zpp,nz,w,wzp]=zlocinit(theta,T,W,nsub,level,npan);
+    % construction the system matrix on type b mesh
+    K=MAinit(z,zp,zpp,nz,w,wzp,96);
+    % scale the system matrix (if needed) and add the identity
+    % matrix
+    MAT=eye(96)+lambda*K;
+    % at the finest level, R is initialized by simply inverting 
+    % the "bad" part of the system matrix    
+    if level==1
+      R=inv(MAT(starL,starL));
+    end
+    % use block inversion formula to carry out the forward recursion    
+    R=SchurBana(Pbc,PWbc,MAT,R,starL,circL);
+  end
+\end{lstlisting}
+\caption{{\sc Matlab} function {\sf Rcomp}.
+}
+\label{figb2}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\begin{lstlisting}
+  function A=SchurBana(P,PW,K,A,starL,circL)
+  % This function uses the block matrix inversion formula
+  % to compute the forward recursion for the nontrivial
+  % 64x64 block of the preconditioner R.
+  %
+  % Input parameters:
+  % P     - 96x64 prolongation matrix    
+  % PW    - 96x64 weighted prolongation matrix
+  % A     - 64x64 preconditioner matrix R_{i-1} at level i-1
+  % starL - 17:80 center four panels in type b mesh
+  % circL - [1:16 81:96] top and bottom panels in type b mesh
+  %
+  % Output parameters:
+  % A     - 64x64 precontidioner matrix R_{i} at level i
+  starS=17:48; % center two panels on type c mesh
+  circS=[1:16 49:64]; % top and bottom panels on type c mesh
+
+  % Using the notation in Eq. (31) in the RCIP tutorial, we have  
+  % V = K(circL, starL);
+  % U = K(starL, circL);
+  % D = K(circL, circL);
+  % A = R_{i-1};
+  
+  VA=K(circL,starL)*A; % V*A
+  PTA=PW(starL,starS)'*A; % P_W^T * A
+  PTAU=PTA*K(starL,circL); % P_W^T * A * U
+  DVAUI=inv(K(circL,circL)-VA*K(starL,circL)); % (D-V A U)^{-1}
+  DVAUIVAP=DVAUI*(VA*P(starL,starS)); % (D-V A U)^{-1} * (V A P)
+  
+  A(starS,starS)=PTA*P(starL,starS)+PTAU*DVAUIVAP; % (1,1) block
+  A(circS,circS)=DVAUI; % (2,2) block
+  A(circS,starS)=-DVAUIVAP; % (2,1) block
+  A(starS,circS)=-PTAU*DVAUI; % (1,2) block
+\end{lstlisting}
+\caption{{\sc Matlab} function {\sf SchurBana}.
+}
+\label{figb3}
+\end{figure}
+
 \bibliographystyle{abbrv}
 \bibliography{srhs}
 

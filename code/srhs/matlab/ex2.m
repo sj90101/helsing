@@ -18,10 +18,12 @@
   set(0,'DefaultAxesFontSize',12)
 % *** User specified quantities **********************
   theta=pi/2;  % corner opening angle
-  nsubup=120;          % number of levels in recursion        
+  nsubup=150;          % number of levels in recursion  
+  zsource=1e-10;
+  zsource=0;
   omega=10;         % wave number                          
   npan=56;          % number of panels on coarse mesh      
-  dlim=1.5;         % closeness parameter                  
+  dlim=1.6;         % closeness parameter                  
   %Ng=300;           % field evaluation at Ng^2 points      
   Ng=200;           % field evaluation at Ng^2 points      
 % ****************************************************
@@ -71,8 +73,9 @@
   fcirccoa=fcoa;
   fcirccoa(starind)=0;
 %
-  %nsub=[500 1:nsubup]; % reference solution taken at nsub=500
-  nsub=120;
+  nsub=[500 50:nsubup]; % reference solution taken at nsub=500
+  
+  nsub=112;
   
   nplot=length(nsub);
   myerrq=zeros(nplot,1);
@@ -160,13 +163,13 @@
   % right hand side function
   if nargin<3
     zsource=1e-10; % case (b)
-%    zsource=0; % case (a)
+    zsource=0; % case (a)
   end
   r=abs(zsource-z);
-%  fout=2*besselh(0,omega*r); % case (a) monopole
+  fout=2*besselh(0,omega*r); % case (a) monopole
   x=real(zsource-z);
 %  y=imag(zsource-z);
-  fout=besselh(1,omega*r).*x./r; % case (b) dipole
+%  fout=besselh(1,omega*r).*x./r; % case (b) dipole
 %  fout=besselh(1,omega*r).*y./r; % dipole
 %  fout=besselh(2,omega*r).*(1-2*y.^2./r.^2); % quadruple
 %  fout=besselh(2,omega*r).*x.*y./r.^2; % quadruple
@@ -175,12 +178,12 @@
 % *** leading homogeneous behviour ***
   if nargin<3
     zsource=1e-10; % case (b)
-%    zsource=0; % case (a)
+    zsource=0; % case (a)
   end
   r=abs(zsource-z);
-%  fout=2*besselh(0,omega*r); % case (a) monopole
+  fout=2*besselh(0,omega*r); % case (a) monopole
   x=real(zsource-z);
-  fout=besselh(1,omega*r).*x./r; % case (b) dipole
+%  fout=besselh(1,omega*r).*x./r; % case (b) dipole
 
 
   function fieldcomp(theta,omega,rhohatcoa,zcoa,nzcoa,wzpcoa,awzpcoa, ...
@@ -283,7 +286,7 @@
   end
   max(a1(mylist3))
   
-%
+% 
   a1(a1<eps)=eps;
   F1=zeros(Ng);
   for k=1:Ng
@@ -298,10 +301,9 @@
   hold on
   plot(real(zsource),imag(zsource),'r.','MarkerSize',10)
   plot(real([0;zfin;0]),imag([0;zfin;0]),'b')
-  title('${\rm Log}_{10}$ of estimated error in $U(r)$', ...
-	'Interpreter','LaTeX')
-  xlabel('$x$','Interpreter','LaTeX')
-  ylabel('$y$','Interpreter','LaTeX')
+  %title('${\rm Log}_{10}$ of estimated error in $U(r)$', 'Interpreter','LaTeX')
+  xlabel('$x$','Interpreter','LaTeX','FontSize',17)
+  ylabel('$y$','Interpreter','LaTeX','FontSize',17)
   axis([-0.1 1.1 -0.53 0.53])
   axis equal
 
@@ -317,7 +319,7 @@
   for k=1:ngr
     F1(1:ngr,k)=absa1((k-1)*ngr+(1:ngr));
   end
-  set(0,'DefaultAxesFontSize',12)
+  set(0,'DefaultAxesFontSize',17)
   figure(ifgr)
   imagesc(xg,yg,F1);      
   colormap(jet)
@@ -325,8 +327,8 @@
   colorbar
   hold on
   plot(real([0;z;0]),imag([0;z;0]),'Color',[1 1 1])
-  xlabel('$x$','Interpreter','LaTeX')
-  ylabel('$y$','Interpreter','LaTeX')
+  xlabel('$x$','Interpreter','LaTeX','FontSize',17)
+  ylabel('$y$','Interpreter','LaTeX','FontSize',17)
   axis(xylim)
   axis equal
   drawnow

@@ -12,16 +12,22 @@ L.~af~Klinteberg, F.~Fryklund, and A.-K. Tornberg.
 \newblock {\em arXiv preprint arXiv:1906.07713}, 2019.
 
 \bibitem{ahlfors1966}
-L.~V. Ahlfors, L.~V. Ahlfors, L.~V. Ahlfors, and L.~V. Ahlfors.
+L.~V. Ahlfors.
 \newblock {\em Complex analysis: an introduction to the theory of analytic
-  functions of one complex variable}, volume~2.
-\newblock McGraw-Hill New York, 1966.
+  functions of one complex variable}.
+\newblock McGraw-Hill, New York, 1966.
 
 \bibitem{AskhGree14}
 T.~Askham and L.~Greengard.
 \newblock Norm-preserving discretization of integral equations for elliptic
   {PDE}s with internal layers {I}: the one-dimensional case.
 \newblock {\em SIAM Rev.}, 56(4):625--641, 2014.
+
+\bibitem{bgk1954}
+P.~L. Bhatnagar, E.~P. Gross, and M.~Krook.
+\newblock A model for collision processes in gases. {I}. {S}mall amplitude
+  processes in charged and neutral one-component systems.
+\newblock {\em Phys. Rev.}, 94(3):511--525, 1954.
 
 \bibitem{Brem12}
 J.~Bremer.
@@ -56,7 +62,7 @@ J.~Helsing.
 J.~Helsing.
 \newblock Solving integral equations on piecewise smooth boundaries using the
   {RCIP} method: a tutorial.
-\newblock {\em arXiv preprint arXiv:1207.6737}, 2018.
+\newblock {\em arXiv preprint arXiv:1207.6737v9}, 2018.
 
 \bibitem{HelsJian18}
 J.~Helsing and S.~Jiang.
@@ -103,8 +109,13 @@ A.~J. MacLeod.
 \newblock {\em Appl. Numer. Math.}, 10:129--137, 1992.
 
 \bibitem{strang1993}
-G.~Strang, G.~Strang, G.~Strang, and G.~Strang.
-\newblock {\em Introduction to linear algebra}, volume~3.
-\newblock Wellesley-Cambridge Press Wellesley, MA, 1993.
+G.~Strang.
+\newblock {\em Introduction to linear algebra}.
+\newblock Wellesley-Cambridge Press, Wellesley, MA, 5th edition, 2006.
+
+\bibitem{w1954}
+P.~Welander.
+\newblock On the temperature jump in a rarefied gas.
+\newblock {\em Ark. Fys.}, 7:507--553, 1954.
 
 \end{thebibliography}
