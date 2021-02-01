@@ -14,6 +14,7 @@
 
 
 \usepackage{mcode}
+\usepackage{comment}
 
 \usepackage{array,booktabs}
 \usepackage{siunitx}
@@ -42,6 +43,14 @@
   allcolors = inlinkcolor,
   urlcolor = exlinkcolor,
 }
+
+%\usepackage{setspace}\onehalfspacing
+%\AtBeginDocument{%
+%  \addtolength\abovedisplayskip{-0.5\baselineskip}%
+%  \addtolength\belowdisplayskip{-0.5\baselineskip}%
+%  \addtolength\abovedisplayshortskip{-0.5\baselineskip}%
+%  \addtolength\belowdisplayshortskip{-0.5\baselineskip}%
+%}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}
@@ -107,7 +116,7 @@ Newark, New Jersey 07102, USA}
    themselves may be non-smooth. The scheme, which builds on
    recursively compressed inverse preconditioning (RCIP), is universal
    as it is independent of the nature of the singularities. Strong
-   right-hand side singularities, such as $1/r^\alpha$ with $\alpha$
+   right-hand side singularities, such as $1/|r|^\alpha$ with $\alpha$
    close to $1$, can be treated in full machine precision. Adaptive
    refinement is used only in the recursive construction of the
    preconditioner, leading to an optimal number of discretization
@@ -134,14 +143,17 @@ boundary integral equations (SKIEs) of the form
 (I+K)\rho(r)=f(r)\,,\quad r\in\Gamma\,.
 \label{eq:start}
 \end{equation}
-Here $r\in\mathbb{R}^2$ is a point in the plane; $I$ is the identity;
-$\rho$ is an unknown layer density to be solved for; $\Gamma$ is a
-piecewise smooth closed contour with a parameterization $r(s)$ and
-with a finite number of corners with vertices at the singular boundary
-points $\gamma_j$, $j=1,2,\ldots$; $K$ is an integral operator on
-$\Gamma$ which is compact away from the $\gamma_j$; and $f$ is a
-right-hand side which is singular at the $\gamma_j$ but otherwise
-smooth. The kernel of $K$ is denoted $K(r,r')$.
+Here $r\in\mathbb{R}^2$ is a point in the plane; $I$ is the
+identity operator; $\rho$ is an unknown layer density to be solved for;
+$\Gamma$ is a piecewise smooth closed contour with a
+parameterization $r(s)$ and with a finite number of corners; $K$ is
+an integral operator on $\Gamma$ which is compact away from the
+corners; and $f$ is a right-hand side which is singular at a finite
+number of boundary points, which may or may not coincide with the
+corner vertices, but otherwise smooth. The union of corner vertices
+and boundary points where $f$ is singular is referred to as
+{\it singular points}. These points are denoted $\gamma_j$,
+$j=1,2,\ldots$. The kernel of $K$ is denoted $K(r,r')$.
 
 We shall construct an efficient scheme for the numerical solution
 of~(\ref{eq:start}). The difficulty in this undertaking is that the
@@ -191,13 +203,13 @@ right-hand side and consists of the following steps:
 \end{itemize}
 
 In this paper, we extend the RCIP method to treat {\it singular}
-right-hand sides. The method is {\it universal} since algorithmic steps are completely
-independent of the nature of the singularities in the right-hand side function.
-The only information needed are the locations of singularities, which may or may 
-not coincide with the geometric singularities on the boundary curve. Very strong
-singularities can be treated in full machine precision. Indeed, we have
-studied the singularities of the form $1/r^\alpha$ for a wide range
-of $\alpha$ and our method works very well even for $\alpha=1+0.3i$.
+right-hand sides. The method is {\it universal} since algorithmic steps are
+completely independent of the nature of the singularities in the
+right-hand side function. The only information needed is the locations
+of singularities. Very strong singularities can be treated in full machine
+precision. Indeed, we have studied singularities of the form $1/|r|^\alpha$
+for a wide range of $\alpha$ and our method works very well even for
+$\alpha=1+0.3{\rm i}$.
 
 The paper is organized as follows.
 In Section~\ref{sec:transform}, a new transformation is introduced to treat
@@ -223,7 +235,7 @@ better transformation. We frequently use the concept of {\it panelwise
   smooth functions}. By this we mean functions which can be well
 approximated with polynomials of degree $15$ in $s$ on each quadrature
 panel.  We also introduce the boundary subsets $\Gamma^{j\star}$,
-which refer to the four panels that a closest to a point $\gamma_j$
+which refer to the four panels that are closest to a point $\gamma_j$
 (two on each side).
 
 
@@ -243,7 +255,7 @@ K=K^\star+K^\circ\,.
 \label{eq:splitK}
 \end{equation}
 In~(\ref{eq:splitK}), the operator $K^\star$ denotes the part of $K$
-that accounts for self-interaction close to the points $\gamma_j$, and
+that accounts for self-interaction close to the corner vertices $\gamma_j$, and
 $K^\circ$ is the compact remainder. The split~(\ref{eq:splitKK}) is
 determined from a geometric criterion: if $r$ and $r'$ both are in
 $\Gamma^{j\star}$ for some $j$, then $K^\star(r,r')=K(r,r')$.
@@ -270,10 +282,11 @@ smooth unknown is easy to resolve by panelwise polynomials.
 
 
 \subsection{A new transformation}
-
+%
 When the right-hand side $f$ in~(\ref{eq:start}) is not panelwise
-smooth, neither $\tilde{\rho}$ in the transformed
-equation~(\ref{eq:prec1}) is panelwise smooth. In order to fix this
+smooth, but has singularities at the corner vertices, neither
+$\tilde{\rho}$ in the transformed equation~(\ref{eq:prec1}) is
+panelwise smooth. In order to fix this
 problem we now propose a new transformation of~(\ref{eq:start}) which,
 in addition to the split of $K$, also splits the right-hand side $f$
 and the unknown $\rho$ as
@@ -305,6 +318,17 @@ One can see, in~(\ref{eq:prec2}), that $\tilde{v}$ is panelwise
 smooth. This is so since the right-hand side of~(\ref{eq:prec2}) is
 panelwise smooth.
 
+We remark that if $\Gamma$ is smooth so that there are no corners,
+only singularities in $f$, then the local
+transformation~(\ref{eq:transv}) is not needed and~(\ref{eq:prec2})
+reduces to
+\begin{equation}
+  (I+K)v(r)=f^\circ(r)-K^\circ(I+K^\star)^{-1}f^\star(r)\,,\quad
+  r\in\Gamma\,.
+  \label{eq:prec3}
+\end{equation}
+One can also imagine mixed situations where~(\ref{eq:transv}) is used
+only at those $\gamma_j$ which correspond to corner vertices.
 
 \section{Discretization of~\eqref{eq:prec1} and~\eqref{eq:prec2}}
 \label{sec:disc}
@@ -327,7 +351,7 @@ to~(\ref{eq:prec1}). We first show how RCIP is applied
 to~(\ref{eq:prec1}), with detailed references to~\cite{Hels18}, and
 then state the modifications needed for~(\ref{eq:prec2}). For
 simplicity of presentation it is from now on assumed that there is
-only one singular boundary point, denoted $\gamma$, with an associated
+only one singular point, denoted $\gamma$, with an associated
 four-panel neighboring zone denoted $\Gamma^\star$ as illustrated in
 Figure~\ref{fig:sno2}. We let $\Gamma^{\star\star}$ refer to the two
 panels closest to $\gamma$ (one on each side).
@@ -415,16 +439,19 @@ grid to the fine grid and can easily be constructed from computed
 values of $f$ on the two grids respectively. The matrix ${\bf P}_f$ is
 block-diagonal with blocks being either identity matrices or, for
 entries corresponding to discretization points on
-$\Gamma^{\star\star}$, the rectangular matrix
+$\Gamma^{\star\star}$, the rectangular rank-one matrix
 \begin{equation}
-\frac{{\bf f}^{\star\star}_{\rm fin}{\bf f}^{\star\star{\rm H}}_{\rm coa}}
-{{\bf f}_{\rm coa}^{\star\star{\rm H}}{\bf f}_{\rm coa}^{\star\star}}\,.
+\bP_f^{\star\star}= \frac{1}
+   {{\bf f}_{\rm coa}^{\star\star{\rm H}}{\bf f}_{\rm coa}^{\star\star}}
+   {\bf f}^{\star\star}_{\rm fin}{\bf f}^{\star\star{\rm H}}_{\rm coa}\,.
 \end{equation}
 Here ${\bf f}_{\rm fin}^{\star\star}$ is a column vector with values
-of $f$ on the fine grid on $\Gamma^{\star\star}$, ${\bf f}_{\rm
-  coa}^{\star\star}$ is a column vector with values of $f$ on the
+of $f$ on the fine grid on $\Gamma^{\star\star}$,
+${\bf f}_{\rm coa}^{\star\star}$
+is a column vector with values of $f$ on the
 coarse grid on $\Gamma^{\star\star}$, and {\footnotesize H} denotes
-the conjugate transpose.
+the conjugate transpose. Clearly,
+$\bP_f^{\star\star}{\bf f}_{\rm coa}^{\star\star}={\bf f}_{\rm fin}^{\star\star}$.
 
 
 \section{Forward recursion for ${\bf R}$ and ${\bf R}_f$}
@@ -544,6 +571,7 @@ via~(\ref{eq:finalRf}) and then computing the vector
 one can instead modify~(\ref{eq:finalRf}) with~(\ref{eq:Rfstart}) so
 that it produces ${\bf r}_f^\star$ directly
 \begin{multline}
+%\begin{gather}
 {\bf r}_{fi}^\star={\bf P}_{W{\rm bc}}^T
 \left(\mathbb{F}\{{\bf R}_{i-1}^{-1}\}+{\bf I}_{\rm b}^\circ+
 {\bf K}_{i{\rm b}}^\circ\right)^{-1}
@@ -556,6 +584,7 @@ that it produces ${\bf r}_f^\star$ directly
 {\bf r}_{f0}^\star={\bf R}_{f0}{\bf f}_{1{\rm b}}^\star\,.
 \label{eq:Rfvecstart}
 \end{equation}
+%\end{gather}
 The recursion~(\ref{eq:finalRfvec}) with~(\ref{eq:Rfvecstart}) is a
 bit faster than~(\ref{eq:finalRf}) with~(\ref{eq:Rfstart}).
 
@@ -781,15 +810,14 @@ the four innermost panels on the fine grid are obtained from
 
 \section{Numerical examples}
 \label{sec:numerical}
-
 We now demonstrate the efficiency of our numerical scheme
 for~(\ref{eq:start}). The scheme consists of the compressed
 equation~(\ref{eq:disc2}), the recursions~(\ref{eq:finalR}),
 (\ref{eq:finalRfvec}), (\ref{eq:backrho}), and (\ref{eq:backg2}), and
 initializers obtained from~(\ref{eq:fixedR}) and~(\ref{eq:fixedRf}).
-The code is implemented in {\sc Matlab}, release 2016b, and executed
-on a workstation equipped with an Intel Core i7-3930K CPU. The
-implementations are standard and rely on built-in functions such as
+The code is implemented in {\sc Matlab}, release 2020b, and executed
+on a 64 bit Linux laptop with a 2.10GHz Intel i7-4600U CPU.
+The implementations are standard and rely on built-in functions such as
 {\tt dlyap} (SLICOT subroutine SB04QD), for the Sylvester equation.
 Large linear systems are solved using GMRES, incorporating a
 low-threshold stagnation avoiding technique applicable to systems
@@ -854,7 +882,7 @@ f(r)=\frac{1}{\ell^\alpha(r)}+\frac{1}{(\pi-\ell(r))^\alpha}\,,
 \label{eq:fcirc}
 \quad r\in\Gamma\,,
 \end{equation}
-where $\alpha<1$ is a parameter controlling the strength of the
+where $\alpha \ne 1$ is a parameter controlling the strength of the
 singularity at $\gamma$ and $\ell(r)$ is the distance from $\gamma$ to
 $r$ measured in arc length along $\Gamma$ as the circle is traversed
 in a counterclockwise fashion. The solution $\rho$ to~(\ref{eq:start})
@@ -864,7 +892,7 @@ can in this example be computed analytically
 \quad r\in\Gamma\,,
 \label{eq:rhoana}
 \end{equation}
-as can the quantity $q$
+as can the quantity $q$:
 \begin{equation}
 q=\frac{2\pi^{(1-\alpha)}}{(1-\alpha)(1-\lambda)}\,.
 \label{eq:qana}
@@ -894,7 +922,7 @@ however, there is a limit solution as $\Re{\rm e}\{\alpha\}\to 1$.
 Figure~\ref{fig:ana} shows results obtained with $10$ quadrature
 panels on the coarse mesh on $\Gamma$, corresponding to $160$
 discretization points on the coarse grid, and for various singularity
-strengths $\alpha$. For $\alpha$ not too close to $\alpha=1$, the
+strengths $\alpha$. For $\alpha<1$ and not too close to $1$, the
 results produced by our scheme are essentially fully accurate. Values
 of $q$ computed on the coarse grid ($q_{\rm coa}$) and on the fine
 grid ($q_{\rm fin}$) agree completely -- indicating that the
@@ -902,7 +930,7 @@ reconstruction procedure of Section~\ref{sec:backrecur} is stable.
 
 Note, in Figure~\ref{fig:ana}(d), that for $\alpha=1+0.3{\rm i}$,
 which corresponds to a singular right-hand side $f$ that is not even
-in $L^1$, the scheme only loses only about two digits of accuracy.
+in $L^1$, the scheme loses only about two digits of accuracy.
 Note also that, thanks to the use of initializers, a number
 $n_{\rm sub}=60$ of distinct recursion steps is more than enough to make $q$
 converge (to the achievable precision), irrespective of the value of
@@ -989,8 +1017,10 @@ with $r'=(10^{-10},0)$, and the right-hand side being its restriction on $\Gamma
 That is, the field is generated by an acoustic dipole very close to the
 corner.
 \end{enumerate}
-The integral equation is solved using the method in this paper and
-the field is evaluated using the scheme in \cite[Section~20]{Hels18}.
+The integral equation is solved using the method in this paper, the
+boundary $\Gamma$ is given by~(\ref{eq:gamma}), the singular point
+is taken as $\gamma=0$ both for (a) and for (b), and the field is
+evaluated using the scheme in \cite[Section~20]{Hels18}.
 Figure~\ref{fig:ex2} shows the absolute error of the numerical solution
 to the exterior Dirichlet Helmholtz problem.
 \begin{figure}[t]
@@ -1003,8 +1033,8 @@ to the exterior Dirichlet Helmholtz problem.
   and $U(r)$ is evaluated at 27760 points on a Cartesian grid in
   the exterior domain with $\omega = 10$. The blue curve is the boundary $\Gamma$.
   Left: $U(r)$ is an acoustic monopole field with the source at $r'=(0,0)$ shown
-  as a red dot. Right: $U(r)$ is an acoustic dipole field with the source at
-  $r'=(10^{-10},0)$ shown as a red dot.}
+  as a red star. Right: $U(r)$ is an acoustic dipole field with the source at
+  $r'=(10^{-10},0)$ shown as a green star.}
 \label{fig:ex2}
 \end{figure}
 
@@ -1082,8 +1112,8 @@ order Abramowitz function defined by
 %
 See, for example, \cite{Gimbutas20} and references therein for the
 properties of Abramowitz functions and an accurate numerical
-scheme of evaluating them.
-The BGKW equation has been studied in \cite{Jiang16}, where it has been shown
+scheme for their evaluation.
+The BGKW equation has been studied in \cite{Jiang16}, where it is shown
 that the solution of \eqref{bgkw} contains singular terms $(x \ln x)^n$
 for $n \in \mathbb{N} := \{1,\, 2,\, \ldots\}$ at the end points.
 It is known that the kernel function $J_{-1}(x)$ has both absolute value
@@ -1159,15 +1189,20 @@ Gaussian quadrature \cite{Ma96} to treat the kernel singularities.
 \end{table}
 
 
-We have implemented the current scheme to solve \eqref{bgkw}. The kernel-split
+We have implemented the current scheme to solve \eqref{bgkw}. We note that
+both end points are singular points and there is only one side to each
+singular point, since we are dealing with an open arc instead of a closed
+curve. This leads to straightforward minor modifications in the scheme
+and its implementation. The kernel-split
 quadrature is applied to treat the kernel singularity: the correction
 to the logarithmic singularity was done in \cite{Hels09JCP}; the correction
 on diagonal blocks for the absolute value singularity can be derived easily
 in an identical manner; the splitting of the kernel into various parts is done
 using either the series expansion of the Abramowitz function~\cite{abram53} or the
 Chebyshev expansion for each part as in \cite{macleod1992anm}. When the Knudsen
-number is low, the kernel is sharply peaked at the origin. A slightly modified
-upsampling scheme in \cite{klinteberg19} is used to resolve the sharp peak
+number is low, the kernel is sharply peaked at the origin.
+A modified version of the upsampling scheme in \cite{klinteberg19}
+is used to resolve the sharp peak
 of the kernel accurately and efficiently. Here the modification is that
 the exact centering in \cite{klinteberg19} is not enforced for local adaptive
 panels for each target. Instead, the so-called level-restricted property
@@ -1192,8 +1227,9 @@ logarithmic singularity at $x=0.5$ for $P_{xy}$.
 It is clear that the numerical results agree with those in \cite{Jiang16} to
 near machine precision for $k\ge 0.1$, and to 12 digit accuracy at $k=0.003$.
 We observe numerically that the condition number of the integral equation \eqref{bgkw}
-increases as $k$ decreases, reaching about $20,000$ for $k=0.003$. Thus, 12 digit
-accuracy is about the highest precision one can achieve using double precision arithmetic. 
+increases as $k$ decreases, reaching about $2\cdot 10^4$ for $k=0.003$. Thus, 12 digit
+accuracy is about the highest precision one can achieve using double precision arithmetic
+for $k=0.003$.
 
 The current scheme is much more efficient as compared with the one used
 in \cite{Jiang16}. For $k=0.003$, the computation takes about $0.2$ second
@@ -1201,8 +1237,8 @@ of {\rm CPU} time, and for $k=10$, the computation takes about $0.01$ second
 of {\rm CPU} time or less. In \cite{Jiang16}, the timing results are $62.8$
 and $23.9$ seconds, respectively. The RCIP method eliminates the
 dyadic refinement towards the end points in the solve phase,
-leading to much fewer number of discretization points and much smaller system matrices.
-Its full machine precision accuracy also removes the need
+leading to much fewer discrezation points and much smaller system
+matrices. Its full machine precision accuracy also removes the need
 of using quadruple precision arithmetic. Finally, the preconditioner
 ${\bf R}$ also reduces the number of {\rm GMRES} iterations. Indeed,
 for $k=0.003$, the number of {\rm GMRES} iterations required is $106$,
@@ -1214,7 +1250,7 @@ than $300$.
 \section{Conclusions}
 
 Finding efficient solvers for SKIEs on non-smooth boundaries is a
-field with substantial recent activities. However, almost all existing
+field with substantial recent activity. However, almost all existing
 methods only work well for smooth right hand sides and may also
 involve a substantial amount of operator-specific analysis and
 precomputed quantities. In contrast, the method constructed in
@@ -1242,17 +1278,17 @@ First, we prove the following lemma.
   and ${\bf V}$ is an $m\times n$ matrix with $m\ge n$. Suppose further that
   ${\bf U} {\bf A}^{-1}{\bf V}$ and ${\bf A}+{\bf V}{\bf B}{\bf U}$
   are both invertible. Then
-  \be
-     {\bf U}({\bf A}+{\bf V}{\bf B}{\bf U})^{-1}{\bf V} =
-     \left(({\bf U} {\bf A}^{-1}{\bf V})^{-1}+{\bf B}\right)^{-1},
+  \bea
+     &{\bf U}({\bf A}+{\bf V}{\bf B}{\bf U})^{-1}{\bf V} =
+     \left(({\bf U} {\bf A}^{-1}{\bf V})^{-1}+{\bf B}\right)^{-1},\\
      \label{rectinversion}
-  \ee
-  \be
-     {\bf U}({\bf A}+{\bf V}{\bf B}{\bf U})^{-1} =
+%  \ee
+%  \be
+     &{\bf U}({\bf A}+{\bf V}{\bf B}{\bf U})^{-1} =
      \left(({\bf U} {\bf A}^{-1}{\bf V})^{-1}
      +{\bf B}\right)^{-1}({\bf U} {\bf A}^{-1}{\bf V})^{-1}{\bf U} {\bf A}^{-1}.
      \label{rectinversion2}
-  \ee
+  \eea
 \end{lemma}
 
 \begin{proof}
@@ -1293,6 +1329,17 @@ invertibility of $({\bf U} {\bf A}^{-1}{\bf V})^{-1}+{\bf B}$ simultaneously.
 \eqref{rectinversion2} can be proved in an almost identical manner.
 \end{proof}
 %
+\begin{figure}[t]
+\centering 
+\includegraphics[height=50mm]{threemeshes.pdf}
+\caption{\sf Meshes of type a, type b, and type c at levels $i-1$ and $i$.
+  Type a mesh contains $4+2i$ dyadic fine panels at level $i$.
+  Type b mesh always contains six panels, and type c mesh
+  always contains four panels. 
+  Top row: level $i-1$. Bottom row: level $i$.}
+\label{fig:3mesh}
+\end{figure}
+%
 We now recall the definition of ${\bf R}_f$ in \eqref{eq:Rf}
 \begin{equation}
 {\bf R}_f=
@@ -1320,18 +1367,7 @@ a system matrix of size $6\ngl \times 6\ngl$, i.e., on six panels in {\sf type b
 and {\sf type c} mesh is used only implicitly in the construction of the
 prolongation matrix $\bP$ and its weighted version $\bP_W$. 
 %
-\begin{figure}[t]
-\centering 
-\includegraphics[height=60mm]{threemeshes.pdf}
-\caption{\sf Meshes of type a, type b, and type c at levels $i$ and $i-1$.
-  Type a mesh contains $4+2i$ dyadic fine panels.
-  Type b mesh always contains six panels, and type c mesh
-  always contains four panels. 
-  Top row: level $i$. Bottom row: level $i-1$.}
-\label{fig:3mesh}
-\end{figure}
-
-Similar to Eq. (D.1) in \cite{Hels18}, define
+Similar to \cite[Eq.~(D.1)]{Hels18}, define
 \be
    {\bf R}_{fi}\coloneqq {\bf P}_{Wi{\rm ac}}^T
    ({\bf I}_{i{\rm a}}+{\bf K}_{i{\rm a}})^{-1}
@@ -1339,17 +1375,63 @@ Similar to Eq. (D.1) in \cite{Hels18}, define
 \ee
 By the action of ${\bf P}_{fi{\rm ac}}$ and ${\bf P}_{Wi{\rm ac}}^T$, $\bR_{fi}$ is
 always a matrix of size $4\ngl \times 4\ngl$ at any level $i$.
-A derivation similar to that of Eq. (D.6) in \cite{Hels18} leads to
+A derivation similar to that of \cite[Eq.~(D.6)]{Hels18} leads to
 \be
 {\bf R}_{fi}={\bf P}_{W{\rm bc}}^T{\bf P}_{Wi{\rm ab}}^T
-({\bf I}_{i{\rm a}}+ \mathbb{F}\{{\bf K}_{(i-1){\rm a}}\}+{\bf P}_{i{\rm ab}}
-{\bf K}_{i{\rm b}}^\circ
-{\bf P}_{Wi{\rm ab}}^T)^{-1}
+({\bf I}_{i{\rm a}}+ \mathbb{F}\{{\bf K}_{(i-1){\rm a}}\}
++{\bf P}_{i{\rm ab}}{\bf K}_{i{\rm b}}^\circ{\bf P}_{Wi{\rm ab}}^T
+)^{-1}
 {\bf P}_{fi{\rm ab}}{\bf P}_{fi{\rm bc}},
 \label{a6}
 \ee
 %
-Applying \eqref{rectinversion2}, we obtain
+where we have assumed that the low-rank property
+\be
+\bK_{i{\rm a}}^\circ
+={\bf P}_{i{\rm ab}}{\bf K}_{i{\rm b}}^\circ{\bf P}_{Wi{\rm ab}}^T
+\label{lowrank}
+\ee
+holds to machine precision, as in \cite[Eq.~(D.3)]{Hels18}.
+Since {\sf type a} mesh differs from {\sf type b} mesh
+only in the two panels (i.e., $\Gamma_{i{\rm b}}^{\star\star}$)
+closest to the singular point on {\sf type b} mesh,
+the only diagonal blocks in $\bP_{i{\rm ab}}$ and $\bP_{Wi{\rm ab}}$ 
+that are not identity matrices
+are $\bP_{i{\rm ab}}({\rm I}_{i{\rm a}}^{\star\star},{\rm I}_{i{\rm b}}^{\star\star})$
+and $\bP_{Wi{\rm ab}}({\rm I}_{i{\rm a}}^{\star\star},{\rm I}_{i{\rm b}}^{\star\star})$,
+respectively. Here ${\rm I}_{i{\rm a}}^{\star\star}$ and ${\rm I}_{i{\rm b}}^{\star\star}$
+contain indices corresponding to discretization points in
+$\Gamma_{i{\rm b}}^{\star\star}$ on {\sf type a} and {\sf type b} meshes,
+respectively. Now it is straightforward to verify that \eqref{lowrank}
+is equivalent to
+\be
+\ba
+\bK_{i{\rm a}}({\rm I}_{i{\rm a}}^{\star\star},{\rm I}_{i{\rm b}}^{\circ})
+&=\bP_{i{\rm ab}}({\rm I}_{i{\rm a}}^{\star\star},{\rm I}_{i{\rm b}}^{\star\star})
+\bK_{i{\rm b}}({\rm I}_{i{\rm b}}^{\star\star},{\rm I}_{i{\rm b}}^{\circ})\,,\\
+\bK_{i{\rm a}}({\rm I}_{i{\rm b}}^{\circ},{\rm I}_{i{\rm a}}^{\star\star})
+&=\bK_{i{\rm b}}({\rm I}_{i{\rm b}}^{\circ},{\rm I}_{i{\rm b}}^{\star\star})
+\bP_{Wi{\rm ab}}^T({\rm I}_{i{\rm b}}^{\star\star},{\rm I}_{i{\rm a}}^{\star\star})\,,
+\label{lowrank2}
+\ea
+\ee
+where ${\rm I}_{i{\rm b}}^{\circ}$ contains indices corresponding to
+discretization points on $\Gamma_{i{\rm b}}^{\circ}$, i.e., two outermost
+panels from the singular point. Since $\Gamma_{i{\rm b}}^{\star\star}$ is always
+well-separated from $\Gamma_{i{\rm b}}^{\circ}$ for any level $i$,
+\eqref{lowrank2} is equivalent to stating that the kernel function $K(r,r')$
+is smooth when $r\in \Gamma_{i{\rm b}}^{\star\star}$ and $r'\in \Gamma_{i{\rm b}}^{\circ}$,
+or vice versa, and thus can be discretized to machine precision
+using $\ngl$ points for each panel on {\sf type b} mesh. This holds for all
+kernels we have encountered in practice, including, say, highly oscillatory
+ones, since the coarse mesh is chosen in such a way that the oscillation of
+the kernel is well-resolved on the coarse mesh. We would like to emphasize
+that this is a property about the kernel function $K(r,r')$ only, that is, it has
+nothing to do with the geometric singularity or the singularity of the right-hand
+side in the problem.
+
+Applying \eqref{rectinversion2} to part of the right-hand side
+of \eqref{a6}, we obtain
 \be
 \ba
 &{\bf P}_{Wi{\rm ab}}^T
@@ -1366,7 +1448,7 @@ Applying \eqref{rectinversion2}, we obtain
 \ea
 \ee
 %
-Recall that Eq. (D.10) in \cite{Hels18} states that
+Recall that \cite[Eq.~(D.10)]{Hels18} states that
 \be
 \mathbb{F}\{{\bf R}_{i-1}\}+{\bf I}_{\rm b}^\circ =
 {\bf P}_{Wi{\rm ab}}^T
@@ -1374,6 +1456,24 @@ Recall that Eq. (D.10) in \cite{Hels18} states that
 {\bf P}_{i{\rm ab}}.
 \label{a8}
 \ee
+\begin{figure}[t]
+\centering 
+\includegraphics[height=33mm]{figa1a.pdf}
+\hspace{3mm}
+\includegraphics[height=33mm]{figa1b.pdf}
+\hspace{3mm}
+\includegraphics[height=33mm]{figa1c.pdf}
+\caption{\sf Nonzero patterns of $\mathbb{F}\{{\bf R}_{i-1}^{-1}\}$
+  and $\mathbb{F}\{{\bf R}_{f(i-1)}\}$
+  (left), ${\bf K}_{i{\rm b}}^\circ$ (center), and ${\bf I}_{\rm b}^\circ$ (right).
+  Note that the patterns depend on the fact that when constructing
+  the system matrix in the forward recursion, the sources
+  and targets are arranged in the order from the top panel to the bottom panel
+  on type b mesh shown in Figure~\ref{fig:3mesh}.
+}
+\label{fig:sparsepattern}
+\end{figure}
+%
 We observe that $\mathbb{F}\{{\bf R}_{i-1}\}$ places ${\bf R}_{i-1}$
 in the center $4\ngl \times 4\ngl$ block with zero padding
 in a $6\ngl\times 6\ngl$ matrix, and the nonzero blocks
@@ -1407,7 +1507,7 @@ Similarly,
 \ee
 where the second equality uses
 $\left({\bf P}_{Wi{\rm ab}}^T{\bf P}_{fi{\rm ab}}\right)^\circ={\bf I}_{\rm b}^\circ$.
-Combining \eqref{a6}--\eqref{a10}, we obtain
+Combining \eqref{a6}, \eqref{a7}--\eqref{a10}, we obtain
 \be
 {\bf R}_{fi}={\bf P}_{W{\rm bc}}^T
 \left(\mathbb{F}\{{\bf R}_{i-1}^{-1}\}+{\bf I}_{\rm b}^\circ+
@@ -1417,24 +1517,6 @@ Combining \eqref{a6}--\eqref{a10}, we obtain
 {\bf P}_{fi{\rm bc}}.
 \label{a11}
 \ee
-%
-\begin{figure}[t]
-\centering 
-\includegraphics[height=33mm]{figa1a.pdf}
-\hspace{3mm}
-\includegraphics[height=33mm]{figa1b.pdf}
-\hspace{3mm}
-\includegraphics[height=33mm]{figa1c.pdf}
-\caption{\sf Nonzero patterns of $\mathbb{F}\{{\bf R}_{i-1}^{-1}\}$
-  and $\mathbb{F}\{{\bf R}_{f(i-1)}\}$
-  (left), ${\bf K}_{i{\rm b}}^\circ$ (center), and ${\bf I}_{\rm b}^\circ$ (right).
-  Note that the patterns depend on the fact that when constructing
-  the system matrix in the forward recursion, the sources
-  and targets are arranged in the order from the top panel to the bottom panel
-  on type b mesh shown in Figure~\ref{fig:3mesh}.
-}
-\label{fig:sparsepattern}
-\end{figure}
 %
 Finally, we arrive at \eqref{eq:finalRf} by observing that
 \be
@@ -1446,6 +1528,7 @@ due to the nonzero patterns of the involved matrices
 shown in Figure~\ref{fig:sparsepattern}.
 
 
+\begin{comment}
 \section{A synopsis of the RCIP demo codes}
 On the website \url{http://www.maths.lth.se/~helsing/Tutor/index.html}
 maintained by the first author, a set of extremely useful {\sc Matlab}
@@ -1680,6 +1763,8 @@ This is important when $\bR_{i-1}$ is ill-conditioned.
 }
 \label{figb3}
 \end{figure}
+
+\end{comment}
 
 \bibliographystyle{abbrv}
 \bibliography{srhs}

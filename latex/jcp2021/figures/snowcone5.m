@@ -5,12 +5,12 @@
    format long
    send=0.077;
    level=2;
-   yshift=0;
+   yshift=0.4;
    snowcone(send,level,yshift)
    
    send=send*2;
    level=3;
-   yshift=0.6;
+   yshift=0;
    
    snowcone(send,level,yshift)   
   
@@ -46,7 +46,7 @@
      a(2)=z(k)+junc*nvec(k);     
      plot(real(a)+xshift,imag(a)+yshift,'k','LineWidth',nar)
    end
-   text(0.2+xshift,yshift,'type a','FontSize',14)
+   text(0.2+xshift,yshift,'type a','FontSize',10)
 %
 %  *** andra varvet ***
    xshift=0.7
@@ -66,7 +66,7 @@
      a(2)=z(k)+junc*nvec(k);     
      plot(real(a)+xshift,imag(a)+yshift,'k','LineWidth',nar)
    end
-   text(0.2+xshift,yshift,'type b','FontSize',14)
+   text(0.2+xshift,yshift,'type b','FontSize',10)
 %
 %  *** tredje varvet ***
    xshift=1.4
@@ -87,7 +87,7 @@
      a(2)=z(k)+junc*nvec(k);     
      plot(real(a)+xshift,imag(a)+yshift,'k','LineWidth',nar)
    end
-   text(0.2+xshift,yshift,'type c','FontSize',14)
+   text(0.2+xshift,yshift,'type c','FontSize',10)
    
 %    if level == 3
 %      text(0.7,yshift-0.4,'level $i$','Interpreter','LaTeX', 'FontSize', 14)

@@ -22,8 +22,10 @@
   zsource=1e-10;
   zsource=0;
   omega=10;         % wave number                          
-  npan=56;          % number of panels on coarse mesh      
-  dlim=1.6;         % closeness parameter                  
+  npan=56;          % number of panels on coarse mesh 
+  
+  dlim=1.6;         % closeness parameter   for case (a) 
+  %dlim=2.0;         % closeness parameter   for case (b)               
   %Ng=300;           % field evaluation at Ng^2 points      
   Ng=200;           % field evaluation at Ng^2 points      
 % ****************************************************
@@ -183,7 +185,7 @@
   r=abs(zsource-z);
   fout=2*besselh(0,omega*r); % case (a) monopole
   x=real(zsource-z);
-%  fout=besselh(1,omega*r).*x./r; % case (b) dipole
+  %fout=besselh(1,omega*r).*x./r; % case (b) dipole
 
 
   function fieldcomp(theta,omega,rhohatcoa,zcoa,nzcoa,wzpcoa,awzpcoa, ...
@@ -299,7 +301,7 @@
   axis xy
   colorbar
   hold on
-  plot(real(zsource),imag(zsource),'r.','MarkerSize',10)
+  plot(real(zsource),imag(zsource),'*','Color',[0 1 0],'MarkerSize',10)
   plot(real([0;zfin;0]),imag([0;zfin;0]),'b')
   %title('${\rm Log}_{10}$ of estimated error in $U(r)$', 'Interpreter','LaTeX')
   xlabel('$x$','Interpreter','LaTeX','FontSize',17)
