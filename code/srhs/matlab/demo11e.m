@@ -18,10 +18,11 @@
   npan=56;          % number of panels on coarse mesh      *
   dlim=0.7;         % closeness parameter                  *
 %  Ng=300;           % field evaluation at Ng^2 points      *
-  Ng=100;           % field evaluation at Ng^2 points      *
+  Ng=200;           % field evaluation at Ng^2 points      *
 % **********************************************************
   T=Tinit16;
   W=Winit16;
+  t1=cputime;
   [IP,IPW]=IPinit(T,W);
   Pbc =blkdiag(IP,IP);
   PWbc=blkdiag(IPW,IPW);
@@ -64,6 +65,8 @@
 % *** Solving main linear system ***
   rhs=2*besselh(0,omega*abs(zsource-z));
   [rhotilde,iter]=myGMRESR(Kcirc,R,rhs,np,itmax,eps);
+  dt=cputime-t1;
+  disp(['construction and solve time = ', num2str(dt)])
   disp(['GMRES iter RCIP = ',num2str(iter)])
   rhohat=R*rhotilde;
   clear Kcirc
@@ -127,6 +130,7 @@
 % *** 1 => regular evaluation on coarse grid
 % *** 2 => some close evaluation on coarse grid
 % *** 3 => some close evaluation on fine grid
+  t1=cputime;
   cornpan=[1 npan];
   panlen=zeros(npan,1);
   for k=1:npan
@@ -156,6 +160,7 @@
   a1=eps*ones(Ngtot,1);
 %
   disp('List1 starts')
+  disp(['Number of points in list 1 = ', num2str(length(mylist1))])
   for k=mylist1
     tmp=omega*abs(zcoa-zg(k));
     Unum=rhohatcoa.'*(Ktarg(tmp,zg(k),zcoa,wzpcoa) ...
@@ -163,7 +168,8 @@
     a1(k)=abs(Uref(k)-Unum);  
   end
 %
-  disp('List2 starts')    
+  disp('List2 starts')
+  disp(['Number of points in list 2 = ', num2str(length(mylist2))])
   for k=mylist2
     Unum=0;
     for kk=1:npan
@@ -189,7 +195,8 @@
     a1(k)=abs(Uref(k)-Unum);
   end
 %
-  disp('List3 starts')    
+  disp('List3 starts') 
+  disp(['Number of points in list 3 = ', num2str(length(mylist3))])
   for k=mylist3
     Unum=0;
     for kk=1:npanfin
@@ -214,6 +221,9 @@
     end
     a1(k)=abs(Uref(k)-Unum);
   end
+  
+  dt=cputime-t1;
+  disp(['evaluation time =', num2str(dt)])
 %
   a1(a1<eps)=eps;
   F1=zeros(Ng);

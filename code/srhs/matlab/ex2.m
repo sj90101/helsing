@@ -20,17 +20,19 @@
   theta=pi/2;  % corner opening angle
   nsubup=150;          % number of levels in recursion  
   zsource=1e-10;
-  zsource=0;
+  %zsource=0;
   omega=10;         % wave number                          
   npan=56;          % number of panels on coarse mesh 
   
-  dlim=1.6;         % closeness parameter   for case (a) 
-  %dlim=2.0;         % closeness parameter   for case (b)               
+%  dlim=1.6;         % closeness parameter   for case (a) 
+  dlim=2.0;         % closeness parameter   for case (b)               
   %Ng=300;           % field evaluation at Ng^2 points      
   Ng=200;           % field evaluation at Ng^2 points      
 % ****************************************************
   T16=Tinit16;
   W16=Winit16;
+  
+  t1=cputime;
 %
 % *** Pbc and PWbc prolongation matrices ***
   [IP,IPW]=IPinit(T16,W16);
@@ -97,6 +99,9 @@
     rfstarcoa=rf;
     rhs=fcirccoa-Kcirc(:,starind)*rfstarcoa;
     [vtilde,it]=myGMRESR(Kcirc,R,rhs,np,100,eps);
+    
+    dt=cputime-t1;
+    disp(['constrction and solve time = ', num2str(dt)])
     disp(['GMRES iter = ',num2str(it)])
 %
     pts2=16*(2+nsub(ik));
@@ -165,13 +170,13 @@
   % right hand side function
   if nargin<3
     zsource=1e-10; % case (b)
-    zsource=0; % case (a)
+    %zsource=0; % case (a)
   end
   r=abs(zsource-z);
-  fout=2*besselh(0,omega*r); % case (a) monopole
+%  fout=2*besselh(0,omega*r); % case (a) monopole
   x=real(zsource-z);
 %  y=imag(zsource-z);
-%  fout=besselh(1,omega*r).*x./r; % case (b) dipole
+  fout=besselh(1,omega*r).*x./r; % case (b) dipole
 %  fout=besselh(1,omega*r).*y./r; % dipole
 %  fout=besselh(2,omega*r).*(1-2*y.^2./r.^2); % quadruple
 %  fout=besselh(2,omega*r).*x.*y./r.^2; % quadruple
@@ -180,12 +185,12 @@
 % *** leading homogeneous behviour ***
   if nargin<3
     zsource=1e-10; % case (b)
-    zsource=0; % case (a)
+%    zsource=0; % case (a)
   end
   r=abs(zsource-z);
-  fout=2*besselh(0,omega*r); % case (a) monopole
+%  fout=2*besselh(0,omega*r); % case (a) monopole
   x=real(zsource-z);
-  %fout=besselh(1,omega*r).*x./r; % case (b) dipole
+  fout=besselh(1,omega*r).*x./r; % case (b) dipole
 
 
   function fieldcomp(theta,omega,rhohatcoa,zcoa,nzcoa,wzpcoa,awzpcoa, ...
@@ -196,6 +201,7 @@
 % *** 1 => regular evaluation on coarse grid
 % *** 2 => some close evaluation on coarse grid
 % *** 3 => some close evaluation on fine grid
+  t1=cputime;
   cornpan=[1 npan];
   panlen=zeros(npan,1);
   for k=1:npan
@@ -225,6 +231,7 @@
   a1=eps*ones(Ngtot,1);
 %
   disp('List1 starts')
+  disp(['Number of points in list 1 = ', num2str(length(mylist1))])
   for k=mylist1
     tmp=omega*abs(zcoa-zg(k));
     Unum=rhohatcoa.'*(Ktarg(tmp,zg(k),zcoa,wzpcoa) ...
@@ -233,7 +240,8 @@
   end
 				%
   max(a1(mylist1))
-  disp('List2 starts')    
+  disp('List2 starts')  
+  disp(['Number of points in list 2 = ', num2str(length(mylist2))])
   for k=mylist2
     Unum=0;
     for kk=1:npan
@@ -261,7 +269,8 @@
   max(a1(mylist2))
   
 %
-  disp('List3 starts')    
+  disp('List3 starts') 
+  disp(['Number of points in list 3 = ', num2str(length(mylist3))])
   for k=mylist3
     Unum=0;
     for kk=1:npanfin
@@ -286,6 +295,9 @@
     end
     a1(k)=abs(Uref(k)-Unum);
   end
+  dt=cputime-t1;
+  disp(['Field evaluation time = ', num2str(dt)])
+  
   max(a1(mylist3))
   
 % 

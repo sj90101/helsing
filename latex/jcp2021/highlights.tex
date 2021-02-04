@@ -1,0 +1,53 @@
+\documentclass{article}
+
+\RequirePackage{xr-hyper}[6.00]
+%%
+\RequirePackage{ifpdf}[2.3]
+%%
+%% Support for cross-reference hyperlinks
+%% (hyperref). Made it so that it works for both dvi/ps and pdf
+%% (ifpdf, breakurl).
+%%
+\RequirePackage{hyperref}[6.83]
+\RequirePackage{xcolor}[2.11]
+\colorlet{inlinkcolor}{green!50!black}
+\colorlet{exlinkcolor}{red!50!black}
+%% Add support for color in order to color the hyperlinks.
+\hypersetup{
+  colorlinks = true,
+  allcolors = inlinkcolor,
+  urlcolor = exlinkcolor,
+}
+
+\begin{document}
+
+\begin{center}
+  {\large Solving Fredholm second-kind integral equations with singular
+    right-hand sides on non-smooth boundaries:\\
+    Research Highlights}
+\end{center}
+
+\begin{itemize}
+\item This is the first method that is capable of treating SKIEs with
+  {\it singular} and {\it nearly singular} right-hand sides on non-smooth
+  domains.
+\item The method is {\it universal} as it is independent of the
+  nature of the singularities.
+\item Strong right-hand side singularities, such as $1/|r|^\alpha$
+  with $\alpha$ close to $1$, can be treated in full machine precision.
+\item Adaptive refinement is used only in the recursive construction of the
+   preconditioner, leading to an optimal number of discretization
+   points and superior stability in the solve phase.
+\item The method is applied to study the integral equation
+  derived from the linearized Bhatnagar-Gross-Krook-Welander (BGKW) kinetic
+  equation for the steady Couette flow. As compared with the paper
+  published on JCP in 2016 (Ref. 16 in the manuscript), it takes about
+  0.2 second for the current method to obtain the benchmark calculations
+  for the most difficult case when the Knudsend number $k=0.003$ on a
+  eight-year-old laptop with 2.10GHz CPU in a single core mode, while 62.8
+  seconds were reported in the 2016 JCP paper on a six-core workstation
+  with 2.93GHz CPUs. The {\sc Matlab} code {\sf bgkw.m} is available for
+  the editor and referees to download and run at
+  \url{http://www.maths.lth.se/na/staff/helsing/Tutor/index.html}.
+\end{itemize}
+\end{document}

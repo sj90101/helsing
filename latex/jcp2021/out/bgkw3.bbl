@@ -41,6 +41,15 @@ C.~Cercignani.
   Calculations}.
 \newblock Cambridge University Press, Cambridge, UK, 2000.
 
+\bibitem{cheng2006cm}
+H.~Cheng, W.~Crutchfield, Z.~Gimbutas, L.~Greengard, J.~Huang, V.~Rokhlin,
+  N.~Yarvin, and J.~Zhao.
+\newblock Remarks on the implementation of the wideband {FMM} for the
+  {H}elmholtz equation in two dimensions.
+\newblock In {\em Inverse problems, multi-scale analysis and effective medium
+  theory}, volume 408 of {\em Contemp. Math.}, pages 99--110. Amer. Math. Soc.,
+  Providence, RI, 2006.
+
 \bibitem{ethridge2001sisc}
 F.~Ethridge and L.~Greengard.
 \newblock A new fast-multipole accelerated {P}oisson solver in two dimensions.
@@ -107,6 +116,12 @@ J.~Ma, V.~Rokhlin, and S.~Wandzura.
 A.~J. MacLeod.
 \newblock Chebyshev expansions for {A}bramowitz functions.
 \newblock {\em Appl. Numer. Math.}, 10:129--137, 1992.
+
+\bibitem{rappa17}
+T.~S. {Rappaport}, G.~R. {MacCartney}, S.~{Sun}, H.~{Yan}, and S.~{Deng}.
+\newblock Small-scale, local area, and transitional millimeter wave propagation
+  for 5{G} communications.
+\newblock {\em IEEE Trans. Antennas Propag.}, 65(12):6474--6490, 2017.
 
 \bibitem{strang1993}
 G.~Strang.

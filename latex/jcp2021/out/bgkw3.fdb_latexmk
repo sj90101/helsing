@@ -1,13 +1,13 @@
 # Fdb version 3
-["bibtex out/bgkw3"] 1612139482 "out/bgkw3.aux" "out/bgkw3.bbl" "out/bgkw3" 1612140262
+["bibtex out/bgkw3"] 1612309387 "out/bgkw3.aux" "out/bgkw3.bbl" "out/bgkw3" 1612370409
   "/usr/share/texlive/texmf-dist/bibtex/bst/base/abbrv.bst" 1292289607 20329 b5fed53e10044d0f8112183785c759b1 ""
-  "out/bgkw3.aux" 1612140262 19098 782f8f182c52a8bad7e4a670c9372fe1 ""
+  "out/bgkw3.aux" 1612370409 18969 b46eef27039d582ddd9c3025758f3994 ""
   "out/bgkw3.bcf" 0 -1 0 ""
-  "srhs.bib" 1612058344 6966 d0c085438871eae2a247597ed7ee941a ""
+  "srhs.bib" 1612308960 8092 0a8e1418856b3b2ae9b1c7f5804a1397 ""
   (generated)
-  "out/bgkw3.bbl"
   "out/bgkw3.blg"
-["pdflatex"] 1612140260 "bgkw3.tex" "out/bgkw3.pdf" "bgkw3" 1612140262
+  "out/bgkw3.bbl"
+["pdflatex"] 1612370407 "bgkw3.tex" "out/bgkw3.pdf" "bgkw3" 1612370409
   "/etc/texmf/web2c/texmf.cnf" 1545021928 475 c0e671620eb5563b2130f56340a5fde8 ""
   "/home/shidong/.texlive2016/texmf-var/fonts/pk/ljfour/jknappen/ec/tcrm1000.600pk" 1611957826 11524 0f2ee99142dc1551ac31cf469fddd323 ""
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1272929888 3287 e6b82fe08f5336d4d5ebc73fb1152e87 ""
@@ -85,6 +85,7 @@
   "/usr/share/texlive/texmf-dist/tex/generic/oberdiek/gettitlestring.sty" 1463608860 8237 3b62ef1f7e2c23a328c814b3893bc11f ""
   "/usr/share/texlive/texmf-dist/tex/generic/oberdiek/hobsub-generic.sty" 1465595255 185033 59b2c30c35b665d3e466ed723aa88d38 ""
   "/usr/share/texlive/texmf-dist/tex/generic/oberdiek/hobsub-hyperref.sty" 1465595255 70864 bcd5b216757bd619ae692a151d90085d ""
+  "/usr/share/texlive/texmf-dist/tex/generic/oberdiek/ifpdf.sty" 1463348357 1226 01a89dfef361f60ae7df13cd2946bc16 ""
   "/usr/share/texlive/texmf-dist/tex/generic/oberdiek/infwarerr.sty" 1463608860 8253 473e0e41f9adadb1977e8631b8f72ea6 ""
   "/usr/share/texlive/texmf-dist/tex/generic/oberdiek/ltxcmds.sty" 1463608860 18425 5b3c0c59d76fac78978b5558e83c1f36 ""
   "/usr/share/texlive/texmf-dist/tex/generic/unicode-data/CaseFolding.txt" 1466630993 78161 e3fbf2f626f10070000fe66f3a2ff5ef ""
@@ -164,7 +165,7 @@
   "/usr/share/texmf/web2c/texmf.cnf" 1488610416 31340 0f53f8665296bf8fe6c697f9505e31d8 ""
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1546743190 1703830 ddae0bce83fcb7695479084b7b6c67c7 ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1545100859 719477 1431fe7fabeb111b49e3151c9e1dab83 ""
-  "bgkw3.tex" 1612140260 76590 e741197836ef136e4c8ba06820c031bf ""
+  "bgkw3.tex" 1612370407 78140 08deaef6de68b8594201fe0ee62f0db9 ""
   "elsarticle.cls" 1611271940 26095 ad44f4892f75e6e05dca57a3581f78d1 ""
   "figures/circ03i.pdf" 1612054174 55118 8f0efed4bdca49afc4a0999691b2c5c6 ""
   "figures/circ50.pdf" 1612054181 52905 60d8de59620a67e09b0cdf0eb4b1b273 ""
@@ -184,13 +185,13 @@
   "figures/threemeshes.pdf" 1612122300 11742 7810cbecb5eb28b83df26dc8b8d52ca7 ""
   "figures/types.pdf" 1568058014 6677 f56e126a4944e7a7304bcf64dc391cc2 ""
   "mcode.sty" 1611957780 11473 e3c3290432e60d7d82bde7534454793e ""
-  "out/bgkw3.aux" 1612140262 19098 782f8f182c52a8bad7e4a670c9372fe1 ""
-  "out/bgkw3.bbl" 1612139482 4022 c92eff44bd7428c15112085c18903098 "bibtex out/bgkw3"
-  "out/bgkw3.out" 1612140262 1872 627526623098e5168121be29fc9d3742 ""
-  "out/bgkw3.spl" 1612140260 0 d41d8cd98f00b204e9800998ecf8427e ""
+  "out/bgkw3.aux" 1612370409 18969 b46eef27039d582ddd9c3025758f3994 ""
+  "out/bgkw3.bbl" 1612309387 4711 2782e6c26dcb7bdb2f667dc727ccd47e "bibtex out/bgkw3"
+  "out/bgkw3.out" 1612370409 1872 627526623098e5168121be29fc9d3742 ""
+  "out/bgkw3.spl" 1612370407 0 d41d8cd98f00b204e9800998ecf8427e ""
   (generated)
-  "out/bgkw3.spl"
   "out/bgkw3.out"
+  "out/bgkw3.log"
+  "out/bgkw3.spl"
   "out/bgkw3.pdf"
   "out/bgkw3.aux"
-  "out/bgkw3.log"

@@ -1,0 +1,32 @@
+\documentclass{article}
+\begin{document}
+
+\begin{center}
+  {\large Solving Fredholm second-kind integral equations with singular
+    right-hand sides on non-smooth boundaries:\\
+    Significance and Novelty}
+\end{center}
+
+Finding efficient solvers for Fredholm second-kind integral equations~(SKIEs)
+on non-smooth boundaries is a field with substantial recent activity.
+However, almost all existing methods only work well for smooth right
+hand sides and may also involve a fair amount of operator-specific
+analysis and precomputed quantities. In contrast, the method constructed in
+this manuscript for {\it singular} and {\it nearly singular} right-hand sides
+computes all intermediary quantities needed on-the-fly and only involves a
+bare minimum of analysis. To our knowledge, this is the first method that is
+capable of accurately treating SKIEs with {\it singular} and {\it nearly singular}
+right-hand sides on non-smooth boundaries. The method is {\it universal}
+since algorithmic steps are completely independent of the nature of the
+singularities in the right-hand side function. The only information needed
+is the locations of singularities, which may or may not coincide with the
+geometric singularities on the boundary curve. Adaptive
+refinement is used only in the recursive construction of the
+preconditioner, leading to an optimal number of discretization
+points and superior stability in the solve phase.
+Very strong singularities
+can be treated in full machine precision. Indeed, we have studied singularities
+of the form $1/|r|^\alpha$ for a wide range of $\alpha$ and our method works
+very well even for $\alpha=1+0.3{\rm i}$.
+
+\end{document}

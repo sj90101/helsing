@@ -1,0 +1,39 @@
+\documentclass{article}
+
+\RequirePackage{xr-hyper}[6.00]
+%%
+\RequirePackage{ifpdf}[2.3]
+%%
+%% Support for cross-reference hyperlinks
+%% (hyperref). Made it so that it works for both dvi/ps and pdf
+%% (ifpdf, breakurl).
+%%
+\RequirePackage{hyperref}[6.83]
+\RequirePackage{xcolor}[2.11]
+\colorlet{inlinkcolor}{green!50!black}
+\colorlet{exlinkcolor}{red!50!black}
+%% Add support for color in order to color the hyperlinks.
+\hypersetup{
+  colorlinks = true,
+  allcolors = inlinkcolor,
+  urlcolor = exlinkcolor,
+}
+
+\begin{document}
+
+\begin{center}
+  {\large Research Highlights}
+\end{center}
+
+\begin{itemize}
+\item Method for integral equations with singular and nearly singular
+  right-hand sides
+\item Universal method independent of the nature of the right-hand
+  side singularities
+\item Strong right-hand side singularities treated in full machine
+  precision
+\item Optimal number of discretization points and superior stability
+\item Speedup for the linearized BGKW kinetic equation for steady
+  Couette flow
+\end{itemize}
+\end{document}
