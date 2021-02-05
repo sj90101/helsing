@@ -1,13 +1,12 @@
 # Fdb version 3
-["bibtex out/bgkw3_arxiv"] 1612476767 "out/bgkw3_arxiv.aux" "out/bgkw3_arxiv.bbl" "out/bgkw3_arxiv" 1612478156
+["bibtex out/bgkw3_arxiv"] 1612564567 "out/bgkw3_arxiv.aux" "out/bgkw3_arxiv.bbl" "out/bgkw3_arxiv" 1612565294
   "/usr/share/texlive/texmf-dist/bibtex/bst/base/abbrv.bst" 1292289607 20329 b5fed53e10044d0f8112183785c759b1 ""
-  "out/bgkw3_arxiv.aux" 1612477896 21724 0e3beb7b86ff56d455cdef8159d23c83 ""
+  "out/bgkw3_arxiv.aux" 1612565294 21772 9fca5faafbac2f0d0f8cd03c19ca262b ""
   "out/bgkw3_arxiv.bcf" 0 -1 0 ""
   "srhs.bib" 1612308960 8092 0a8e1418856b3b2ae9b1c7f5804a1397 ""
   (generated)
-  "out/bgkw3_arxiv.blg"
   "out/bgkw3_arxiv.bbl"
-["pdflatex"] 1612478156 "bgkw3_arxiv.tex" "out/bgkw3_arxiv.pdf" "bgkw3_arxiv" 1612478156
+["pdflatex"] 1612565292 "bgkw3_arxiv.tex" "out/bgkw3_arxiv.pdf" "bgkw3_arxiv" 1612565294
   "/etc/texmf/web2c/texmf.cnf" 1545021928 475 c0e671620eb5563b2130f56340a5fde8 ""
   "/home/shidong/.texlive2016/texmf-var/fonts/pk/ljfour/jknappen/ec/tcrm1095.600pk" 1612404329 12644 4acc4e7682a4782ae5ee2e0c462ea85b ""
   "/usr/share/texlive/texmf-dist/fonts/enc/dvips/base/8r.enc" 1165713224 4850 80dc9bab7f31fb78a000ccfed0e27cab ""
@@ -189,7 +188,7 @@
   "/usr/share/texmf/web2c/texmf.cnf" 1488610416 31340 0f53f8665296bf8fe6c697f9505e31d8 ""
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1546743190 1703830 ddae0bce83fcb7695479084b7b6c67c7 ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1545100859 719477 1431fe7fabeb111b49e3151c9e1dab83 ""
-  "bgkw3_arxiv.tex" 1612478156 80066 b15b2327bf8776d716b9063df6a69e2e ""
+  "bgkw3_arxiv.tex" 1612565292 80242 3a8263092799b9b15909fa09e72c6191 ""
   "elsarticle.cls" 1611271940 26095 ad44f4892f75e6e05dca57a3581f78d1 ""
   "figures/circ03i.pdf" 1612054174 55118 8f0efed4bdca49afc4a0999691b2c5c6 ""
   "figures/circ50.pdf" 1612054181 52905 60d8de59620a67e09b0cdf0eb4b1b273 ""
@@ -211,13 +210,13 @@
   "figures/threemeshes.pdf" 1612468938 15501 c891e96313d52c50f0cf5924dc8a3a70 ""
   "figures/types.pdf" 1568058014 6677 f56e126a4944e7a7304bcf64dc391cc2 ""
   "mcode.sty" 1611957780 11473 e3c3290432e60d7d82bde7534454793e ""
-  "out/bgkw3_arxiv.aux" 1612477896 21724 0e3beb7b86ff56d455cdef8159d23c83 ""
-  "out/bgkw3_arxiv.bbl" 1612476767 4711 2782e6c26dcb7bdb2f667dc727ccd47e "bibtex out/bgkw3_arxiv"
-  "out/bgkw3_arxiv.out" 1612477896 1942 0a60015fc82bb20c6ac5701c64e34164 ""
-  "out/bgkw3_arxiv.spl" 1612477894 0 d41d8cd98f00b204e9800998ecf8427e ""
+  "out/bgkw3_arxiv.aux" 1612565294 21772 9fca5faafbac2f0d0f8cd03c19ca262b ""
+  "out/bgkw3_arxiv.bbl" 1612564567 4711 2782e6c26dcb7bdb2f667dc727ccd47e "bibtex out/bgkw3_arxiv"
+  "out/bgkw3_arxiv.out" 1612565294 1942 0a60015fc82bb20c6ac5701c64e34164 ""
+  "out/bgkw3_arxiv.spl" 1612565292 0 d41d8cd98f00b204e9800998ecf8427e ""
   (generated)
-  "out/bgkw3_arxiv.spl"
   "out/bgkw3_arxiv.log"
   "out/bgkw3_arxiv.out"
+  "out/bgkw3_arxiv.spl"
   "out/bgkw3_arxiv.pdf"
   "out/bgkw3_arxiv.aux"

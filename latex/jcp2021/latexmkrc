@@ -6,7 +6,7 @@ $pdf_mode = 1;
 @BIBINPUTS = ( ".", ".." );
 # $ENV{TEXINPUTS} .="${search_path_separator}media";
 @default_files = (
-  'srhs1.tex',
+  'bgkw3_arxiv.tex',
   );
 
 $pdf_previewer = 'xdg-open %S';
