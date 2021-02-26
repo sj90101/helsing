@@ -139,23 +139,32 @@ Newark, New Jersey 07102, USA}
 \section{Introduction}
 \label{sec:intro}
 
-This work is about the numerical solution to Fredholm second-kind
-boundary integral equations (SKIEs) of the form
+Fredholm second-kind integral equations (SKIEs) have become standard
+tools for solving boundary value problems of elliptic partial differential
+equations~\cite{colton2012,hsiao2008,kress2014,martinsson2020,pozrikidis1992}.
+Advantages include dimensionality reduction
+in the solve phase, elimination of the need to impose artificial
+boundary conditions for exterior problems, easily achieved
+high-order discretization, and optimal complexity when coupled with
+fast algorithms such as the fast multipole
+method~\cite{greengard1987jcp}.
+
+The present work is about the numerical solution to SKIEs of the form
 \begin{equation}
-(I+K)\rho(r)=f(r)\,,\quad r\in\Gamma\,.
-\label{eq:start}
+  (I+K)\rho(r)=f(r)\,,\quad r\in\Gamma\,.
+  \label{eq:start}
 \end{equation}
-Here $r\in\mathbb{R}^2$ is a point in the plane; $I$ is the
-identity operator; $\rho$ is an unknown layer density to be solved for;
-$\Gamma$ is a piecewise smooth closed contour with a
-parameterization $r(s)$ and with a finite number of corners; $K$ is
-an integral operator on $\Gamma$ which is compact away from the
-corners; and $f$ is a right-hand side which is singular at a finite
-number of boundary points, which may or may not coincide with the
-corner vertices, but otherwise smooth. The union of corner vertices
-and boundary points where $f$ is singular is referred to as
-{\it singular points}. These points are denoted $\gamma_j$,
-$j=1,2,\ldots$. The kernel of $K$ is denoted $K(r,r')$.
+Here $r\in\mathbb{R}^2$ is a point in the plane; $I$ is the identity
+operator; $\rho$ is an unknown layer density to be solved for;
+$\Gamma$ is a piecewise smooth closed contour (boundary) with a
+parameterization $r(s)$ and with a finite number of corners; $K$ is an
+integral operator on $\Gamma$ which is compact away from the corners;
+and $f$ is a right-hand side which is singular at a finite number of
+boundary points, which may or may not coincide with the corner
+vertices, but otherwise smooth. The union of corner vertices and
+boundary points where $f$ is singular is referred to as
+{\it singular points}. These points are denoted $\gamma_j$, $j=1,2,\ldots$.
+The kernel of $K$ is denoted $K(r,r')$.
 
 We shall construct an efficient scheme for the numerical solution
 of~(\ref{eq:start}). The difficulty in this undertaking is that the
@@ -212,6 +221,15 @@ of singularities. Very strong singularities can be treated in full machine
 precision. Indeed, we have studied singularities of the form $1/|r|^\alpha$
 for a wide range of $\alpha$ and our method works very well even for
 $\alpha=1+0.3{\rm i}$.
+
+We further observe that problems involving sources close to corners occur
+surprisingly often in computational electromagnetics and computational 
+fluid dynamics. For example, diffractive wave propagation from 5G base 
+stations placed at street corners is studied in~\cite{rappa17}.
+And singularity formation in Hele--Shaw flows driven by a multipole
+is studied in~\cite{nie2001siap}. These problems involve {\it nearly singular}
+right-hand sides close to a corner, which can be treated easily by the method
+developed in this paper.
 
 The paper is organized as follows.
 In Section~\ref{sec:transform}, a new transformation is introduced to treat
@@ -1043,11 +1061,6 @@ Figure~\ref{fig:ex2} shows the absolute error in the numerical
 solution, demonstrating that our scheme achieves high accuracy in the entire
 computational domain for both {\it singular} and {\it nearly singular} right-hand sides.
 
-We remark that problems involving sources close to corners occur
-surprisingly often in real-life physics, for example in diffractive
-wave propagation from 5G base stations placed at street
-corners~\cite{rappa17}.
-
 \begin{figure}[t]
 \centering
 \includegraphics[height=43mm]{ex2a.pdf}
@@ -1217,7 +1230,8 @@ on~\eqref{eq:prec2}, to solve \eqref{bgkw}. We note that
 both end points are singular points and there is only one side to each
 singular point, since we are dealing with an open arc instead of a closed
 curve. This leads to straightforward modifications in the method
-and its implementation. The kernel-split
+and its implementation. Some implementation details are as follows.
+First, the kernel-split
 quadrature is applied to treat the kernel singularity: the correction
 to the logarithmic singularity was done in \cite{Hels09JCP}; the correction
 on diagonal blocks for the absolute value singularity can be derived easily
@@ -1234,7 +1248,7 @@ panels for each target. Instead, the so-called level-restricted property
 i.e., sizes of adjacent panels can differ at most by a factor of 2,
 is used to ensure the accuracy in the calculation of the integrals.
 
-We further observe numerically that the condition number of the integral
+Second, it is observed numerically that the condition number of the integral
 equation \eqref{bgkw} increases as $k$ decreases, reaching about $2\cdot 10^4$
 for $k=0.003$. On the other hand, the solution $u(x)$ approaches the
 asymptotic solution $u_{\rm asym}(x)=x$ as $k\rightarrow 0$. Thus, in order

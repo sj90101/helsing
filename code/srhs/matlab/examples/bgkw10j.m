@@ -1,4 +1,4 @@
-  function bgkw4
+  function bgkw10j
 % **********************************************************************************
 % * Solve the BGKW equation using the RCIP method
 % *    
@@ -37,20 +37,17 @@
 % * leftdivide and rightdivide satisfy the level-restriction property
 % * by construction.
 % *
-% * 
 % * After several runs, the hardest case k=0.003 takes less than 0.2
 % * second, about a factor of 10 improvement in speed as compared with
 % * bgkw2s and bgkw3s.
 % *
-% *
-% * Last changed 2021-02-16 by Shidong Jiang
-% *    
-% *    
 % * added the function for calculating the stress P_{xy},
 % * abram1 for J_1(x), j0parts for kernel splitting of J_0(x), 
 % * and wLogCinit1 calculating the log correction when the target is at -1.
 % *    
-% *    
+% * Used new splitting of the solution by Johan for k<0.1.   
+% * The "stupid symmetrization" is replaced by working more with the
+% * interval [-0.5,0.5]: z0 and zfin0 are point in [-0.5,0.5]
 % *    
 % *********************************************************************************
   close all
@@ -63,15 +60,15 @@
           0.01    -4.900405009657547e-3   1.225330275292623e-1; ...
           0.03    -1.413798601526842e-2   1.180147037188893e-1; ...
           0.1     -4.155607782558620e-2   1.057028408172292e-1; ...
-	      0.3     -9.344983511356682e-2   8.560111699820618e-2; ...
-	      1.0     -1.694625753368226e-1   5.804708735555459e-2; ...
-	      2.0     -2.083322536749375e-1   4.281659776113917e-2; ...
-	      3.0     -2.266437497658084e-1   3.489298506190833e-2; ...
-	      5.0     -2.446632678455994e-1   2.627042060967383e-2; ...
-	      7.0     -2.536943539674479e-1   2.147460412330841e-2; ...
-	      10.0    -2.611624603488405e-1   1.714449048590649e-2; ...
-	      30.0    -2.743853873277227e-1   8.043009085700258e-3; ...
-	      100.0   -2.796682147138912e-1   3.226757181742400e-3];
+	  0.3     -9.344983511356682e-2   8.560111699820618e-2; ...
+	  1.0     -1.694625753368226e-1   5.804708735555459e-2; ...
+	  2.0     -2.083322536749375e-1   4.281659776113917e-2; ...
+	  3.0     -2.266437497658084e-1   3.489298506190833e-2; ...
+	  5.0     -2.446632678455994e-1   2.627042060967383e-2; ...
+	  7.0     -2.536943539674479e-1   2.147460412330841e-2; ...
+	  10.0    -2.611624603488405e-1   1.714449048590649e-2; ...
+	  30.0    -2.743853873277227e-1   8.043009085700258e-3; ...
+	  100.0   -2.796682147138912e-1   3.226757181742400e-3];
       
   table2=[0.003 0.4978915352789693  0.9939398014207545; ...
           0.01  0.4930697807742208  0.9800810020043015; ...
@@ -114,7 +111,7 @@
   sidiloc=[0.5;0.5;1];
   LogCloc=LogCinit(sidiloc,T16,W16,3,48,0);  
 %
-  nsub=40;
+  nsub=41;
   nplot=length(kval);
 
   qval=zeros(nplot,1);
@@ -129,12 +126,12 @@
   for k=1:nplot
     lambda=kval(k); % Knudsen number
     
-    if lambda >= 0.1
-      npan=8;  % number of coarse panels
+    if lambda >=0.01
+      npan=6;  % number of coarse panels
     else
-      npan=16;
+      npan=6;
     end
-
+    npan=4;
     npan0=npan;
     
     hmax=1.5*lambda;
@@ -142,28 +139,28 @@
 
     disp(['Knudsen number = ',num2str(lambda), ';  npan = ', num2str(npan)])    
 % *** Panels, discretization points, and weights ***
-    sinter=linspace(0,1,npan+1)';
+    sinter0=linspace(-0.5,0.5,npan+1)';
     sinterdiff=ones(npan,1)/npan;
 
     isdividemiddle=0;
 % this is incompatible with the fine grid construction on line 201 
     if isdividemiddle 
-    if h>hmax
-      a=sinter(npan/2);
-      b=sinter(npan/2+1);
-      [sinter1,sinterdiff1,npan1]=leftdivide(a,b,hmax);
-      a=sinter(npan/2+1);
-      b=sinter(npan/2+2);
-      [sinter2,sinterdiff2,npan2]=rightdivide(a,b,hmax);
-
-      sinter=[sinter(1:npan/2-1);sinter1;sinter2(2:end);sinter(npan/2+3:end)];
-      sinterdiff=[sinterdiff(1:npan/2-1);sinterdiff1;sinterdiff2;sinterdiff(npan/2+2:end)];
-      npan=npan-2+npan1+npan2;
+      if h>hmax
+	a=sinter(npan/2);
+	b=sinter(npan/2+1);
+	[sinter1,sinterdiff1,npan1]=leftdivide(a,b,hmax);
+	a=sinter(npan/2+1);
+	b=sinter(npan/2+2);
+	[sinter2,sinterdiff2,npan2]=rightdivide(a,b,hmax);
+	sinter=[sinter(1:npan/2-1);sinter1;sinter2(2:end);
+		sinter(npan/2+3:end)];
+	sinterdiff=[sinterdiff(1:npan/2-1);sinterdiff1;sinterdiff2;
+		    sinterdiff(npan/2+2:end)];
+	npan=npan-2+npan1+npan2;
+      end
     end
-    end
+    [z0,w,np]=zinit(sinter0,sinterdiff,T16,W16,npan);
     
-    [z,w,np]=zinit(sinter,sinterdiff,T16,W16,npan);
-
     LogC=LogCinit(sinterdiff,T16,W16,npan,np,0);
     AbsC=AbsCinit(T16,W16);
   
@@ -173,10 +170,11 @@
 % *** The K_coa^\circ matrix is set up ***
     t1=cputime;
     if hmax>h
-      Kcirc=MAinit(LogC,AbsC,lambda,z,w,sinterdiff,np);
+      Kcirc=MAinit(LogC,AbsC,lambda,z0,w,sinterdiff,np);
     else
       isrcomp=0;
-      Kcirc=MAadapinit(lambda,z,w,sinter,sinterdiff,T16,W16,Ng,npan,hmax,isrcomp,A,U);
+      Kcirc=MAadapinit(lambda,z0,w,sinter0,sinterdiff,T16,W16,Ng, ...
+		       npan,hmax,isrcomp,A,U);
     end
     dt=cputime-t1;
     disp(['Coarse matrix construction time = ', num2str(dt), ' seconds'])
@@ -184,7 +182,7 @@
     Kcirc(starind1,starind1)=zeros(32);
     Kcirc(starind2,starind2)=zeros(32);
 %
-    fcoa=f(z,lambda); % the singular right-hand side
+    fcoa=f0(z0,lambda); % the singular right-hand side
   
     fcirccoa=fcoa;
     fcirccoa(starind1)=0;
@@ -205,6 +203,7 @@
     rhs=fcirccoa-Kcirc(:,starind1)*rfstarcoa1-Kcirc(:,starind2)*rfstarcoa2;
     
     tol=max(eps/lambda/1.4,eps);
+    tol=eps;
     t1=cputime;
     [vtilde,it]=myGMRESR(Kcirc,R,rhs,np,400,tol);
     dt=cputime-t1;
@@ -212,12 +211,12 @@
 
     disp(['GMRES iter = ',num2str(it)])
     disp ' '   
-    cond(eye(np)+Kcirc*R)
+    %cond(eye(np)+Kcirc*R)
 % *** Reconstruction of the solution on the fine grid.
     if isfineconstruct
-    [sinterfin,sinterfindiff,npanfin]=panelinit(nsub,npan);
-    [zfin,wfin,npfin]=zinit(sinterfin,sinterfindiff,T16,W16,npanfin);
-    
+    [sinterfin0,sinterfindiff,npanfin]=panelinit0(nsub,npan);
+    [zfin0,wfin,npfin]=zinit(sinterfin0,sinterfindiff,T16,W16,npanfin);
+%    
     pts2=16*(2+nsub);
 % *** Reconstruction of vfin on Gamma^{\star} ***
     vt=vtilde(starind1);
@@ -255,11 +254,9 @@
 % *** Post processing ***
     rhofin=vfin+gfin;
 
-% *** symmetrization    
-    if lambda<0.1
-        % add x-0.5 back   
-        rhofin=rhofin+zfin-0.5;
-        rhofin=(rhofin-flipud(rhofin))/2;
+    if lambda<=0.3
+      % add x-0.5 back   
+        rhofin=rhofin+zfin0;
     end
     
     end
@@ -268,76 +265,83 @@
     rhohat=R*vtilde;
     rhohat(starind1)=rhohat(starind1)+rfstarcoa1;
     rhohat(starind2)=rhohat(starind2)+rfstarcoa2;
-    
-    if lambda<0.1 % symmetrize the solution to improve the accuracy
-       % add x-0.5 back    
-       rhohat=rhohat+z-0.5; 
-       rhohat=(rhohat-flipud(rhohat))/2;
+
+    if lambda<=0.3 
+      % add x-0.5 back    
+       rhohat=rhohat+z0;        
     end
 % evaluate the half-channel mass flow rate
 % by rhohat. npan must be even for this to be accurate.    
     qval(k)=w(np/2+1:end)'*rhohat(np/2+1:end);
     
 % evaluate the stress P_{xy}
-    pval(k)=stresscomp(lambda,rhohat,z,w,sinter,sinterdiff,npan,np,T16,W16,A,U,hmax);
-
+    pval(k)=stresscomp0(lambda,rhohat,z0,w,sinter0,sinterdiff,npan,np, ...
+			T16,W16,A,U,hmax);
     
     if isfineconstruct
-    qfin(k)=-wfin(1:npfin/2)'*rhofin(1:npfin/2);
-    pfin(k)=stresscomp(lambda,rhofin,zfin,wfin,sinterfin,sinterfindiff,npanfin, ...
-		       npfin,T16,W16,A,U,hmax);
+      qfin(k)=-wfin(1:npfin/2)'*rhofin(1:npfin/2);
+      pfin(k)=stresscomp0(lambda,rhofin,zfin0,wfin,sinterfin0, ...
+			  sinterfindiff,npanfin,npfin,T16,W16,A,U,hmax);
+
     %u1comp(k)=ones(1,Ng)*U*rhofin(npfin-15:end);
     u1comp(k)=(ones(1,Ng)/A)*rhofin(npfin-15:end);
     end
   end
 
+  isprintfineval=0;
+  
   disp ' '
   rerr=abs((qref-qval)./qref);
-  disp('      Q value (2016)            Q value (now)            Error')  
-  fprintf('%0.5f &  %0.15e &    %0.15e &    %0.1e \\\\\n', [kval qref qval rerr]')
+  disp('   k            Q value (2016)          Q value (now)             Error')  
+  fprintf('%7.3f &  %0.15e &    %0.15e &    %0.1e \\\\\n', [kval qref qval rerr]')
+  %disp('      Q value (2016)             Q value (now)             Error')  
+  %fprintf('   %0.15e &    %0.15e &    %0.1e \\\\\n', [qref qval rerr]')
   disp ' '
-
-  isprintfineval=0;
-
-  if isprintfineval
-  rerrfin=abs((qfin-qval)./qref);
-  disp('      Q value (2016)            Qfin value                 Error')  
-  fprintf('   %0.15e     %0.15e     %0.2e\n', [qref qfin rerrfin]')
-  disp ' '
-  end
-  
   disp(['maximum relative error in Q value = ',num2str(max(rerr))])
+  disp ' '
+  if isprintfineval
+  rerrfin=abs((qref-qfin)./qref);
+  disp('      Q value (2016)             Qfin value                Error')  
+  fprintf('   %0.15e &    %0.15e &    %0.1e \\\\\n', [qref qfin rerrfin]')
+  disp ' '
+  disp(['maximum relative error in Qfin value = ',num2str(max(rerrfin))])  
+  end
   
   disp ' '
   rerr=abs((pref-pval)./pref);
-  disp('      P value (2016)            P value (now)              Error')  
-  fprintf('%0.5f &  %0.15e &    %0.15e  &   %0.1e \\\\\n', [kval pref pval rerr]')
+  disp('   k            P value (2016)            P value (now)             Error')  
+  fprintf('%7.3f &  %0.15e &    %0.15e  &   %0.1e \\\\\n', [kval pref pval rerr]')
+  
+%  disp('      P value (2016)             P value (now)            Error')  
+%  fprintf('  %0.15e &   %0.15e &   %0.1e \\\\\n', [pref pval rerr]')
   disp ' '
   disp(['maximum relative error in P value = ',num2str(max(rerr))])
+  disp ' '
+  if isprintfineval
+  rerrfin=abs((pref-pfin)./pref);
+  disp('      P value (2016)             Pfin value               Error')  
+  fprintf('  %0.15e &   %0.15e &   %0.1e \\\\\n', [pref pfin rerrfin]')
+  disp ' '
+  disp(['maximum relative error in Pfin value = ',num2str(max(rerrfin))])    
+  end
   
   disp ' '
   rerr=abs((u1ref-u1comp)./u1ref);
-  disp('      u(1) (2016)            u(1) (now)              Error')  
-  %fprintf('%0.5f &  %0.15e &    %0.15e  &   %0.1e \\\\\n', [kval u1ref u1comp rerr]')
-  fprintf('%0.15e &    %0.15e  &   %0.1e \\\\\n', [u1ref u1comp rerr]')
+  disp('   k            u(1) (2016)             u(1) (now)                Error')  
+  fprintf('%7.3f &  %0.15e &    %0.15e  &   %0.1e \\\\\n', [kval u1ref u1comp rerr]')
+ 
+%  disp('      u(1) (2016)                u(1) (now)               Error')  
+%  fprintf('   %0.15e &    %0.15e &   %0.1e \\\\\n', [u1ref u1comp rerr]')
   disp ' '
-  
-  if isprintfineval
-  rerrfin=abs((pfin-pref)./pref);
-  disp('      P value (2016)            Pfin value                 Error')  
-  fprintf('   %0.15e     %0.15e     %0.2e\n', [pref pfin rerrfin]')
-  disp ' '
-  end
-  
   disp(['maximum relative error in u(1) = ',num2str(max(rerr))])
 
-
-  function pval=stresscomp(lambda,rhohat,z,w,sinter,sinterdiff,npan,np,T16,W16,A,U,hmax)
+  function pval=stresscomp0(lambda,rhohat,z,w,sinter,sinterdiff, ...
+			    npan,np,T16,W16,A,U,hmax)
 % evaluate the stress 
 % P_{xy}=-\left( 2/k*\int_0.5^1 J_0((x-0.5)/k)rho(x)dx
 %               +J_1(1/2/k) \right)/sqrt(pi)
   Ng=length(T16);
-  targ=0.5;
+  targ=0.0;
   h=sinterdiff(npan/2+1);  
   if h > hmax
     nlevel=ceil(log2(h/hmax));
@@ -347,8 +351,8 @@
     [sinter0,sinterdiff0,npan0]=rightdivide(t1,t2,h0);
 
     [z0,w0,~]=zinit(sinter0,sinterdiff0,T16,W16,npan0);
-    %P0= Pinit0(t1,t2,z0,Ng,A);
-    P0= Pinit(t1,t2,z0,Ng,U);
+    P0= Pinit0(t1,t2,z0,Ng,A);
+    %P0= Pinit(t1,t2,z0,Ng,U);
     
     r0 = abram0(abs(z0-targ)/lambda).*w0;
 
@@ -389,11 +393,19 @@
     pval=pval+abram0(abs(z(ind)-targ)/lambda)'*(w(ind).*rhohat(ind));
     pval=-(pval*2/lambda+abram1(1/2/lambda))/sqrt(pi);
   end
-
+  
+  function fout=f0(z0,lambda)
+% the right hand side  
+  if lambda >0.3
+    fout= (abram0((0.5-z0)/lambda)-abram0((0.5+z0)/lambda))/(2*sqrt(pi));
+  else
+    fout=-(abram1((0.5-z0)/lambda)-abram1((0.5+z0)/lambda))*lambda/sqrt(pi);
+  end
+  
     
   function fout=f(z,lambda)
 % the right hand side  
-  if lambda >=0.1
+  if lambda >0.3
     fout=(abram0((1-z)/lambda)-abram0(z/lambda))/(2*sqrt(pi));
   else
     fout=-(abram1((1-z)/lambda)-abram1(z/lambda))*lambda/sqrt(pi);
@@ -911,10 +923,10 @@
   end
   wcmpL=(q*U)';
   
-  function [sinter,sinterdiff,npanfin]=panelinit(nsub,npan)
+  function [sinter,sinterdiff,npanfin]=panelinit0(nsub,npan)
   npanfin=npan+2*nsub;
   sinter=zeros(npanfin+1,1);
-  sinter(1:npan+1)=linspace(0,1,npan+1);
+  sinter(1:npan+1)=linspace(-0.5,0.5,npan+1);
   sinterdiff=ones(npan+2*nsub,1)/npan;
   for k=1:nsub
     sinter(3:end)=sinter(2:end-1);
@@ -923,7 +935,7 @@
     sinterdiff(2)=sinterdiff(1)/2;
     sinterdiff(1)=sinterdiff(1)/2;   
   end
-  sinter(end-nsub:end)=1-flipud(sinter(1:nsub+1));
+  sinter(end-nsub:end)=-flipud(sinter(1:nsub+1));
   sinterdiff(end-nsub-1:end)=flipud(sinterdiff(1:nsub+2));
   
   function [z,w,np,s]=zinit(sinter,sinterdiff,T,W,npan)

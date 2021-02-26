@@ -349,8 +349,8 @@
     [sinter0,sinterdiff0,npan0]=rightdivide(t1,t2,h0);
 
     [z0,w0,~]=zinit(sinter0,sinterdiff0,T16,W16,npan0);
-    %P0= Pinit0(t1,t2,z0,Ng,A);
-    P0= Pinit(t1,t2,z0,Ng,U);
+    P0= Pinit0(t1,t2,z0,Ng,A);
+    %P0= Pinit(t1,t2,z0,Ng,U);
     
     r0 = abram0(abs(z0-targ)/lambda).*w0;
 
