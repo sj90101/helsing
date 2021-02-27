@@ -116,7 +116,7 @@ Newark, New Jersey 07102, USA}
    themselves may be non-smooth. The scheme, which builds on
    recursively compressed inverse preconditioning (RCIP), is universal
    as it is independent of the nature of the singularities. Strong
-   right-hand side singularities, such as $1/|r|^\alpha$ with $\alpha$
+   right-hand-side singularities, such as $1/|r|^\alpha$ with $\alpha$
    close to $1$, can be treated in full machine precision. Adaptive
    refinement is used only in the recursive construction of the
    preconditioner, leading to an optimal number of discretization
@@ -216,7 +216,7 @@ right-hand side and consists of the following steps:
 In this paper, we extend the RCIP method to treat {\it singular}
 right-hand sides. The method is {\it universal} since algorithmic steps are
 completely independent of the nature of the singularities in the
-right-hand side function. The only information needed is the locations
+right-hand-side function. The only information needed is the locations
 of singularities. Very strong singularities can be treated in full machine
 precision. Indeed, we have studied singularities of the form $1/|r|^\alpha$
 for a wide range of $\alpha$ and our method works very well even for
@@ -249,7 +249,7 @@ references to original journal papers.
 \section{Transformed equation with smooth density}
 \label{sec:transform}
 This section reviews the original RCIP transformation, discusses its
-shortcomings for singular right hand sides $f$, and presents a new
+shortcomings for singular right-hand sides $f$, and presents a new
 and better transformation. We frequently use the concept of
 {\it panelwise smooth functions}. By this we mean functions which can be
 well approximated by polynomials of degree $15$ in $s$ on individual
@@ -1117,7 +1117,7 @@ flow~\cite{Cercignani2000,Jiang16,Li2015}
   u(x) 
   - 
   \frac{1}{k\sqrt{\pi}}
-  \int_{-1/2}^{1/2} J_{-1} \left(\frac{|x - y|}{k} \right) 
+  \int_{-0.5}^{0.5} J_{-1} \left(\frac{|x - y|}{k} \right) 
   u(y) \,{\rm d}y
   =
   f(x)\,,\quad x\in[-0.5,0.5]\,,
@@ -1128,9 +1128,9 @@ flow~\cite{Cercignani2000,Jiang16,Li2015}
   =
   \frac{1}{2\sqrt{\pi}}
   \left[ 
-    J_0\left(\frac{1/2-x}{k}\right)
+    J_0\left(\frac{0.5-x}{k}\right)
     -
-    J_0\left(\frac{1/2+x}{k}\right)
+    J_0\left(\frac{0.5+x}{k}\right)
   \right],
 \label{bgkwrhs}
 \end{align}
@@ -1144,7 +1144,7 @@ order Abramowitz function defined by
   =
   \int_0^\infty t^n e^{-t^2-x/t}\,{\rm d}t\,,
   \quad
-  n \geq -1.
+  n \geq -1\,.
 \label{abram}
 \end{equation}
 %
@@ -1155,11 +1155,11 @@ The BGKW equation has been studied in \cite{Jiang16}, where it is shown
 that the solution of \eqref{bgkw} contains singular terms $(x \ln x)^n$
 for $n \in \mathbb{N} := \{1,\, 2,\, \ldots\}$ at the endpoints.
 It is known that the kernel function $J_{-1}(x)$ has both absolute value
-and logarithmic singularities at $x=0$, and that the right hand side
+and logarithmic singularities at $x=0$, and that the right-hand-side
 function \eqref{bgkwrhs} has $x \ln x$ singularity at the endpoints.
-Some benchmark calculation has been carried out in \cite{Jiang16},
+Benchmark calculations have been carried out in \cite{Jiang16},
 using dyadic refinement towards the endpoints to treat the
-singularities of the solution and the right hand side function, and generalized
+singularities of the solution and the right-hand-side function, and generalized
 Gaussian quadrature \cite{Ma96} to treat the kernel singularities. 
 
 \begin{table}[t]
@@ -1266,7 +1266,7 @@ equation for $w(x)$ instead when $k\le 0.3$:
   w(x) 
   - 
   \frac{1}{k\sqrt{\pi}}
-  \int_{-1/2}^{1/2} J_{-1} \left(\frac{|x - y|}{k} \right) 
+  \int_{-0.5}^{0.5} J_{-1} \left(\frac{|x - y|}{k} \right) 
   w(y) \,{\rm d}y
   =
   h(x)\,,\quad x\in[-0.5,0.5]\,,
@@ -1277,15 +1277,15 @@ equation for $w(x)$ instead when $k\le 0.3$:
   =
   -\frac{k}{\sqrt{\pi}}
   \left[ 
-    J_1\left(\frac{1/2-x}{k}\right)
+    J_1\left(\frac{0.5-x}{k}\right)
     -
-    J_1\left(\frac{1/2+x}{k}\right)
+    J_1\left(\frac{0.5+x}{k}\right)
   \right].
 \label{bgkwrhs2}
 \end{align}
 \end{subequations}
 Since $w(x)$ is a small perturbation when $k$ is small, the inaccuracy in the calculation
-of $w(x)$ has almost no effect in the overall accuracy of $u(x)$. This allows us
+of $w(x)$ has almost no effect on the overall accuracy of $u(x)$. This allows us
 to achieve the machine precision for all physical quantities of interest
 for a much wider range of the Knudsen number $k$ than reported in~\cite{Jiang16}.
 
@@ -1322,14 +1322,14 @@ completely removes the need of using quadruple precision arithmetic.
 Finally, the preconditioner ${\bf R}$ also reduces the number of {\rm GMRES} iterations.
 Indeed, the number of {\rm GMRES} iterations required is at most $6$ for all sample values
 of $k$, whereas $430$ was reported in \cite{Jiang16} for $k=0.003$.
-All of these factors result in significant reduction in the computational cost, i.e.,
-a speedup of at least $1000$.
+All of this results in a significant reduction in the computational
+cost, i.e., a speedup of at least a factor of $1000$.
 
 \section{Conclusions}
 
 Finding efficient solvers for SKIEs on non-smooth boundaries is a
 field with substantial recent activity. However, almost all existing
-methods only work well for smooth right hand sides and may also
+methods only work well for smooth right-hand sides and may also
 involve a fair amount of operator-specific analysis and
 precomputed quantities. In contrast, the method constructed in
 this paper for singular and nearly singular right-hand sides computes
