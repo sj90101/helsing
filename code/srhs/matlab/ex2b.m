@@ -22,7 +22,8 @@
   zsource=1e-10;
   omega=10;         % wave number                          
   npan=56;          % number of panels on coarse mesh      
-  dlim=2.2;         % closeness parameter                  
+  dlim=2.2;         % closeness parameter         
+  dlim=1.5;
   %Ng=300;           % field evaluation at Ng^2 points      
   Ng=200;           % field evaluation at Ng^2 points      
 % ****************************************************
@@ -164,10 +165,10 @@
 %    zsource=0; % case (a)
   end
   r=abs(zsource-z);
-%  fout=2*besselh(0,omega*r); % case (a) monopole
-  x=real(zsource-z);
+  fout=2*besselh(0,omega*r); % case (a) monopole
+%  x=real(zsource-z);
 %  y=imag(zsource-z);
-  fout=besselh(1,omega*r).*x./r; % case (b) dipole
+%  fout=besselh(1,omega*r).*x./r; % case (b) dipole
 %  fout=besselh(1,omega*r).*y./r; % dipole
 %  fout=besselh(2,omega*r).*(1-2*y.^2./r.^2); % quadruple
 %  fout=besselh(2,omega*r).*x.*y./r.^2; % quadruple
@@ -179,9 +180,9 @@
 %    zsource=0; % case (a)
   end
   r=abs(zsource-z);
-%  fout=2*besselh(0,omega*r); % case (a) monopole
-  x=real(zsource-z);
-  fout=besselh(1,omega*r).*x./r; % case (b) dipole
+  fout=2*besselh(0,omega*r); % case (a) monopole
+%  x=real(zsource-z);
+%  fout=besselh(1,omega*r).*x./r; % case (b) dipole
 
 
   function fieldcomp(theta,omega,rhohatcoa,zcoa,nzcoa,wzpcoa,awzpcoa, ...
