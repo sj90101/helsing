@@ -87,13 +87,15 @@
 
 %\allowdisplaybreaks
 
-\def\lund{Centre for Mathematical Sciences,
-  Lund University, Box 118, 221 00 Lund, Sweden}
+\def\lund{Centre for Mathematical Sciences, Lund University\\
+  Box 118, 221 00 Lund, Sweden}
 
 \def\njit{Department of Mathematical Sciences,
-New Jersey Institute of Technology,\\
-Newark, New Jersey 07102, USA}
+  New Jersey Institute of Technology\\
+  Newark, NJ 07102, USA}
 
+\def\ccm{Center for Computational Mathematics, Flatiron Institute\\
+  New York, NY 10010, USA}
 
 \begin{document}
 
@@ -106,9 +108,11 @@ Newark, New Jersey 07102, USA}
 \address[lund]{\lund}
 \ead{johan.helsing@math.lth.se}
 
-\author[njit]{Shidong Jiang}
+\author[njit,ccm]{Shidong Jiang\corref{cor1}}
 \address[njit]{\njit}
+\address[ccm]{\ccm}
 \ead{shidong.jiang@njit.edu}
+\cortext[cor1]{Corresponding author.}
 
 \begin{abstract}
    A numerical scheme is presented for the solution of Fredholm
@@ -608,20 +612,22 @@ via~(\ref{eq:finalRf}) and then computing the vector
 \end{equation}
 one can instead modify~(\ref{eq:finalRf}) with~(\ref{eq:Rfstart}) so
 that it produces ${\bf r}_f^\star$ directly
-\begin{gather}
-%\begin{multline}
+%\begin{gather}
+\begin{multline}
 {\bf r}_{fi}^\star={\bf P}_{W{\rm bc}}^T
 \left(\mathbb{F}\{{\bf R}_{i-1}^{-1}\}+{\bf I}_{\rm b}^\circ+
 {\bf K}_{i{\rm b}}^\circ\right)^{-1}
 \left(\mathbb{F}\{{\bf R}_{i-1}^{-1}{\bf r}_{f(i-1)}^\star\}
-+{\bf f}_{i{\rm b}}^\circ\right)\,,\nonumber\\
-\hspace{3.5in} i=1,\ldots,n_{\rm sub}\,,\label{eq:finalRfvec}\\
-%\end{multline}
-%\begin{equation}
++{\bf f}_{i{\rm b}}^\circ\right)\,,\\
+\quad i=1,\ldots,n_{\rm sub}\,,\label{eq:finalRfvec}
+%+{\bf f}_{i{\rm b}}^\circ\right)\,,\nonumber\\
+%\hspace{3.5in} i=1,\ldots,n_{\rm sub}\,,\label{eq:finalRfvec}\\
+\end{multline}
+\begin{equation}
 {\bf r}_{f0}^\star={\bf R}_{f0}{\bf f}_{1{\rm b}}^\star\,.
 \label{eq:Rfvecstart}
-%\end{equation}
-\end{gather}
+\end{equation}
+%\end{gather}
 The recursion~(\ref{eq:finalRfvec}) with~(\ref{eq:Rfvecstart}) is a
 bit faster than~(\ref{eq:finalRf}) with~(\ref{eq:Rfstart}).
 
@@ -825,7 +831,8 @@ The backward recursion can then be written
 \left(\mathbb{F}\{{\bf R}_{i-1}^{-1}\}+{\bf I}_{\rm b}^\circ+
 {\bf K}_{i{\rm b}}^\circ\right)^{-1}
 \left(\mathbb{F}\{{\bf R}_{i-1}^{-1}{\bf r}_{f(i-1)}^\star\}
-+{\bf f}_{i{\rm b}}^\circ\right)\,,\quad i=n_{\rm sub},\ldots,1\,.
++{\bf f}_{i{\rm b}}^\circ\right)\,,\\
+\quad i=n_{\rm sub},\ldots,1\,.
 \label{eq:backg2}
 \end{multline}
 Here $\tilde{{\bf g}}_{{\rm coa},i}^{\,{\rm smo}}$ is a column vector
@@ -1392,9 +1399,10 @@ and the extension of the work in this paper should follow subsequently. \Bk
 \section*{Acknowledgments}
 
 J. Helsing was supported by the Swedish Research Council under contract
-2015-03780. S. Jiang was supported by the United States National Science
-Foundation under grant DMS-1720405, and by the Flatiron Institute, a division
-of the Simons Foundation. The authors would like to thank Anders Karlsson at Lund
+2015-03780. S. Jiang was supported in part by the United States National
+Science Foundation under grant DMS-1720405.
+%and by the Flatiron Institute, a division of the Simons Foundation.
+The authors would like to thank Anders Karlsson at Lund
 University, Alex Barnett and Leslie Greengard at the Flatiron Institute
 for helpful discussions.
 

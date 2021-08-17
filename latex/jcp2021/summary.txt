@@ -1,0 +1,14 @@
+Summary of main changes
+
+1. Added more discussions about potential applications of the method. 
+
+2. Clarified the boundary parameter s in Introduction (page 2) and Section 3 (page 6).
+
+3. Rewrote Section 7.1.2 to make the discussion clearer.
+
+4. Added one sentence in the end of Section 7.2 to explain the accuracy difference
+of two plots in Figure 5.
+
+5. Added one paragraph in Section 9 to discuss the case of multiple right-hand sides.
+
+6. Added one paragraph in Section 9 to discuss the extension to three dimensions.
