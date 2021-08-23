@@ -8,7 +8,7 @@
   set(0,'DefaultAxesFontSize',12)
 % *** User specified quantities **********************
   lambda=0.5;  % parameter lambda
-  theta=pi;  % corner opening angle
+  theta=pi/2;  % corner opening angle
   npan=10      % number of coarse panels
   nsubup=120   % max distinct recursion steps
   alpha=0.50        % singularity exponent alpha

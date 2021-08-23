@@ -20,12 +20,12 @@
   theta=pi/2;  % corner opening angle
   nsubup=150;          % number of levels in recursion  
   zsource=1e-10;
-  %zsource=0;
+  zsource=0;
   omega=10;         % wave number                          
   npan=56;          % number of panels on coarse mesh 
   
-%  dlim=1.6;         % closeness parameter   for case (a) 
-  dlim=2.0;         % closeness parameter   for case (b)               
+  dlim=1.6;         % closeness parameter   for case (a) 
+%  dlim=2.2;         % closeness parameter   for case (b)               
   %Ng=300;           % field evaluation at Ng^2 points      
   Ng=200;           % field evaluation at Ng^2 points      
 % ****************************************************
@@ -79,7 +79,7 @@
 %
   nsub=[500 50:nsubup]; % reference solution taken at nsub=500
   
-  nsub=112;
+  nsub=108;
   
   nplot=length(nsub);
   myerrq=zeros(nplot,1);
@@ -169,14 +169,14 @@
   function fout=f(z,omega,zsource)
   % right hand side function
   if nargin<3
-    zsource=1e-10; % case (b)
-    %zsource=0; % case (a)
+    %zsource=1e-10; % case (b)
+    zsource=0; % case (a)
   end
   r=abs(zsource-z);
-%  fout=2*besselh(0,omega*r); % case (a) monopole
-  x=real(zsource-z);
+  fout=2*besselh(0,omega*r); % case (a) monopole
+%  x=real(zsource-z);
 %  y=imag(zsource-z);
-  fout=besselh(1,omega*r).*x./r; % case (b) dipole
+%  fout=besselh(1,omega*r).*x./r; % case (b) dipole
 %  fout=besselh(1,omega*r).*y./r; % dipole
 %  fout=besselh(2,omega*r).*(1-2*y.^2./r.^2); % quadruple
 %  fout=besselh(2,omega*r).*x.*y./r.^2; % quadruple
@@ -185,12 +185,12 @@
 % *** leading homogeneous behviour ***
   if nargin<3
     zsource=1e-10; % case (b)
-%    zsource=0; % case (a)
+    zsource=0; % case (a)
   end
   r=abs(zsource-z);
-%  fout=2*besselh(0,omega*r); % case (a) monopole
-  x=real(zsource-z);
-  fout=besselh(1,omega*r).*x./r; % case (b) dipole
+  fout=2*besselh(0,omega*r); % case (a) monopole
+%  x=real(zsource-z);
+%  fout=besselh(1,omega*r).*x./r; % case (b) dipole
 
 
   function fieldcomp(theta,omega,rhohatcoa,zcoa,nzcoa,wzpcoa,awzpcoa, ...
