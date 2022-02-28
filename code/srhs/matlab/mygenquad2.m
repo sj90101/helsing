@@ -3,11 +3,12 @@
   format long
   T=Tinit16;
   W=Winit16;
-  npan=1;
+  npan=3;
   nsub=120
 % *** P and PW matrices ***
   [~,IPW]=IPinit(T,W);
   PW=PWoperinit(IPW,nsub,16);
+  PW=blkdiag(PW,eye((npan-1)*16));
 % *** coarse mesh and grid ***
   sinter=linspace(0,1,npan+1)';
   sinterdiff=ones(npan,1)/npan;  
